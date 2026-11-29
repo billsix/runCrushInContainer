@@ -568,6 +568,13 @@ no terminal (CI, an agent's nested `make`) `-t` fails (`the input device is not 
 merges stderr into stdout and rewrites line endings. Keep it on a batch target only for one named
 interactive tool, with a comment saying which. Detail: `~/.config/crush/reference/shell-and-gate-scripts.md`.
 
+## A fetch script never asks for credentials
+
+Any script that fetches public source with git turns off all three ways git can ask:
+`GIT_TERMINAL_PROMPT=0`, an empty `GIT_ASKPASS` and a cleared `credential.helper`. `GIT_TERMINAL_PROMPT=0`
+alone still lets a desktop open a password window when a repository is gone. Never around a push. Detail:
+`~/.config/crush/reference/shell-and-gate-scripts.md`, "A script that fetches from a git host".
+
 ## A tool is an oracle — install what you need, and persist it in the image
 
 The tool closest to a question is ground truth, not a guess (see `porting-with-an-output-oracle.md`):

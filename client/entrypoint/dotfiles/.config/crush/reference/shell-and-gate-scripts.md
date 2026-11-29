@@ -128,6 +128,40 @@ does run, the pty merges stderr into stdout and turns `\n` into `\r\n`, so logs,
 on that target and say why in a comment next to it. (William Emerison Six <billsix@gmail.com>,
 2026-11-13.)
 
+## A script that fetches from a git host never asks for credentials
+
+A fetch of public source is a batch step: it must fail, not wait for a person. **GitHub answers an
+anonymous request for a repository that does not exist with a login challenge** (it does not say whether
+the repository is private or gone), so a vanished or mistyped repository makes git look for credentials. Git asks, in this order: the credential helpers, then an askpass program (`GIT_ASKPASS`, else
+`core.askPass`, else `SSH_ASKPASS`), then the terminal. **`GIT_TERMINAL_PROMPT=0` stops only the last**, so on
+a desktop that sets an askpass program a window opens and the run waits. All three are turned off with:
+
+```sh
+export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=   # the empty GIT_ASKPASS overrides core.askPass and SSH_ASKPASS
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=   # empty clears the helpers
+```
+
+For one command: `GIT_TERMINAL_PROMPT=0 GIT_ASKPASS= git -c credential.helper= fetch …`.
+
+- **Never around a push, `gh`, or a private repository**: those need the credentials. In a script that does
+  both, wrap the anonymous reads in a function and leave the push as plain git.
+- **The `GIT_CONFIG_COUNT` line replaces any such entries the caller exported.** Use the `-c` form where that
+  matters.
+- **Passing in a container proves nothing:** a sandbox has no askpass program, so the unfixed script fails
+  cleanly there too. Test with fakes: a global config (`GIT_CONFIG_GLOBAL=<file>`) whose `credential.helper`
+  and `core.askPass` are scripts that log each call and whose `SSH_ASKPASS` is set too, against a repository
+  that does not exist. Run the unfixed script first and see the calls in the log.
+- **Leave nothing half-made when the fetch fails.** A leftover `checkout/` is taken for a finished one by the
+  next run's "already fetched" test. Remove what this run created, and only that.
+- **`set -e` is off inside `( … ) || { … }`**, so a subshell guarded that way must chain its steps with `&&`
+  (or test each one), or a failed `git fetch` falls through to the next command.
+- **A pin is only as durable as its host.** Try the upstream and then a mirror the maintainer controls
+  (fetching a pinned commit by SHA with `--depth 1` works on GitHub for a reachable commit).
+
+(github.com/billsix/impo, 2026-11-29: `make books` opened a password window on the maintainer's desktop,
+because one of 45 upstreams had vanished and the fetch scripts set only `GIT_TERMINAL_PROMPT=0`. Tested with
+git 2.56.1. William Emerison Six <billsix@gmail.com>.)
+
 ## Names and scope in bash — inline what is used once, `local` at the point of use, no nested helpers
 
 The bash wording of the five naming and scope rules in `python-coding-standard.md` ("Inline a value
