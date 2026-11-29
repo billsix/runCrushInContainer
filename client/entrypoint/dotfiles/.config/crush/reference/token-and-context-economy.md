@@ -67,6 +67,11 @@ always-loaded docs lean**, then **not reading files you don't need to read**.
   millions of files; `grep -r … /mnt/sda1/*/` walked them and hit the 2-minute tool timeout
   (2026-11-07). List the repos first (`ls -d /mnt/sda1/*/.git`), then `git -C <repo> grep` each, which
   also skips untracked and ignored trees.
+- **A tree with many copies of one script? Search the template, then compare the copies by hash.** A
+  `git grep` over github.com/billsix/impo printed the same lines from its 45 identical `fetch.sh` files until
+  the output was cut off (2026-11-29). Read one copy, normalise the names and pins with `sed`, and pipe
+  each through `md5sum | sort | uniq -c`. Likewise `ruff format --check` prints whole diffs for files
+  nobody is changing: name the files you touched.
 - **Don't pull build output into context.** Redirect verbose `cmake`/`cargo`/`emcc`/`make` output to a
   file and inspect the **exit status + a short `tail`**; never cat a full build log. A `make` target that
   rebuilds the image re-runs expensive layers — run the target's own `podman run`/build line against the
