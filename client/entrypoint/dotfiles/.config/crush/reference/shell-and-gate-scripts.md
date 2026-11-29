@@ -152,7 +152,10 @@ For one command: `GIT_TERMINAL_PROMPT=0 GIT_ASKPASS= git -c credential.helper= f
   and `core.askPass` are scripts that log each call and whose `SSH_ASKPASS` is set too, against a repository
   that does not exist. Run the unfixed script first and see the calls in the log.
 - **Leave nothing half-made when the fetch fails.** A leftover `checkout/` is taken for a finished one by the
-  next run's "already fetched" test. Remove what this run created, and only that.
+  next run's "already fetched" test. Remove what this run created, and only that. `git clone` cleans up
+  after itself; a failed submodule or a pin the repository no longer has does not.
+- **Exported settings reach recursive submodules** (`git submodule update --init --recursive` asked nothing
+  for a missing nested one; tested 2026-11-29).
 - **`set -e` is off inside `( … ) || { … }`**, so a subshell guarded that way must chain its steps with `&&`
   (or test each one), or a failed `git fetch` falls through to the next command.
 - **A pin is only as durable as its host.** Try the upstream and then a mirror the maintainer controls
