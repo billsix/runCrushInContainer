@@ -18,6 +18,7 @@ in with `make shell NESTED_PODMAN=1` (off by default for a bare `make shell`; bo
 | Flag | Why |
 | --- | --- |
 | `--device /dev/fuse` | Kept for fuse-based tools; the store itself uses native kernel overlay ("Storage driver" below). |
+| `--device /dev/kvm` (only with `KVM=1`) | Opt-in, for a hardware-accelerated guest in a nested container (the Android emulator, qemu). Adds `--group-add keep-groups` for the 0660 `kvm`-group node and exports `SANDBOX_KVM=1`. Requires `NESTED_PODMAN=1`; the launch stops if the host has no `/dev/kvm`. **Not yet verified in a relaunched sandbox** (2026-11-30). |
 | `--security-opt unmask=ALL` | The inner rootful podman uses **netavark**, which writes per-interface sysctls to bring the bridge up; the sandbox `/proc/sys` is read-only without this, so bridged networking breaks. |
 | `--cap-add=sys_admin,mknod,net_admin` | Baseline mount/device work + `net_admin` for netavark's veth/bridge over netlink (else `netavark: Operation not permitted`). |
 | `--device /dev/net/tun` | Retained for the rootless/pasta path; harmless. |

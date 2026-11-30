@@ -289,6 +289,27 @@ else
 NESTED_PODMAN_FLAGS :=
 endif
 
+# Opt-in /dev/kvm for the sandbox, so a project's container nested inside it can run a
+# hardware-accelerated guest (the Android emulator, qemu). Off by default. It only makes
+# sense with nesting, so it requires NESTED_PODMAN=1, and it stops with a message when
+# the host has no /dev/kvm. The node is mode 0660, group kvm: the host user must be in
+# that group, and --group-add keep-groups carries the membership in. The session sees
+# SANDBOX_KVM=1; a project Makefile adds `--device /dev/kvm` to its own run line when the
+# node exists (`$(shell [ -e /dev/kvm ] && echo "--device /dev/kvm")`).
+#   usage: make shell NESTED_PODMAN=1 KVM=1
+KVM ?= 0
+ifeq ($(KVM),1)
+  ifneq ($(NESTED_PODMAN),1)
+    $(error KVM=1 needs NESTED_PODMAN=1: the guest runs in a container nested in the sandbox)
+  endif
+  ifeq ($(wildcard /dev/kvm),)
+    $(error KVM=1 but this host has no /dev/kvm: enable virtualisation in the firmware and load the kvm module)
+  endif
+  KVM_FLAGS := --device /dev/kvm --group-add keep-groups -e SANDBOX_KVM=1
+else
+  KVM_FLAGS :=
+endif
+
 .PHONY: all
 all: image ## Build the image
 
@@ -355,6 +376,7 @@ SHELL_RUN_FLAGS = \
 		$(VIMRC_MOUNT) \
 		$(PERSONAL_MOUNT) \
 		$(NESTED_PODMAN_FLAGS) \
+		$(KVM_FLAGS) \
 		$(EXTRA_PODMAN_FLAGS) \
 		$(EXTRA_MOUNTS)
 
