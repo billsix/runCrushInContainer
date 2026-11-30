@@ -244,6 +244,7 @@ podman images --format '{{.Repository}}:{{.Tag}} R/O {{.ReadOnly}}'
 > ```sh
 > make -C client shell NESTED_PODMAN=1 NESTED_PODMAN_STORE=tmpfs NESTED_PODMAN_TMPFS_SIZE=16g PROJECT=/path/to/your/project   # RAM store
 > make -C client shell NESTED_PODMAN=1 PROJECT=/path/to/your/project                                                         # disk store (default)
+> make -C client shell NESTED_PODMAN=1 KVM=1 PROJECT=/path/to/your/project                                                   # and /dev/kvm passed in, for an emulator in a nested container
 > # the launchers take the same variables: NESTED_PODMAN_STORE=tmpfs /path/to/runCrushInContainer/client/runCrushNoInternet.sh you@mac-studio.local ""
 > ```
 

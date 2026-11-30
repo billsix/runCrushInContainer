@@ -1,6 +1,7 @@
-# Sandbox launch flags for Android work: pass `/dev/kvm` (and optionally USB) into the sandbox
+# Sandbox launch flag for Android work: pass `/dev/kvm` into the sandbox
 
-**Status:** proposed — needs go-ahead (open question below)
+**Status:** implemented 2026-11-30; **verification owed**, which needs a sandbox relaunched with the flag (the
+maintainer's step). Not archived until then.
 **Priority:** 5
 **Difficulty:** 3
 **Created:** 2026-11-30 (William Emerison Six <billsix@gmail.com>)
@@ -40,15 +41,41 @@ without the flag nothing changes; both sandboxes carry the same change and the s
   `/dev/bus/usb` in the sandbox and in the nested container (and the device re-enumerates when it switches
   modes, so the whole bus directory is mounted, not one node), or over the network with Android's
   wireless debugging (`adb pair`, `adb connect`), which needs no device node, only that the nested
-  container can reach the device's address on the LAN. See the open question.
+  container can reach the device's address on the LAN. Wireless debugging was chosen (decision 2), so this
+  task adds no USB flag.
 - The capability map `tasks/reference/sandbox-capability-map.md` says what the sandbox can do; it gains
   an entry either way. That doc exists in runClaudeInContainer only (checked 2026-11-30).
+
+## Done so far (2026-11-30, in an unattended batch)
+
+- `KVM=1` in both Makefiles (`Makefile` in runClaudeInContainer, `client/Makefile` in
+  runCrushInContainer): adds `--device /dev/kvm`, `--group-add keep-groups` (once: the runClaudeInContainer
+  Makefile already adds it for game controllers) and `-e SANDBOX_KVM=1` to the `shell` / `shell-exec` run
+  line. It stops with a message when `NESTED_PODMAN` is not 1, and when the host has no `/dev/kvm`.
+- Checked by `make -n` inside a sandbox, which has no `/dev/kvm`: both stop messages fire, and without the
+  flag the run line is unchanged. **The success path was never executed**: the flags it adds have not been
+  seen on a real command line, and no guest has been started.
+- Docs: a row in each repository's `tasks/reference/nested-podman-design.md`, a line in each `README.md`,
+  and an entry in runClaudeInContainer's `tasks/reference/sandbox-capability-map.md`, each saying the flag
+  is unverified.
+
+## Still owed (the maintainer, on the host, then an agent in the relaunched sandbox)
+
+1. `[HOST] make shell NESTED_PODMAN=1 KVM=1` (and `make -C client shell NESTED_PODMAN=1 KVM=1 PROJECT=…` for
+   Crush). If podman rejects the group flag, check that the host user is in the `kvm` group.
+2. In the sandbox: `ls -l /dev/kvm` shows the node and it is writable; `echo $SANDBOX_KVM` prints 1.
+3. A nested container given `--device /dev/kvm` sees the node, and a KVM guest starts.
+4. Plan step 2 below (a nested container reaching a device on the LAN for `adb`).
+5. Remove the "not yet verified" notes from the three docs, rewrite this task as a done-record and archive
+   it in both repositories; then recheck github.com/billsix/hanoi
+   `tasks/android-emulator-and-instrumented-tests.md`, which is blocked on this.
 
 ## Plan
 
 1. A launch flag `KVM=1` in both Makefiles: adds `--device /dev/kvm` and `-e SANDBOX_KVM=1`, fails with a
    one-line message if the host has no `/dev/kvm` or `NESTED_PODMAN` is not 1.
-2. Per the open question, a second flag `ANDROID_USB=1` mounting `/dev/bus/usb`.
+2. Confirm that a nested container can reach a device on the LAN for `adb pair` and `adb connect` (the
+   default bridged network should allow it); if it cannot, record what is needed.
 3. Verify in a relaunched sandbox (the relaunch is the maintainer's): the node is present and writable; a
    nested container given `--device /dev/kvm` sees it; a small KVM guest boots (for example
    `qemu-system-x86_64 -accel kvm` to a prompt, or the Android emulator once hanoi's image has it).
@@ -59,9 +86,17 @@ without the flag nothing changes; both sandboxes carry the same change and the s
    the variable name.
 5. Mirror: apply the same change to the other sandbox and confirm the mirrored docs are byte-identical.
 
-## Open questions
+## Options considered and what was decided
 
-1. **How should the sandbox reach a real Android device for `make local-deploy`?** (a) Wireless debugging
-   only: no new device flag, `adb pair` and `adb connect` over the LAN (recommended to start: nothing to
-   pass through, and it works the same nested); (b) also an `ANDROID_USB=1` flag mounting `/dev/bus/usb`,
-   for a cable; or (c) both from the start.
+Decided by William Emerison Six <billsix@gmail.com>, 2026-11-30; each item lists every option that was on
+the table.
+
+1. **May the sandbox be started with `/dev/kvm`?**
+   - Yes, behind a launch flag that is off by default, mirrored in both sandboxes. **Chosen.**
+   - No, with the emulator run on the host only. Kept as the fallback.
+2. **How does the sandbox reach a real Android device for `make local-deploy`?**
+   - (a) Wireless debugging only: `adb pair` and `adb connect` over the LAN, no new device flag.
+     **Chosen** to start: nothing to pass through, and it works the same nested.
+   - (b) Also an `ANDROID_USB=1` flag mounting `/dev/bus/usb`, for a cable. Not done now; add it in a new
+     task if wireless debugging proves unreliable.
+   - (c) Both from the start. Rejected.
