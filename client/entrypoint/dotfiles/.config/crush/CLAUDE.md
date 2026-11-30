@@ -163,18 +163,24 @@ and `git diff` (unstaged) and fold all three in. **Decide whether the task is ac
 (the diff, the passing gate output, the sibling-task boundaries), not from a recollection that you finished it — a
 sibling task can look done from memory while its real scope is untouched.
 
-## The authorized-batch workflow (gpg off → branch → per-task loop → gpg on → merge)
+## The authorized-batch workflow (unsigned commits → branch → per-task loop → merge)
 
 When I hand you a task — or a **list of tasks** — and authorize committing (typically because I'm away
 and you must decide yourself), run this whole sequence unattended, logging the decisions as you go. It
 wraps the staging, quick-save/squash, task-lifecycle, and session-sweep rules into one choreography
 (William Emerison Six <billsix@gmail.com>, 2026-10-29):
 
-1. **gpg off for this project** — `git config commit.gpgsign false` (unattended commits can't be
-   signed; my key/passphrase isn't available). Restored at step 6; contingent on the commit say-so, not
-   standing, and doesn't carry to the next session.
+1. **Every commit you make is unsigned, by a flag on that command: `git commit --no-gpg-sign`.**
+   Never change the configuration: no `git config commit.gpgsign false`, in any scope, and so nothing
+   to restore afterwards. A gpg signature means **I made the commit myself**, so an agent's commit must
+   never carry one, and a setting left off by a session that died would make my own next commit
+   unsigned. **However I word it ("turn gpg signing off temporarily", "commit unsigned", "gpg off"),
+   this is what I mean** (William Emerison Six <billsix@gmail.com>, 2026-11-30). `cherry-pick`, `merge`,
+   `revert`, `rebase` and `am` take `--no-gpg-sign` too; for anything else that creates a commit,
+   `git -c commit.gpgsign=false <command>`. This holds for every commit an agent makes, in a batch or
+   not. Check with `git log --format='%h %G? %s' <base>..HEAD`: your commits show `N`.
 2. **One branch for the batch**, off the branch I was on, named for the work (the task slug is fine):
-   `git checkout -b <slug>`. All the batch's commits land here; I merge it when I'm back (step 7). If I
+   `git checkout -b <slug>`. All the batch's commits land here; I merge it when I'm back (step 6). If I
    was already on a non-default working branch, branch off that.
 3. **Per task** (order you judge best — easy-wins-first, or the order I gave), commit at each beat:
    **task-add** (scaffold the `proposed` doc; `tasks: add <slug>`) → **open questions** (raise them
@@ -187,8 +193,7 @@ wraps the staging, quick-save/squash, task-lifecycle, and session-sweep rules in
 5. **Session-end sweep, once** (after all the tasks): reconcile the always-read docs (CLAUDE.md,
    reference docs, README, `CHANGELOG` `[Unreleased]`) against everything that changed, run the
    format/type-check gate, fix what it reports; commit what the sweep changed.
-6. **gpg back on** — `git config commit.gpgsign true` — leaving the committed config as I keep it.
-7. **Ask me to merge** the branch into whatever branch I was working on, and **stop** — I do the merge
+6. **Ask me to merge** the branch into whatever branch I was working on, and **stop** — I do the merge
    and push; you never do (per "Git: I commit, you don't").
 
 **Build every image yourself during a batch, nested, however large.** I'm not around to run
