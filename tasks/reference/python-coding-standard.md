@@ -566,18 +566,26 @@ code breaks later at import or type-check.
   /venv/bin/activate` before `ty check`, so `ty` sees the baked deps; a bare `ty check` outside
   the venv resolves against the system interpreter and reports phantom import/attribute errors.
 - **In an image, every Python package lives in the venv, and the venv copy wins** — install them
-  all into `/venv` with **`pip install --ignore-installed`** (`-I`), even ones the distro also
-  ships as `python3-*`. The venv is created with `--system-site-packages`, so a distro-only package
-  (below) stays importable, and that is why `-I` is required: without it pip counts the distro copy
-  as already installed and writes **no** `/venv/bin` console script, so `pytest` / `sphinx-build` /
+  all into `/venv` with **`pip install --force-reinstall`**, even ones the distro also ships as
+  `python3-*`. The venv is created with `--system-site-packages`, so a distro-only package (below)
+  stays importable, and that is why the flag is required: without it pip counts the distro copy as
+  already installed and writes **no** `/venv/bin` console script, so `pytest` / `sphinx-build` /
   `jupyter` resolve to the distro's `/usr/bin` scripts, which run as `#!/usr/bin/python3`, cannot
   see `/venv`, and fail to import the venv's packages (bare `pytest` dies on its first import; a
   book's autodoc and executed notebooks break; `python -m pytest` would work, but nobody types
-  that). With `-I`, pip gives `/venv` its own copy and its own scripts. **Nothing errors when `-I` is
-  missing** (the failure surfaces later, in a test gate or the book), so every pip install of a
+  that). With `--force-reinstall`, pip gives `/venv` its own copy and its own scripts; it never
+  touches the distro's files (pip uninstalls only inside the venv). **Nothing errors when the flag
+  is missing** (the failure surfaces later, in a test gate or the book), so every pip install of a
   registry package into `/venv` takes it. An editable install of the project itself
   (`pip install --no-deps --no-index --no-build-isolation -e .`) installs nothing from the distro
-  and needs no `-I`. Only a package with **no** usable wheel stays distro-only (`dnf install` it,
+  and needs no flag.
+- **`--force-reinstall`, not `--ignore-installed` (`-I`).** Both give the venv its own copies, but
+  `-I` overwrites without uninstalling, so when a later layer installs a different version of a
+  package already in `/venv` (an early unpinned setuptools moved onto its pin), both versions'
+  `dist-info` directories stay and the package metadata is ambiguous. `--force-reinstall`
+  uninstalls the venv's old copy first. (Checked 2026-12-01 with pip 26.1.2: `-I` left
+  `pluggy-1.5.0.dist-info` and `pluggy-1.6.0.dist-info` side by side; `--force-reinstall` left one,
+  and `rpm -V` showed the distro packages untouched.) Only a package with **no** usable wheel stays distro-only (`dnf install` it,
   filter it out of the pip step). Whether more packages should come from Fedora is being decided
   per project: github.com/billsix/runClaudeInContainer `tasks/decide-system-packages-per-project.md`.
 - **Lock the whole resolved set, not just the direct deps.** `constraints.txt` lists every package
@@ -611,8 +619,9 @@ code breaks later at import or type-check.
   a dependency built from source). Install only that package early, and say why in a comment.
   (github.com/billsix/geometricalgebra, 2026-11-18: an early `numpy sympy` and a docs-layer
   `sphinx furo nbsphinx myst-nb` were reinstalled under the constraints, with 9 downgrades.) Note
-  that `-I` reinstalls everything a command names, including dependencies an earlier layer already
-  put in `/venv`; under the same constraints that is the same version again, so it costs only time.
+  that `--force-reinstall` reinstalls everything a command names, including dependencies an earlier
+  layer already put in `/venv`; under the same constraints that is the same version again, so it
+  costs only time.
 - **Cache pip's downloads between local builds** with `RUN --mount=type=cache,target=/root/.cache/pip`
   on the install step. pip copies the files into the layer, so the cache mount can be thrown away.
 - **pip, not uv** (William Emerison Six <billsix@gmail.com>, 2026-12-01): pip is the standard
@@ -635,7 +644,7 @@ code breaks later at import or type-check.
   twice, and a venv `mpmath` broke the distro `sympy`'s import. Switching to plain `pip` removed
   the duplicates but left `/venv/bin` with no `pytest` or `sphinx-build`, so `make test` and the
   book failed. Fix: the venv wins (every package installed into it) plus a `constraints.txt` lock;
-  since 2026-12-01 that is `pip install -I`.
+  since 2026-12-01 that is `pip install --force-reinstall`.
 
 ## Cross-links
 

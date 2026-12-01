@@ -10,7 +10,7 @@ so:
 - `tasks/reference/python-coding-standard.md` and
   `client/entrypoint/dotfiles/.config/crush/reference/python-coding-standard.md` were re-copied
   byte-identical from the canonical. Images install every package into `/venv` with
-  `pip install --ignore-installed -c constraints.txt`; `make update-pins` writes `constraints.txt`
+  `pip install --force-reinstall -c constraints.txt` (not `--ignore-installed`, which leaves an older venv copy's metadata behind); `make update-pins` writes `constraints.txt`
   as a `pip freeze` of a clean venv.
 - The "Python deps in a container image" bullet in
   `client/entrypoint/dotfiles/.config/crush/CLAUDE.md` was rewritten to match.
