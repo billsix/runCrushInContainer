@@ -62,7 +62,14 @@ adopt the SAME standard here so the two meta-repos agree.
 Resolved in the sibling task, apply in both:
 1. **Whole-repo mount = the default** (selective = documented exception). ✅
 2. **`shell-exec` depends on `image`, never `format`** (no source-mutating prereq on a runner). ✅
-   (Applied across the fleet; the client port here already uses `shell-exec: image`.)
+   (Applied across the fleet on 2026-08-29.)
+   **Superseded in part (William Emerison Six <billsix@gmail.com>, 2026-12-01):** "never `format`" stands; the `image`
+   prerequisite does not. `shell-exec` has no prerequisite and tests that the image exists (the rule:
+   github.com/billsix/dotfiles `.ai-coding-conventions.personal.template.md`). This repository's
+   `client/Makefile` `shell-exec` has had no `image` prerequisite since the nested-podman decoupling
+   (`tasks/reference/nested-podman-vs-image-content.md`), and has no image-exists test yet; adding it
+   is part of github.com/billsix/runClaudeInContainer
+   `tasks/shell-exec-checks-image-exists-across-projects.md`.
 3. **Outliers get standardized INTO the template, not excluded** — done for `graphicalcontainer`.
 
 **Done 2026-08-29:** the client's `shell.sh` is now **bind-mounted** (`-v ./entrypoint/shell.sh:/shell.sh:Z`
