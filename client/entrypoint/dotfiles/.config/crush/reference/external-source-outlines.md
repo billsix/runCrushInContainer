@@ -71,6 +71,7 @@ added = 2026-12-14
 | `number` | the source's number for it (`5`, `5-4`); may be corrected later |
 | `page`, `page_verified` | the source's page, and whether the maintainer checked it against his copy (default `false`) |
 | `page_note` | what the page number points at, when it is not the entry's first page |
+| `url` | the entry's address, for a source read online, which has no page numbers (added 2026-12-01 for `im-geo`) |
 | `summary` | the topic **in the project's own words** |
 | `decision` | `want`, `skip` or `undecided` (the default) |
 | `reason` | required with `skip` |

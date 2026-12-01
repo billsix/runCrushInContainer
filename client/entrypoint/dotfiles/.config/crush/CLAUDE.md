@@ -207,6 +207,13 @@ the quick-saves to one-commit-per-task) stays a step I ask for explicitly; the d
 the docs happens every batch, at archive time, regardless of whether a squash follows. The stage-only default still governs — this runs only for a batch I've
 explicitly told you to commit.
 
+**Run the repo's format gate before every commit you make** (William Emerison Six <billsix@gmail.com>, 2026-12-01): `make format`, or the steps
+its CI format job runs, on the tree you are about to commit; commit what it rewrote with the work, and commit only on a
+clean result (if it rewrites files your work did not touch, the baseline was red: commit that separately or report it).
+**Once per batch, and before asking me to merge, also run CI's exact format command** (e.g. `make check-format
+MINIMAL_IMAGE=1`) **in a freshly built image**: an older image hides drift in any gate tool it does not pin, and CI always
+builds fresh (geometricalgebra's CI format job failed on three pushes because Fedora's unpinned `ty` renamed a rule, while the older local image passed; record: github.com/billsix/geometricalgebra `tasks/archive/2026/12/01/fix-ci-format-ty-rule-renamed.md`). Say so when a gate tool is unpinned, and propose pinning it.
+
 ## Reference projects by canonical URL in committed content — commit messages included
 
 Repos are bind-mounted at container paths (`/foo/opt/<name>`) and the shared layer lives under
