@@ -1,6 +1,6 @@
 # Re-copy the reference docs that gain the epix-mirror batch's lessons
 
-**Status:** proposed — waits on the canonical task, whose open questions are repeated below
+**Status:** proposed — waits on the canonical task (all five of its questions answered 2026-12-01)
 **Priority:** 5 (follows the canonical task; no deadline)
 **Difficulty:** 2 (copy up to nine files into one or two places each, then compare)
 **Created:** 2026-12-01 (William Emerison Six <billsix@gmail.com>: "make a task in both runClaudeInContainer and runCrushInContainer")
@@ -35,7 +35,7 @@ State on 2026-12-01, by `ls` and `cmp` against the canonical files. "Baked" is
 | Doc | `tasks/reference/` | Baked | Lessons it gains (canonical task's item numbers) |
 |---|---|---|---|
 | `cpp-coding-standard.md` | identical | identical | 1 to 8 |
-| `c-coding-standard.md` | identical | identical | 9, if open question 1 is answered yes |
+| `c-coding-standard.md` | identical | identical | 9 |
 | `cpp-ownership-migration.md` | identical | identical | 10 to 14 |
 | `cpp-build-modernization.md` | identical | identical | 15, 16 |
 | `cpp-python-bindings.md` | identical | identical | 26 to 29 |
@@ -43,13 +43,25 @@ State on 2026-12-01, by `ls` and `cmp` against the canonical files. "Baked" is
 | `shell-and-gate-scripts.md` | no copy | present, not compared | 17 to 21 |
 | `codegen-conventions.md` | present, not compared | no copy | 22 |
 | `repo-review-conventions.md` | present, not compared | present, not compared | 30, if it goes there |
-| `shell-exec-and-container-template.md` | no copy | no copy | 21, if open question 5 is answered (a); nothing to copy here |
+| `shell-exec-and-container-template.md` | no copy | no copy | 21; nothing to copy here |
 
 For the three rows marked "not compared": before copying, `diff` the copy against the canonical file
 as it was before the canonical task's edits (`git show <parent>:tasks/reference/<doc>` in
 runClaudeInContainer). A copy that already differed may hold wording specific to Crush, such as a
 `~/.config/crush/reference/` path where the canonical says `~/.claude/reference/`; keep that wording
 and carry over only the new entries.
+
+## Progress
+
+- **2026-12-01: the canonical task wrote its item 21** (the `shell-exec` prerequisite rule and the
+  loopback-only port rule) into github.com/billsix/runClaudeInContainer
+  `tasks/reference/shell-exec-and-container-template.md`. This repository has no copy of that doc
+  (checked again that day in `tasks/reference/` and in the baked set), so nothing was copied. Its
+  own `client/Makefile` `shell-exec` already has no `image` prerequisite and has no image-exists
+  check; adding the check belongs to that repository's
+  `tasks/shell-exec-checks-image-exists-across-projects.md`. Two passages in
+  `tasks/reference/nested-podman-vs-image-content.md` mention `shell-exec: image`; both describe the
+  2026 history of this client's Makefile and stay as written.
 
 ## Plan
 
@@ -58,34 +70,25 @@ and carry over only the new entries.
 - [ ] For the three rows marked "not compared": diff first, as above, then copy or merge.
 - [ ] Compare: `cmp` each copy against its canonical file, or against the merged result where Crush
       wording was kept; list any file that differs on purpose here, with the reason.
-- [ ] If the shared conventions file gained a sentence (open question 2, answer (b)), make the same
+- [ ] The shared conventions file gains a sentence on negative controls (decided); make the same
       change in this repository's baked conventions for the Crush client, if it has that section;
       find it with `git grep -n "Verification gates in nested"`.
 - [ ] Rebuild nothing: the baked docs reach the client image at the next `[HOST]` image build, which
       is the maintainer's.
 - [ ] Stage the changed files by path.
 
-## Open questions
+## Decisions
 
-These are the canonical task's five questions, repeated so this doc can be read alone. Answer them
-once; the answers are recorded in the canonical task and this task follows them. The item numbers are
-that task's.
+The maintainer answered the canonical task's five questions (William Emerison Six <billsix@gmail.com>, 2026-12-01); they are recorded in
+full in that task's "Decisions" section. What they mean here:
 
-1. **C doc.** Should the four unsigned-wrap shapes (item 9: `n - 1` on a zero count, a signed
-   difference passed as an unsigned count, mixed signed and unsigned in a comparison or division, a
-   1-based index checked only at its upper bound) go into `c-coding-standard.md` with C++ evidence
-   only? Recommendation: yes.
-2. **Negative controls.** The rule "every new gate is shown to fail on a deliberately broken input"
-   (item 17) as (a) a section in `shell-and-gate-scripts.md` only, or (b) that plus one sentence in
-   the shared conventions file under "Verification gates in nested containers"? Recommendation: (b).
-3. **Singletons.** "A singleton is a function-local static value" (item 2) as (a) the rule for
-   libraries only, leaving "owned by one application object" for applications, or (b) the rule
-   everywhere? Recommendation: (a).
-4. **Doctest exception.** Should "a fork that merges from upstream keeps its tests in its own files"
-   (item 7) become a general exception to doctests-beside-the-code in the C++ standard?
-   Recommendation: yes.
-5. **Container items.** "A utility `make` target does not depend on the image-build target" and
-   "JupyterLab on `127.0.0.1` only" (item 21) as (a) entries written by the canonical task in
-   `shell-exec-and-container-template.md`, or (b) left to
-   `tasks/standardize-project-container-template.md`, which exists in both repositories?
-   Recommendation: (a) for the doc entry.
+- `c-coding-standard.md` does change (the four unsigned shapes), so it is copied.
+- The shared conventions file gains one sentence on negative controls, so the plan step about this
+  repository's `client/entrypoint/dotfiles/.config/crush/CLAUDE.md` applies.
+- The singleton rule (libraries only) and the doctest exception (a fork that merges from upstream)
+  are both in `cpp-coding-standard.md`; nothing extra to do here.
+- The `shell-exec` prerequisite (William Emerison Six <billsix@gmail.com>, 2026-12-01): the fleet rule changes to "test that the image exists,
+  never build it". This repository holds no copy of `shell-exec-and-container-template.md`, so there
+  is nothing to copy for it. Its own `client/Makefile` `shell-exec` target is changed by
+  github.com/billsix/runClaudeInContainer `tasks/shell-exec-checks-image-exists-across-projects.md`,
+  not by this task.
