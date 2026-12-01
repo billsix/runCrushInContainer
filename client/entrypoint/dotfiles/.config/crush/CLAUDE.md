@@ -210,9 +210,17 @@ explicitly told you to commit.
 **Run the repo's format gate before every commit you make** (William Emerison Six <billsix@gmail.com>, 2026-12-01): `make format`, or the steps
 its CI format job runs, on the tree you are about to commit; commit what it rewrote with the work, and commit only on a
 clean result (if it rewrites files your work did not touch, the baseline was red: commit that separately or report it).
-**Once per batch, and before asking me to merge, also run CI's exact format command** (e.g. `make check-format
-MINIMAL_IMAGE=1`) **in a freshly built image**: an older image hides drift in any gate tool it does not pin, and CI always
-builds fresh (geometricalgebra's CI format job failed on three pushes because Fedora's unpinned `ty` renamed a rule, while the older local image passed; record: github.com/billsix/geometricalgebra `tasks/archive/2026/12/01/fix-ci-format-ty-rule-renamed.md`). Say so when a gate tool is unpinned, and propose pinning it.
+**Before asking me to merge, run `make ci-local` and put its summary in the request** (William Emerison Six
+<billsix@gmail.com>, 2026-12-01). The target runs every `make` command the project's CI files run, each image built
+without the layer cache as CI builds it, and reports each job as PASS, FAIL, NOT RUN or SKIPPED; name the not-run steps as
+unverified. It reads the CI files each time (the shared `ci_local.py`, vendored into the project's `tools/`; what it runs
+and leaves out is in its docstring, `~/.config/crush/reference/ci_local.py`), so it cannot fall behind them. It is slow
+(an image per job), so run it once per batch; the per-commit gate stays `make format`. A project with CI but no
+`ci-local` target: run each CI `make` line yourself, fresh, and say so. An older image hides drift in any gate tool it
+does not pin (geometricalgebra's CI format job failed on three pushes because Fedora's unpinned `ty` renamed a rule, while
+the older local image passed; record: github.com/billsix/geometricalgebra
+`tasks/archive/2026/12/01/fix-ci-format-ty-rule-renamed.md`). Say so when a gate tool is unpinned, and propose pinning
+it.
 
 ## Reference projects by canonical URL in committed content — commit messages included
 
