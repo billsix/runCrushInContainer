@@ -1,46 +1,44 @@
 # Container file layout — baked files, mounts, and final runtime paths
 
 **What this is:** the single source of truth for where every file in the client
-container comes from — what `client/Dockerfile` bakes, what `client/Makefile`
-mounts over it, and where each file ends up at run time. Written for the agent
-running INSIDE the container ("where do my files live?") as much as for a human
-editing the build. Print it on the host with `make -C client manifest`.
+container comes from — what `client/Dockerfile` bakes, what `client/Makefile` mounts
+over it, and where each file ends up at run time. Written for the agent running INSIDE
+the container ("where do my files live?") as much as for a human editing the build.
+Print it on the host with `make -C client manifest`.
 
 **Two synced copies, deliberately:** the repo copy
 `tasks/reference/container-file-layout.md` and the baked copy
 `~/.config/crush/reference/container-file-layout.md` (in-repo source:
-`client/entrypoint/dotfiles/.config/crush/reference/container-file-layout.md`).
-Edit both together — the baked one is the only one the agent can reach when the
+`client/entrypoint/dotfiles/.config/crush/reference/container-file-layout.md`). Edit
+both together — the baked one is the only one the agent can reach when the
 runCrushInContainer repo is not mounted.
 
-**Re-sync check:** compare `client/Dockerfile`'s `COPY` lines and the
-`client/Makefile` `SHELL_RUN_FLAGS` block against the tables below; a `COPY` or
-`-v` flag not listed here means this doc has rotted. Last verified 2026-11-15
-against the Crush `v0.89.0` build.
+**Re-sync check:** compare `client/Dockerfile`'s `COPY` lines and the `client/Makefile`
+`SHELL_RUN_FLAGS` block against the tables below; a `COPY` or `-v` flag not listed here
+means this doc has rotted. Last verified 2026-11-15 against the Crush `v0.89.0` build.
 
-**Origin:** an agent session inside the container was asked how it was built and
-had to reverse-engineer this layout from the Dockerfile + Makefile, hitting
-exactly the ambiguities the tables below resolve (work record:
-`tasks/archive/2026/08/30/document-container-file-layout-and-manifest.md`, with
-the session log alongside it).
+**Origin:** an agent session inside the container was asked how it was built and had to
+reverse-engineer this layout from the Dockerfile + Makefile, hitting exactly the
+ambiguities the tables below resolve (work record:
+`tasks/archive/2026/08/30/document-container-file-layout-and-manifest.md`, with the
+session log alongside it).
 
 ## Where am I? (orientation for the agent in the container)
 
-- **The project you were pointed at is mounted at `/work`**
-  (`-v $(PROJECT):/work`; `PROJECT` defaults to the directory `make shell` ran
-  from). `shell.sh` cd's there at launch.
+- **The project you were pointed at is mounted at `/work`** (`-v $(PROJECT):/work`;
+  `PROJECT` defaults to the directory `make shell` ran from). `shell.sh` cd's there at
+  launch.
 - **Any other repo path you find yourself in came from `EXTRA_PODMAN_FLAGS`** —
-  user-supplied, and invisible to these docs and the Makefile conventions. If
-  your cwd is not under `/work`, that is why; nothing else about the layout
-  changes.
-- Your own config and conventions live under `~/.config/crush/`
-  (= `/root/.config/crush/`); the tables below say which of those files are
-  baked and which are mounted from the host.
+  user-supplied, and invisible to these docs and the Makefile conventions. If your cwd
+  is not under `/work`, that is why; nothing else about the layout changes.
+- Your own config and conventions live under `~/.config/crush/` (=
+  `/root/.config/crush/`); the tables below say which of those files are baked and which
+  are mounted from the host.
 
 ## Baked files (Dockerfile `COPY`, in build order)
 
 | Repo source (under `client/`) | Container path | Shadowed at run time? |
-| --- | --- | --- |
+| -- | -- | -- |
 | `entrypoint/00-install-minimal.sh` | not in the image: bind-mounted into the `RUN` that executes it (github.com/billsix/runClaudeInContainer `tasks/reference/build-time-bind-mounts-for-install-scripts.md`) | — (always run at build) |
 | `entrypoint/01-install-base.sh` | not in the image: bind-mounted into the `RUN` that executes it (github.com/billsix/runClaudeInContainer `tasks/reference/build-time-bind-mounts-for-install-scripts.md`) | — (always run at build) |
 | `entrypoint/01b-install-binary-tools.sh` | not in the image: bind-mounted into the `RUN` that executes it (github.com/billsix/runClaudeInContainer `tasks/reference/build-time-bind-mounts-for-install-scripts.md`) | — (shfmt + procs from upstream binaries) |
@@ -64,14 +62,14 @@ the session log alongside it).
 | `entrypoint/shell.sh` | `/shell.sh` | **YES — bind-mounted over by `make shell`** |
 
 Build-generated state that is not a `COPY`: the `~/.bashrc` line
-`source ~/.extrabashrc`; `/usr/share/containers/mounts.conf` emptied (only when
-the full toolchain installed it); `ENV CRUSH_DISABLE_METRICS=1 DO_NOT_TRACK=1
-GOBIN=/usr/local/bin GOFLAGS=-trimpath`.
+`source ~/.extrabashrc`; `/usr/share/containers/mounts.conf` emptied (only when the full
+toolchain installed it);
+`ENV CRUSH_DISABLE_METRICS=1 DO_NOT_TRACK=1 GOBIN=/usr/local/bin GOFLAGS=-trimpath`.
 
 ## Run-time mounts (`SHELL_RUN_FLAGS`, shared by `make shell` and `make shell-exec`)
 
 | Host path | Container path | When |
-| --- | --- | --- |
+| -- | -- | -- |
 | `client/entrypoint/shell.sh` | `/shell.sh` | always — **overrides the baked copy**, so a `shell.sh` edit is live with no `make image` |
 | `$(PROJECT)` (default: dir `make` ran from) | `/work` | always (no `:Z` on purpose — see the SELinux note in `architecture.md`) |
 | `~/.tmux.conf` | `/root/.tmux.conf` | only if it exists on the host |
@@ -84,28 +82,29 @@ GOBIN=/usr/local/bin GOFLAGS=-trimpath`.
 | a per-session `mktemp -d` under `NESTED_PODMAN_STORE_BASE` (default `~/.cache/crush-nested.XXXXXX`) | `/var/lib/containers` | only under `NESTED_PODMAN=1` with the default `NESTED_PODMAN_STORE=dir` (`:z`; removed on exit) |
 | `NESTED_PODMAN_HOST_IMAGESTORE` (default the host's `~/.local/share/containers/storage`) | `/var/lib/shared-images` (read-only) | only under `NESTED_PODMAN=1`, when the path exists |
 
-> The **diversion stack** (`~/.config/crush/stack.md`) is **not** a host mount and is **not** baked (as of
-> 2026-09-03) — it is in-session only: created on the ephemeral `--rm` overlay inside the container and discarded
-> at exit. Its still-open items are folded into the task/reference docs by the session-end sweep. See the
-> conventions `CLAUDE.md` ("The diversion stack" / "Ending a session").
+> The **diversion stack** (`~/.config/crush/stack.md`) is **not** a host mount and is
+> **not** baked (as of 2026-09-03) — it is in-session only: created on the ephemeral
+> `--rm` overlay inside the container and discarded at exit. Its still-open items are
+> folded into the task/reference docs by the session-end sweep. See the conventions
+> `CLAUDE.md` ("The diversion stack" / "Ending a session").
 
-Non-mount run flags that also shape the environment: `--network=host`
-(`NET_FLAGS`; `--network=none` under `LOCALHOST_ONLY=1`, plus `-e LOCALHOST_ONLY -e MUSE_SOCK_DIR`),
-`--security-opt label=disable` (`SELINUX_OPT`),
-`-e NESTED_PODMAN=0|1`, and under `NESTED_PODMAN=1` the device/cap flags plus
-the inner image store at `/var/lib/containers` (a per-session host disk dir by default, a tmpfs
-under `NESTED_PODMAN_STORE=tmpfs`) and the host image store read-only at
+Non-mount run flags that also shape the environment: `--network=host` (`NET_FLAGS`;
+`--network=none` under `LOCALHOST_ONLY=1`, plus `-e LOCALHOST_ONLY -e MUSE_SOCK_DIR`),
+`--security-opt label=disable` (`SELINUX_OPT`), `-e NESTED_PODMAN=0|1`, and under
+`NESTED_PODMAN=1` the device/cap flags plus the inner image store at
+`/var/lib/containers` (a per-session host disk dir by default, a tmpfs under
+`NESTED_PODMAN_STORE=tmpfs`) and the host image store read-only at
 `/var/lib/shared-images` — see `nested-podman-design.md`.
 
 ## Reference-doc mapping (repo ↔ baked)
 
-The citation rule (from the project `CLAUDE.md`): **inside the container cite
-the baked `~/.config/crush/reference/…` path**; in repo docs cite
-`tasks/reference/…`. The baked copies' in-repo source directory is
+The citation rule (from the project `CLAUDE.md`): **inside the container cite the baked
+`~/.config/crush/reference/…` path**; in repo docs cite `tasks/reference/…`. The baked
+copies' in-repo source directory is
 `client/entrypoint/dotfiles/.config/crush/reference/`.
 
 | Doc | Repo `tasks/reference/` | Baked `~/.config/crush/reference/` |
-| --- | --- | --- |
+| -- | -- | -- |
 | `architecture.md` | yes | no (repo-only) |
 | `crush-capabilities.md` | yes | no (repo-only) |
 | `dependency-network-audit.md` | yes | no (repo-only) |
@@ -145,20 +144,19 @@ the baked `~/.config/crush/reference/…` path**; in repo docs cite
 | `doctests-by-default.md` | yes | yes (copied from runClaudeInContainer; baked 2026-11-15, the baked standards cite it) — **keep in sync** |
 | `code-style-conventions.md` | no | yes (copied from runClaudeInContainer; baked 2026-11-15, the baked C++ standard cites it) |
 
-Caveat: when the mounted project is runCrushInContainer itself, a filename
-search finds up to THREE copies of a baked doc (the baked one, the
-`tasks/reference/` twin, and the `client/entrypoint/dotfiles/...` source). The
-dotfiles copy is the baked one's source; the `tasks/reference/` copy, where one
-exists, is the repo-facing twin.
+Caveat: when the mounted project is runCrushInContainer itself, a filename search finds
+up to THREE copies of a baked doc (the baked one, the `tasks/reference/` twin, and the
+`client/entrypoint/dotfiles/...` source). The dotfiles copy is the baked one's source;
+the `tasks/reference/` copy, where one exists, is the repo-facing twin.
 
 ## Notes
 
-- `make -C client manifest` prints this doc. Static on purpose — it `cat`s the
-  repo copy rather than generating from the Makefile/Dockerfile (decision:
-  William Emerison Six <billsix@gmail.com>, 2026-08-30 — start static, add
-  dynamic generation only if drift becomes a real problem).
-- `server/` is native macOS, not containerized, and is deliberately out of
-  scope here (decision: William Emerison Six <billsix@gmail.com>, 2026-08-30).
-- The `CRUSH_AT_IMPORT` patch is what makes the baked `CLAUDE.md`'s `@`-import
-  of the personal overlay work; `crushrc` registers that `CLAUDE.md` as a
+- `make -C client manifest` prints this doc. Static on purpose — it `cat`s the repo copy
+  rather than generating from the Makefile/Dockerfile (decision: William Emerison Six
+  <billsix@gmail.com>, 2026-08-30 — start static, add dynamic generation only if drift
+  becomes a real problem).
+- `server/` is native macOS, not containerized, and is deliberately out of scope here
+  (decision: William Emerison Six <billsix@gmail.com>, 2026-08-30).
+- The `CRUSH_AT_IMPORT` patch is what makes the baked `CLAUDE.md`'s `@`-import of the
+  personal overlay work; `crushrc` registers that `CLAUDE.md` as a
   `global-context-path`.

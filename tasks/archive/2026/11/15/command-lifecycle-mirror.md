@@ -14,17 +14,20 @@
 
 ## What this did
 
-Applied github.com/billsix/runClaudeInContainer `tasks/archive/2026/11/15/archive-and-stack-command-lifecycle.md`
-to the ported commands in `client/entrypoint/dotfiles/.config/crush/commands/`, keeping the Crush
-adaptations (`$SLUG`, `~/.config/crush`, the in-session stack):
+Applied github.com/billsix/runClaudeInContainer
+`tasks/archive/2026/11/15/archive-and-stack-command-lifecycle.md` to the ported commands
+in `client/entrypoint/dotfiles/.config/crush/commands/`, keeping the Crush adaptations
+(`$SLUG`, `~/.config/crush`, the in-session stack):
 
-- `archive-task.md`: the done-record rewrite is staged with the work; the move waits for the work
-  commit and is recorded as owed in the task's Status until then; never a plain `mv` in a git
-  repo (step 9 allowed one); the last step stages by path instead of leaving staging to the user.
-- `stack-pop.md`: closes the task doc and records an owed move in the task's Status (the stack
-  does not outlive the session).
+- `archive-task.md`: the done-record rewrite is staged with the work; the move waits for
+  the work commit and is recorded as owed in the task's Status until then; never a plain
+  `mv` in a git repo (step 9 allowed one); the last step stages by path instead of
+  leaving staging to the user.
+- `stack-pop.md`: closes the task doc and records an owed move in the task's Status (the
+  stack does not outlive the session).
 - `stack-push.md`: creates `## Active diversion chain` and pushes into it.
-- `new-task.md`: `proposed — needs go-ahead` and a `Created:` stamp, as runClaude's now does.
+- `new-task.md`: `proposed — needs go-ahead` and a `Created:` stamp, as runClaude's now
+  does.
 - `audit-repo.md`: quick mode names `check_local_annotations.py`.
 
 ## Verification

@@ -14,12 +14,14 @@
 
 ## What this did
 
-`server/Makefile` had `HOST ?= 127.0.0.1`, so `make serve HOST=0.0.0.0`, or a `HOST` exported in the
-Mac's environment (`?=` takes either), would bind the model server to the LAN, against the repo's
-"loopback only" rule (`CLAUDE.md`, `tasks/reference/architecture.md`). It is now
-`override HOST := 127.0.0.1`, the same way `PORT` is fixed, with a comment saying why.
+`server/Makefile` had `HOST ?= 127.0.0.1`, so `make serve HOST=0.0.0.0`, or a `HOST`
+exported in the Mac's environment (`?=` takes either), would bind the model server to
+the LAN, against the repo's "loopback only" rule (`CLAUDE.md`,
+`tasks/reference/architecture.md`). It is now `override HOST := 127.0.0.1`, the same way
+`PORT` is fixed, with a comment saying why.
 
 ## Verification
 
-`make -n serve MODEL=glimmer` with no override, with `HOST=0.0.0.0` on the command line, and with
-`HOST=0.0.0.0` exported, and `make -n serve-mlx` with it exported: all four show `--host 127.0.0.1`.
+`make -n serve MODEL=glimmer` with no override, with `HOST=0.0.0.0` on the command line,
+and with `HOST=0.0.0.0` exported, and `make -n serve-mlx` with it exported: all four
+show `--host 127.0.0.1`.

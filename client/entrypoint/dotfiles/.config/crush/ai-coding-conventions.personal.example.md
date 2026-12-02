@@ -1,14 +1,15 @@
 # Personal conventions — TEMPLATE
 
-Copy this file's *structure* into `~/.ai-coding-conventions.personal.md` on your host and
-fill in your own specifics. `make shell` mounts that host file over
-`~/.claude/ai-coding-conventions.personal.md`, which the tracked `CLAUDE.md` `@`-imports — so everything
-below layers on top of the portable conventions without editing the tracked file.
+Copy this file's *structure* into `~/.ai-coding-conventions.personal.md` on your host
+and fill in your own specifics. `make shell` mounts that host file over
+`~/.claude/ai-coding-conventions.personal.md`, which the tracked `CLAUDE.md` `@`-imports
+— so everything below layers on top of the portable conventions without editing the
+tracked file.
 
-Delete any section you don't need. Nothing here is required; an empty personal file is
-a valid setup.
+Delete any section you don't need. Nothing here is required; an empty personal file is a
+valid setup.
 
----
+______________________________________________________________________
 
 ## Who I am
 
@@ -29,7 +30,7 @@ stamp, identify me as `<Your Name> <you@example.com>` — never a bare first nam
   not by guessing from the directory name (a dir name can differ from the repo name).
 - **Confirmed mappings (local dir → canonical URL):**
   - `<dir>` → `<https://…/…>`
-  - `<dir-that-differs>` → `<https://…/…>`  (dir ≠ repo name)
+  - `<dir-that-differs>` → `<https://…/…>` (dir ≠ repo name)
 - If a project's URL can't be confirmed, say so rather than inventing one.
 
 ## My project layout / template

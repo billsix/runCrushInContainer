@@ -1,7 +1,8 @@
 # A host-run script to query the server and recommend context settings
 
-**Status:** proposed — needs go-ahead. Fuller "server health + context advisor" drafted below; **do NOT place
-yet** (maintainer: "not yet", 2026-08-20). Nothing created in the repo.
+**Status:** proposed — needs go-ahead. Fuller "server health + context advisor" drafted
+below; **do NOT place yet** (maintainer: "not yet", 2026-08-20). Nothing created in the
+repo.
 
 **Priority:** 4
 
@@ -11,60 +12,73 @@ yet** (maintainer: "not yet", 2026-08-20). Nothing created in the repo.
 
 ## BLUF
 
-A host-run script (`server/context-advisor.sh`, plus an optional `make advise` target) that queries the
-local llama-server through the SSH port-forward and prints server health, the current/maximum context, and
-one or two concrete context-setting recommendations. The script is fully drafted below; the one open
-decision is whether to place it. "Done" = the file exists and is wired as in "Placement & wiring".
+A host-run script (`server/context-advisor.sh`, plus an optional `make advise` target)
+that queries the local llama-server through the SSH port-forward and prints server
+health, the current/maximum context, and one or two concrete context-setting
+recommendations. The script is fully drafted below; the one open decision is whether to
+place it. "Done" = the file exists and is wired as in "Placement & wiring".
 
 ## Context
 
-Read first: `tasks/archive/2026/08/20/context-window-sizing.md` (the findings this script operationalizes).
-Current state: nothing is in the repo yet (no `server/context-advisor.sh`); the maintainer deferred
-placement ("not yet", 2026-08-20). Scope and KV-RAM decisions are already resolved (see Open questions).
+Read first: `tasks/archive/2026/08/20/context-window-sizing.md` (the findings this
+script operationalizes). Current state: nothing is in the repo yet (no
+`server/context-advisor.sh`); the maintainer deferred placement ("not yet", 2026-08-20).
+Scope and KV-RAM decisions are already resolved (see Open questions).
 
-The maintainer can't answer the context-sizing questions in `tasks/archive/2026/08/20/context-window-sizing.md` by hand,
-**especially on an airgapped system** where the only way to learn the numbers is to query the running
-server. So: a small script that runs **outside the container**, hits the local llama-server **through
-the SSH port-forward**, and prints the current/maximum context plus **one or two concrete
-recommendations** — turning "I don't know" into "here's what to set."
+The maintainer can't answer the context-sizing questions in
+`tasks/archive/2026/08/20/context-window-sizing.md` by hand, **especially on an
+airgapped system** where the only way to learn the numbers is to query the running
+server. So: a small script that runs **outside the container**, hits the local
+llama-server **through the SSH port-forward**, and prints the current/maximum context
+plus **one or two concrete recommendations** — turning "I don't know" into "here's what
+to set."
 
-It runs wherever the tunnel's local end lives (the Linux host, or the Mac directly) — anywhere that can
-reach `127.0.0.1:8080`. **Not** inside this agent's sandbox (that's on a bridged network and can't reach
-the host loopback tunnel — see `tasks/archive/2026/08/20/suppress-embedded-provider-catalog.md`, the reachability note).
+It runs wherever the tunnel's local end lives (the Linux host, or the Mac directly) —
+anywhere that can reach `127.0.0.1:8080`. **Not** inside this agent's sandbox (that's on
+a bridged network and can't reach the host loopback tunnel — see
+`tasks/archive/2026/08/20/suppress-embedded-provider-catalog.md`, the reachability
+note).
 
 ## What it does (v1 scope — a compact server-health + context advisor)
 
-1. **Reachability check** — curl `/v1/models`; on failure, print the exact `ssh -fN -L …` reminder and
-   exit non-zero (so a down tunnel is an obvious, actionable error, not silence).
-2. **Read the facts** — parse `meta` from `/v1/models`: `n_ctx` (current server window = live `-c`/`CTX`),
-   `n_ctx_train` (model's trained maximum = the ceiling), `size` (weights bytes), `ftype` (quant),
-   `n_params`.
+1. **Reachability check** — curl `/v1/models`; on failure, print the exact
+   `ssh -fN -L …` reminder and exit non-zero (so a down tunnel is an obvious, actionable
+   error, not silence).
+2. **Read the facts** — parse `meta` from `/v1/models`: `n_ctx` (current server window =
+   live `-c`/`CTX`), `n_ctx_train` (model's trained maximum = the ceiling), `size`
+   (weights bytes), `ftype` (quant), `n_params`.
 3. **Health probes** (the "fuller advisor" additions):
-   - **`/props`** (best-effort — some builds may not expose it): read `total_slots` and the per-slot
-     `default_generation_settings.n_ctx`.
-   - **Generation smoke test** — one tiny `/v1/chat/completions` round-trip. Confirms the model actually
-     *generates* (not just lists), and reports **tokens/sec from the server's own `timings` field**
-     (`predicted_per_second`) — no fragile client-side clock (stock macOS `date` has no `%N`, so we do
-     NOT wall-clock it; if the server omits `timings`, we report "OK" without a rate rather than guess).
+   - **`/props`** (best-effort — some builds may not expose it): read `total_slots` and
+     the per-slot `default_generation_settings.n_ctx`.
+   - **Generation smoke test** — one tiny `/v1/chat/completions` round-trip. Confirms
+     the model actually *generates* (not just lists), and reports **tokens/sec from the
+     server's own `timings` field** (`predicted_per_second`) — no fragile client-side
+     clock (stock macOS `date` has no `%N`, so we do NOT wall-clock it; if the server
+     omits `timings`, we report "OK" without a rate rather than guess).
 4. **Report + recommend** — a short health block, then:
-   - **R1 (free, do first):** set the crushrc model's `--context-window` to the server's `n_ctx` so
-     Crush stops auto-summarizing early (the most likely "feels small" cause — see the sizing task).
-   - **R2 (enlarge, if headroom):** if `n_ctx < n_ctx_train`, suggest `make serve CTX=<2×, capped at max>`
-     with the RAM caveat, then match `--context-window`. If already at the max, say so.
-   - **R3 (only if `total_slots > 1`):** warn that `--parallel N` splits the KV cache (each client gets
-     ~`n_ctx/N`, not the full window) and to use `--parallel 1` (server Makefile `NP=1`) for a single
-     Crush client. This is the concrete, live-detected version of the `architecture.md` `--parallel`
-     note.
+   - **R1 (free, do first):** set the crushrc model's `--context-window` to the server's
+     `n_ctx` so Crush stops auto-summarizing early (the most likely "feels small" cause
+     — see the sizing task).
+   - **R2 (enlarge, if headroom):** if `n_ctx < n_ctx_train`, suggest
+     `make serve CTX=<2×, capped at max>` with the RAM caveat, then match
+     `--context-window`. If already at the max, say so.
+   - **R3 (only if `total_slots > 1`):** warn that `--parallel N` splits the KV cache
+     (each client gets ~`n_ctx/N`, not the full window) and to use `--parallel 1`
+     (server Makefile `NP=1`) for a single Crush client. This is the concrete,
+     live-detected version of the `architecture.md` `--parallel` note.
 
-Dependencies: `bash`, `curl`, `python3` (for JSON parsing — present wherever `make pull` runs; the
-server Makefile already relies on python3). No `jq` needed (not on stock macOS).
+Dependencies: `bash`, `curl`, `python3` (for JSON parsing — present wherever `make pull`
+runs; the server Makefile already relies on python3). No `jq` needed (not on stock
+macOS).
 
-**KV-RAM estimate (decision on Q3): best-effort, no fabricated precision.** A real KV-cache byte figure
-needs `n_layer` / `n_embd_kv` (GQA-reduced), which **neither `/v1/models` nor `/props` reliably expose**,
-so the script does NOT print a made-up number. It surfaces whatever memory-relevant facts the endpoints
-*do* give (context size, slot split) and keeps the honest qualitative rule: "KV RAM grows ~linearly with
-context; test before growing." If a future need justifies it, `/metrics` (Prometheus) or the server's
-startup "KV cache size = … MiB" log line are the only sources of a true figure — out of scope for v1.
+**KV-RAM estimate (decision on Q3): best-effort, no fabricated precision.** A real
+KV-cache byte figure needs `n_layer` / `n_embd_kv` (GQA-reduced), which **neither
+`/v1/models` nor `/props` reliably expose**, so the script does NOT print a made-up
+number. It surfaces whatever memory-relevant facts the endpoints *do* give (context
+size, slot split) and keeps the honest qualitative rule: "KV RAM grows ~linearly with
+context; test before growing." If a future need justifies it, `/metrics` (Prometheus) or
+the server's startup "KV cache size = … MiB" log line are the only sources of a true
+figure — out of scope for v1.
 
 ## Drafted script (ready to place as `server/context-advisor.sh`)
 
@@ -164,43 +178,50 @@ if isinstance(slots, int) and slots > 1:
 PY
 ```
 
-(Verified against the real `/v1/models` output captured 2026-08-20: `meta` carries `n_ctx=32768`,
-`n_ctx_train=131072`, `size`, `ftype`, `n_params` — so the parse holds today. On that data it prints:
-32k of a 131k max, generation OK (+tok/s if the server returns `timings`), slots line if `/props`
-answers, R1 = `--context-window 32768`, R2 = `CTX=65536`. `/props` and `timings` are best-effort — the
-report degrades gracefully to "still shows context + recommendations" if a build omits them.)
+(Verified against the real `/v1/models` output captured 2026-08-20: `meta` carries
+`n_ctx=32768`, `n_ctx_train=131072`, `size`, `ftype`, `n_params` — so the parse holds
+today. On that data it prints: 32k of a 131k max, generation OK (+tok/s if the server
+returns `timings`), slots line if `/props` answers, R1 = `--context-window 32768`, R2 =
+`CTX=65536`. `/props` and `timings` are best-effort — the report degrades gracefully to
+"still shows context + recommendations" if a build omits them.)
 
 ## Placement & wiring (proposed)
 
-- **Where:** `server/context-advisor.sh` — it's a host-native tool that queries the server, so it sits
-  with the other server-side host scripts. (Alternative: a top-level `tools/` dir if we start one.)
+- **Where:** `server/context-advisor.sh` — it's a host-native tool that queries the
+  server, so it sits with the other server-side host scripts. (Alternative: a top-level
+  `tools/` dir if we start one.)
 - **Optional make target:** add to `server/Makefile`:
   ```make
   .PHONY: advise
   advise: ## query the running server and recommend context settings
   	@./context-advisor.sh
   ```
-  Then `make advise` (with the tunnel up) is the one-liner. Keep it `##`-documented per the help
-  convention. It's read-only (curl + parse), so no gate/CI concerns.
+  Then `make advise` (with the tunnel up) is the one-liner. Keep it `##`-documented per
+  the help convention. It's read-only (curl + parse), so no gate/CI concerns.
 
 ## Open questions
 
-1. **Place it as `server/context-advisor.sh` + a `make advise` target?** DEFERRED (maintainer: "not
-   yet", 2026-08-20). The script is fully drafted above; when you say go I'll create the file and wire
-   the `make advise` target (and nothing else). This is the one decision still open.
+1. **Place it as `server/context-advisor.sh` + a `make advise` target?** DEFERRED
+   (maintainer: "not yet", 2026-08-20). The script is fully drafted above; when you say
+   go I'll create the file and wire the `make advise` target (and nothing else). This is
+   the one decision still open.
 
 Resolved (2026-08-20):
-- **Scope → fuller "server health" advisor** (maintainer: "sure, add more"): now includes the
-  generation smoke test + tokens/sec and the `--parallel > 1` KV-split warning, on top of the context
-  recommendations. Speced in "What it does" and the drafted script.
-- **KV-RAM estimate → best-effort, no fabricated precision** (maintainer: "whatever you recommend"):
-  a true KV byte figure needs `n_layer`/`n_embd_kv` that the HTTP endpoints don't reliably expose, so
-  the script surfaces what `/props` gives (context, slot split) and keeps the qualitative "~linear,
-  test before growing" guidance rather than printing a made-up number. `/metrics` or the startup log
-  are the only real sources — out of scope for v1.
+
+- **Scope → fuller "server health" advisor** (maintainer: "sure, add more"): now
+  includes the generation smoke test + tokens/sec and the `--parallel > 1` KV-split
+  warning, on top of the context recommendations. Speced in "What it does" and the
+  drafted script.
+- **KV-RAM estimate → best-effort, no fabricated precision** (maintainer: "whatever you
+  recommend"): a true KV byte figure needs `n_layer`/`n_embd_kv` that the HTTP endpoints
+  don't reliably expose, so the script surfaces what `/props` gives (context, slot
+  split) and keeps the qualitative "~linear, test before growing" guidance rather than
+  printing a made-up number. `/metrics` or the startup log are the only real sources —
+  out of scope for v1.
 
 ## Cross-links
 
-- `tasks/archive/2026/08/20/context-window-sizing.md` — the findings this script operationalizes (the two limits, how
-  compaction works, how to change each).
-- `tasks/archive/2026/08/20/suppress-embedded-provider-catalog.md` — shares the `model add … --context-window` line.
+- `tasks/archive/2026/08/20/context-window-sizing.md` — the findings this script
+  operationalizes (the two limits, how compaction works, how to change each).
+- `tasks/archive/2026/08/20/suppress-embedded-provider-catalog.md` — shares the
+  `model add … --context-window` line.
