@@ -24,7 +24,7 @@ commentary, nerdtree, ale, gitgutter — driven by the baked `~/.vimrc`, shadowe
 C/C++ (gcc, clang + analyzer/tools-extra, lld/mold/gold, ccache/distcc/bear),
 Rust (+ rust-analyzer, rustfmt), Go (+ gopls), Python 3 (with scientific stack:
 numpy/scipy/pandas/matplotlib/sympy, ipython, notebook, pytest(+xdist), mypy,
-pylint, black, ruff, ty, uv, cython, nanobind), Java (OpenJDK 25 + latest,
+pylint, black, ruff, ty, cython, nanobind), Java (OpenJDK 25 + latest,
 ant/maven), .NET SDK 10, Node.js/npm, Ruby, PHP, Perl, R, Julia, Octave,
 Haskell (ghc, cabal, hlint, ormolu), OCaml (+ dune, opam), Erlang, Elixir, Clojure, Racket,
 Common Lisp (sbcl, clisp), Lua (+ luarocks), Zig, Swift, assembly (nasm, yasm),

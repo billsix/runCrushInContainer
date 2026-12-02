@@ -455,7 +455,6 @@ dnf install -y \
     ty \
     units \
     unzip \
-    uv \
     valgrind \
     vim-ale \
     vim-commentary \
