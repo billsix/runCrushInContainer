@@ -341,6 +341,7 @@ dnf install -y \
     python3-devel \
     python3-furo \
     python3-glfw \
+    python3-huggingface-hub \
     python3-ipython \
     python3-matplotlib \
     python3-mypy \
