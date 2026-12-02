@@ -8,7 +8,7 @@ conventions, and follows them. Remaining work is tracked in `tasks/`.
 running a coding assistant in a disposable container to develop your *other* codebases** — here the
 assistant is **Crush** (Charm's terminal agent, `github.com/charmbracelet/crush`) driving a **local
 coding LLM** (Meta's **Muse Glimmer 30B**, or Google's **Gemma 4 26B-A4B** — both Apache-2.0,
-`make serve MODEL=glimmer|gemma|granite|devstral|qwen`, gated by `MODEL_COUNTRIES`) served on the Mac. Its job is two-fold: **run the agent** (in a
+`make serve MODEL=glimmer|gemma|granite|devstral|qwen|inkling`, gated by `MODEL_COUNTRIES`) served on the Mac. Its job is two-fold: **run the agent** (in a
 throwaway container, pointed at the project mounted at `/work`), and **deliver to the agent the
 conventions** that teach it how your projects are structured and built. It is fork-friendly (model,
 quant, pinned tool versions are Makefile variables); the template/fork rationale and why it is *not*
@@ -18,15 +18,15 @@ a template for the codebases you build with it are in `tasks/reference/architect
 
 - **`server/` — macOS, native (NOT containerized).** llama.cpp built for Apple Silicon (Metal),
   serving one model at a time over an OpenAI-compatible HTTP endpoint bound to **loopback only**
-  (`127.0.0.1`), each on its own **fixed** port. **As of 2026-09-20 there are FIVE OSI (Apache-2.0)
-  models** — glimmer `8080`, gemma `8081`, granite `8082` (all US), devstral `8083` (FR), qwen `8084` (CN)
-  — gated by the **`MODEL_COUNTRIES`** country allowlist (default `US`), pinned with multi-hash checksums,
+  (`127.0.0.1`), each on its own **fixed** port. **As of 2026-12-02 there are SIX OSI (Apache-2.0)
+  models** — glimmer `8080`, gemma `8081`, granite `8082` (US), devstral `8083` (FR), qwen `8084` (CN),
+  inkling `8085` (US) — gated by the **`MODEL_COUNTRIES`** country allowlist (default `US`), pinned with multi-hash checksums,
   and autodiscovered by the client. Full design: `tasks/reference/model-registry-country-gate-and-checksums.md`.
   (`make serve MODEL=<m>`; ports are deliberately not knobs.)
 - **`client/` — Linux, containerized.** A Podman image = the full runClaudeInContainer toolchain
   (~460 packages) plus **Crush built from source at a pinned tag**. It reaches the Mac through an
   **SSH port-forward** (`ssh -L`, run on the Linux host), with `podman run --network=host` so
-  `127.0.0.1:8080`–`8084` in the container are the forwarded ports (one tunnel forwards all five).
+  `127.0.0.1:8080`–`8085` in the container are the forwarded ports (one tunnel forwards all six).
   Opt-in `make shell LOCALHOST_ONLY=1` instead runs `--network=none` + a unix-socket/`socat` bridge so the
   container reaches **only** the model (no other egress); default stays `--network=host`. **The one-command
   way in is `client/runCrushNoInternet.sh` / `runCrushWithInternet.sh`** (image → per-run `mktemp -d` →
@@ -34,8 +34,8 @@ a template for the codebases you build with it are in `tasks/reference/architect
   the launcher lifecycle and its gotchas: `tasks/reference/client-network-modes-and-launchers.md`; the
   regression gate is `tools/check_launchers.sh`.
 
-The pins (llama.cpp `LLAMACPP_TAG` `b10883`; floors `b10353` for Glimmer, PR #28335 for Gemma 4;
-Crush `v0.89.0`; the MLX serve alternative), the quant ladder, and the serve tuning are in
+The pins (llama.cpp `LLAMACPP_TAG` `v1.1.0`; floors `b10353` for Glimmer, PR #28335 for Gemma 4,
+`b12611` for Inkling 2 Mini; Crush `v0.89.0`; the MLX serve alternative), the quant ladder, and the serve tuning are in
 `tasks/reference/architecture.md`. See `README.md` for the user-facing overview and the SSH recipe.
 
 ## Labels: which machine a command runs on
@@ -72,7 +72,7 @@ Three environments are in play; label instructions so it's unambiguous:
   broken crushrc means Crush refuses to start. Use `--filetypes a --filetypes b`, never
   `--filetypes a b`. The cheap pre-`make image` gate (build the vendored tree + run `crush models`):
   `tasks/reference/crush-capabilities.md` (Config system) and `tasks/reference/crush-lsp-integration.md` §4.
-- **Model preselection is probe-based.** The crushrc `curl`s `127.0.0.1:8080`–`8084` at load,
+- **Model preselection is probe-based.** The crushrc `curl`s `127.0.0.1:8080`–`8085` at load,
   registers a provider for each port that answers, and preselects the first (Crush never health-checks a pinned provider). A `ctrl+l` switch
   outranks it for the life of that container. Mechanism: `tasks/reference/crush-capabilities.md`
   § "Which model is active at startup".

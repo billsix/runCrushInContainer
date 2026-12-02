@@ -12,7 +12,7 @@ Written 2026-09-22 by William Emerison Six <billsix@gmail.com> (harvested from
 
 Both land the model on `127.0.0.1:808x` *inside* the container, so Crush's baked crushrc (which
 probes the five fixed ports at startup — 8080 glimmer, 8081 gemma, 8082 granite, 8083 devstral,
-8084 qwen) is identical either way. **Zero Crush changes** is the design constraint both satisfy.
+8084 qwen, 8085 inkling) is identical either way. **Zero Crush changes** is the design constraint both satisfy.
 
 | | with internet (`make shell`, the bare default) | no internet (`make shell LOCALHOST_ONLY=1`) |
 |---|---|---|

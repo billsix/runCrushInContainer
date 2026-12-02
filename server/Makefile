@@ -7,9 +7,9 @@
 #  NOT in a container.  Builds llama.cpp for Metal, pulls the model GGUFs from
 #  Hugging Face, and serves an OpenAI-compatible endpoint on loopback.
 #
-#  FIVE models, ONE way to run each: `MODEL=<m>` where <m> is glimmer (default),
-#  gemma, granite, devstral or qwen.  Each has a FIXED, non-configurable port
-#  (8080..8084) so the client discovers whichever is live -- see the table below.
+#  SIX models, ONE way to run each: `MODEL=<m>` where <m> is glimmer (default),
+#  gemma, granite, devstral, qwen or inkling.  Each has a FIXED, non-configurable port
+#  (8080..8085) so the client discovers whichever is live -- see the table below.
 #
 #  Which models are pulled/served/offered is gated by MODEL_COUNTRIES, a country
 #  allowlist (default `US`; override `US,FR` or `ALL`).  See the MODEL_COUNTRIES block.
@@ -24,7 +24,7 @@
 #    make probe MODEL=<m>    curl that model's server to confirm it answers
 #    make smoke MODEL=<m>    one chat round-trip -- confirms it GENERATES
 #
-#  "ACTIVE" = the models whose country is in MODEL_COUNTRIES (default US -> glimmer, gemma, granite).
+#  "ACTIVE" = the models whose country is in MODEL_COUNTRIES (default US -> glimmer, gemma, granite, inkling).
 #  Only `deps`, `llama`, `serve`, `serve-mlx` require macOS/Metal.  `pull`, `checksums-*` and the
 #  venv `pull` uses are plain python3 and run anywhere (handy for testing the download).
 # ============================================================================
@@ -39,7 +39,11 @@
 # on the Mac for BOTH models; until that run, roll back per-invocation with
 # `make llama LLAMACPP_TAG=b10353` if Glimmer misbehaves.  Confirm the concrete tag against
 # the llama.cpp releases page before trusting it -- this value drifts.
-LLAMACPP_TAG  ?= b10883
+# Bumped b10883 -> v1.1.0 (2026-11-26, the newest non-pre-release; llama.cpp now cuts semver
+# releases beside its bNNNN builds) on 2026-12-02 for Inkling 2 Mini: its `inkling2_loop`
+# architecture needs b12611 or later (older builds load it but give wrong output), and v1.1.0's
+# notes list the Inkling 2 family.  Not yet built or smoked on the Mac.
+LLAMACPP_TAG  ?= v1.1.0
 LLAMACPP_REPO ?= https://github.com/ggml-org/llama.cpp
 LLAMACPP_DIR  ?= ./llama.cpp
 SERVER_BIN    ?= $(LLAMACPP_DIR)/build/bin/llama-server
@@ -70,7 +74,10 @@ SERVER_BIN    ?= $(LLAMACPP_DIR)/build/bin/llama-server
 #           agentic coder (OpenHands/SWE-bench) from the OFFICIAL mistralai repo; the top France pick.
 # qwen:     Alibaba's Qwen3-Coder-30B-A3B-Instruct (MoE, ~3.3B active), Q4_K_M (~18.6 GB),
 #           Apache-2.0.  CN.  Strong agentic coder; the ~30B MoE variant (the 480B flagship won't fit).
-MODELS := glimmer gemma granite devstral qwen
+# inkling:  Thinking Machines Lab's Inkling 2 Mini (looped MoE, 26.4B, 3.4B active), Unsloth Dynamic
+#           UD-Q4_K_M (~16.6 GB; no plain Q4_K_M exists), Apache-2.0 weights with a separate Model
+#           Acceptable Use Policy beside it.  US (San Francisco).  Needs llama.cpp >= b12611.
+MODELS := glimmer gemma granite devstral qwen inkling
 MODEL  ?= glimmer
 
 MODEL_REPO_glimmer    := meta-models/Muse-Glimmer-30B-GGUF
@@ -103,14 +110,20 @@ MODEL_ALIAS_qwen   := qwen3-coder
 MODEL_PORT_qwen    := 8084
 MODEL_COUNTRY_qwen := CN
 
+MODEL_REPO_inkling    := unsloth/Inkling-2-Mini-GGUF
+MODEL_FILE_inkling    := Inkling-2-Mini-UD-Q4_K_M.gguf
+MODEL_ALIAS_inkling   := inkling-2-mini
+MODEL_PORT_inkling    := 8085
+MODEL_COUNTRY_inkling := US
+
 # ---- MODEL_COUNTRIES: the country allowlist that gates pull / vendor / serve TOGETHER ----
 # A comma-separated allowlist of countries.  DEFAULT `US` when unset (safe default: only US-origin
 # models are pulled/served/offered -- opt into others explicitly).  Special value `ALL` = every
 # country (no filter).  Friendly aliases normalize to ISO-3166 alpha-2: USA->US, France->FR,
 # China->CN (canonical US/FR/CN pass through).  Examples:
-#   make pull                       -> US only (glimmer, gemma, granite)
+#   make pull                       -> US only (glimmer, gemma, granite, inkling)
 #   make pull MODEL_COUNTRIES=US,FR -> adds Devstral (FR)
-#   make pull MODEL_COUNTRIES=ALL   -> all five
+#   make pull MODEL_COUNTRIES=ALL   -> all six
 MODEL_COUNTRIES ?= US
 
 comma := ,
@@ -301,7 +314,7 @@ serve-country-guard:
 	esac
 
 .PHONY: serve
-serve: serve-country-guard ## [MAC] verify checksum + run llama-server for MODEL=<glimmer|gemma|granite|devstral|qwen> on its port (OpenAI /v1)
+serve: serve-country-guard ## [MAC] verify checksum + run llama-server for MODEL=<glimmer|gemma|granite|devstral|qwen|inkling> on its port (OpenAI /v1)
 	@# Integrity gate: re-verify the selected model's file against models.CHECKSUMS BEFORE launching.
 	@# On a mismatch (on-disk bit-rot, a bad copy, tampering) this exits nonzero and llama-server is
 	@# never started; a missing or empty models.CHECKSUMS also refuses.  An unpinned ad-hoc quant

@@ -12,9 +12,9 @@ developing your codebases with a private local assistant, and a fork-friendly si
 SSH tunnel:
 
 ```
-[MAC]  llama.cpp (Metal) → llama-server for ONE model on its fixed port 127.0.0.1:8080–8084, OpenAI /v1
-          ▲  ssh -N -L 8080:127.0.0.1:8080 … -L 8084:127.0.0.1:8084 you@mac   (run ON the Linux host)
-[LINUX HOST]  localhost:8080–8084
+[MAC]  llama.cpp (Metal) → llama-server for ONE model on its fixed port 127.0.0.1:8080–8085, OpenAI /v1
+          ▲  ssh -N -L 8080:127.0.0.1:8080 … -L 8085:127.0.0.1:8085 you@mac   (run ON the Linux host)
+[LINUX HOST]  localhost:8080–8085
 [CONTAINER]  crush → http://127.0.0.1:808x for each port that answers  (podman run --network=host)
 ```
 
@@ -32,7 +32,10 @@ for its own `client/` image, but that's incidental to its purpose.
   *known-good* tag ≥ those, chosen when building on the Mac (a tag isn't "known-good" until it
   builds+serves there). **Bumped `b10353` → `b10883`** (2026-09-09 release) on 2026-09-10 for Gemma 4
   (maintainer's decision, `tasks/reference/gemma-4-alongside-glimmer.md` §6); its first Mac build+`smoke`
-  for both models is the pending verification. Build is `cmake -DGGML_METAL=ON` — Metal. `make llama`
+  for both models is the pending verification. **Bumped `b10883` → `v1.1.0`** (2026-11-26, the first
+  semver release; llama.cpp's bNNNN builds are now pre-releases) on 2026-12-02 for Inkling 2 Mini, whose
+  `inkling2_loop` architecture needs b12611 or later (`tasks/archive/2026/12/02/add-inkling-2-mini-model.md`);
+  it built and served Inkling on CPU in the sandbox, and its Mac Metal build is pending. Build is `cmake -DGGML_METAL=ON` — Metal. `make llama`
   moves an existing checkout to `LLAMACPP_TAG` (local checkout, else fetch+checkout; prints the tag)
   — before 2026-09-10 a tag bump was silently ignored by a pre-existing clone. A stale
   `build/CMakeCache.txt` can fail the configure step (a cpp-httplib `OpenSSL::SSL` error on the Mac,
@@ -43,7 +46,7 @@ for its own `client/` image, but that's incidental to its purpose.
   `MODEL_ALIAS_<m>`, `MODEL_PORT_<m>`, `MODEL_COUNTRY_<m>`). `MODEL=<m>` selects the row for
   `serve`/`probe`/`smoke`/`check-repo`; `pull`/`vendor` walk the **country-allowed** rows
   (`MODEL_COUNTRIES`, default `US`). The port is `override`-fixed per row — **each model on its own fixed
-  port (8080–8084), not configurable** — and the client crushrc now **autodiscovers** the live ports
+  port (8080–8085), not configurable** — and the client crushrc now **autodiscovers** the live ports
   (rather than hardcoding two); the maintainer wanted "one way to run a server, different models on
   different fixed ports, non-configurable" so nothing downstream ever has to be told which model is where. An unknown `MODEL=` is a `$(error …)` naming the two valid values. One model
   at a time on a 36 GB Mac (~31 GB of weights for both). Research + trade-offs:
@@ -119,8 +122,8 @@ for its own `client/` image, but that's incidental to its purpose.
   Python. Rule: **dnf only** (the airgap mirror is dnf); toolchains Fedora ships no server for get
   none. Capability table + the RHEL 9 venv variant: `crush-lsp-integration.md` §4 and § RHEL 9.
 - **Crush config is `crushrc`, NOT `crush.json`** (`client/entrypoint/crushrc`; global path
-  `~/.config/crush/crushrc`). `crush.json` is deprecated. At load the crushrc **probes all five model ports with `curl`** (8080 muse-glimmer, 8081 gemma-4,
-  8082 granite-code, 8083 devstral, 8084 qwen3-coder), registers a **`llamacpp`**-type provider for each
+  `~/.config/crush/crushrc`). `crush.json` is deprecated. At load the crushrc **probes all six model ports with `curl`** (8080 muse-glimmer, 8081 gemma-4,
+  8082 granite-code, 8083 devstral, 8084 qwen3-coder, 8085 inkling-2-mini), registers a **`llamacpp`**-type provider for each
   port that answers, and **preselects the first live one** in the `large`/`small` slots; if none
   answers (tunnel not up yet) it pins Muse Glimmer on 8080 so Crush never falls into onboarding.
   Crush never probes a pinned provider itself (mechanism and precedence in `crush-capabilities.md`

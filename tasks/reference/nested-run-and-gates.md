@@ -103,10 +103,13 @@ of github.com/billsix/spimulator, whose image the host had built the day before,
   host's, so every step misses. `podman images` shows the name twice, once with R/O false. Untagging
   the inner copy (`podman untag <inner-id> registry.fedoraproject.org/fedora:45`) restores the hits.
 
-So the advice below still holds whenever either condition might apply. **Nested, run the gate's own `podman run` line directly
-against the existing image** (`podman images` lists it read-only), e.g.
-`podman run --cgroups=disabled --rm -v $PWD:/<proj>:Z --entrypoint /bin/bash localhost/<image> /<proj>/<gate>.sh`,
-or only accept the rebuild when the image genuinely changed. Check `ps` for a `podman build` before
+So the advice below still holds whenever either condition might apply. **Nested, run the gate's command through
+`make shell-exec` against the existing image** (`podman images` lists it read-only), e.g.
+`make shell-exec CMD='/<proj>/<gate>.sh'`: `shell-exec` has no `image` prerequisite, so it starts no
+build, and it is the conventions' default way to run a project's code (William Emerison Six
+<billsix@gmail.com>, 2026-12-02; github.com/billsix/runClaudeInContainer
+`tasks/archive/2026/12/02/default-to-make-shell-exec-for-checks.md`). Accept the rebuild only when the
+image genuinely changed. Check `ps` for a `podman build` before
 assuming a slow gate is the gate.
 
 **The same holds for run targets, not only gates** (William Emerison Six <billsix@gmail.com>, 2026-11-09): never invoke a `: image` target

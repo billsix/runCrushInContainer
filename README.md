@@ -33,7 +33,7 @@ you're working on, and it **delivers to the agent the conventions** that teach i
 are structured and built (the ported working-method machinery — see "What's in use").
 
 It's **fork-friendly** — the models, quants, and agent version are Makefile variables you can swap
-(the five serving ports are deliberately fixed) — so it's a starting point for *your own
+(the six serving ports are deliberately fixed) — so it's a starting point for *your own
 assistant-runner*. That is **not** the same as a
 template for the codebases you build with it: those follow the container-per-project conventions the
 agent is taught, which live in your personal overlay (`ai-coding-conventions.personal.md`), not here.
@@ -49,10 +49,10 @@ Two machines, one tunnel:
 
 ```
   [MAC STUDIO]  llama.cpp (Metal) serving ONE active model  ──  127.0.0.1:808x  (OpenAI /v1)
-                8080 glimmer · 8081 gemma · 8082 granite · 8083 devstral · 8084 qwen  (fixed ports)
+                8080 glimmer · 8081 gemma · 8082 granite · 8083 devstral · 8084 qwen · 8085 inkling  (fixed ports)
                 which models exist is gated by MODEL_COUNTRIES (default US)
         ▲
-        │   ssh -N -L 8080:127.0.0.1:8080 … -L 8084:127.0.0.1:8084  you@mac-studio   (Linux host)
+        │   ssh -N -L 8080:127.0.0.1:8080 … -L 8085:127.0.0.1:8085  you@mac-studio   (Linux host)
         │
   [LINUX HOST]  localhost:808x
         │
@@ -63,9 +63,9 @@ The model runs on the Mac (the strongest local hardware here — a 36 GB Mac Stu
 agent runs in a throwaway container on Linux. The server listens on **loopback only**; the
 one way in is an SSH port-forward, so nothing is exposed on the network.
 
-## The models — five open-weight coders, gated by country of origin
+## The models — six open-weight coders, gated by country of origin
 
-Five models, **every one Apache-2.0** (OSI-approved *weights* — a hard requirement; OSI is enforced
+Six models, **every one Apache-2.0** (OSI-approved *weights* — a hard requirement; OSI is enforced
 when a model is added, so there is no runtime licence flag), all served by the same llama.cpp build,
 each on its own **fixed** port. Which ones are actually pulled/served/offered is gated by
 **`MODEL_COUNTRIES`** — a country allowlist, **default `US`** (override `US,FR` or `ALL`):
@@ -77,16 +77,21 @@ each on its own **fixed** port. Which ones are actually pulled/served/offered is
 | `granite` | [Granite 34B Code Instruct](https://huggingface.co/ibm-granite/granite-34b-code-instruct-8k-GGUF) | IBM / 🇺🇸 US | Q4_K_M, ~21.4 GB | `8082` |
 | `devstral` | [Devstral Small 2507](https://huggingface.co/mistralai/Devstral-Small-2507_gguf), agentic coder | Mistral / 🇫🇷 FR | Q4_K_M, ~14.3 GB | `8083` |
 | `qwen` | [Qwen3-Coder 30B-A3B](https://huggingface.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF), MoE (~3.3B active) | Alibaba / 🇨🇳 CN | Q4_K_M, ~18.6 GB | `8084` |
+| `inkling` | [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini), looped MoE (3.4B active), text+image in | Thinking Machines Lab / 🇺🇸 US | Unsloth UD-Q4_K_M, ~16.6 GB | `8085` |
 
 Any one fits a 36 GB Mac with room for a 64k context; **serve one at a time** (several at once won't
-fit). `MODEL_COUNTRIES=US` (the default) pulls/serves only glimmer, gemma, granite; `US,FR` adds
-Devstral; `ALL` adds Qwen. DeepSeek-Coder was considered and **excluded** — its *weights* carry use
-restrictions (not OSI). The Glimmer quant ladder and the MLX backend are in
+fit). `MODEL_COUNTRIES=US` (the default) pulls/serves only glimmer, gemma, granite, inkling; `US,FR`
+adds Devstral; `ALL` adds Qwen. DeepSeek-Coder was considered and **excluded** — its *weights* carry use
+restrictions (not OSI). Inkling 2 Mini's weights are Apache-2.0; Thinking Machines also publishes a
+separate [Model Acceptable Use Policy](https://thinkingmachines.ai/model-acceptable-use-policy/) that
+applies to its use. Its card warns it is less reliable than larger models at following detailed
+instructions and project conventions, and can loop in long reasoning. The Glimmer quant ladder and the MLX backend are in
 `tasks/reference/architecture.md`; the model set + country decisions are in
 `tasks/archive/2026/09/20/country-gated-model-selection.md`.
 
 llama.cpp gained Muse Glimmer support in release **`b10353`** (2026-08-10) and Gemma 4 vision
-handling in PR #28335 (2026-09-04); the server pins **`b10883`** (2026-09-09).
+handling in PR #28335 (2026-09-04); Inkling 2 Mini needs `b12611` (2026-11-21) or later. The server pins
+**`v1.1.0`** (2026-11-26).
 
 ## Server — on the Mac (native)
 
@@ -97,7 +102,7 @@ Prerequisites `[MAC]`: Xcode command-line tools (`xcode-select --install`), `cma
 cd server
 make deps      # check the prerequisites above (Xcode CLT + cmake) are installed
 make llama     # clone + build llama.cpp for Metal, pinned to a known-good tag
-make pull      # download the ACTIVE models' GGUFs (default US: glimmer+gemma+granite, ~53 GB) into ./models
+make pull      # download the ACTIVE models' GGUFs (default US: glimmer+gemma+granite+inkling, ~70 GB) into ./models
 make checksums-refresh    # pin MD5+SHA-256+BLAKE2b for the downloaded GGUFs -> models.CHECKSUMS
 make serve                # verify checksum, then start llama-server for Muse Glimmer on :8080 (OpenAI /v1) ...
 make serve MODEL=gemma    # ... or Gemma 4 on :8081 -- one at a time on a 36 GB Mac
@@ -106,7 +111,7 @@ make smoke [MODEL=gemma]  # (in another terminal) does it GENERATE? -- one chat 
 ```
 > `MODEL=` picks the GGUF, the alias, and the port together; it must name a model whose country is in
 > `MODEL_COUNTRIES` (default `US`) — `make serve MODEL=devstral` refuses unless you add `FR`. Pull all
-> five with `make pull MODEL_COUNTRIES=ALL`. The ports are fixed per model; the client **autodiscovers**
+> six with `make pull MODEL_COUNTRIES=ALL`. The ports are fixed per model; the client **autodiscovers**
 > whichever are live (no longer hardcoded to two). `make serve` re-verifies the model's checksum first
 > and **refuses to serve** on a mismatch. Anything else — `CTX`, `NGL`, `NP` — applies to whichever
 > model you're serving.
@@ -123,9 +128,9 @@ Quant file and context size are Makefile variables — override per run, e.g.
 from the *selected* model's repo:
 
 ```sh
-# DEFAULT (MODEL_COUNTRIES=US): glimmer Q4_K_M + gemma Q4_0 + granite Q4_K_M (~53 GB):
+# DEFAULT (MODEL_COUNTRIES=US): glimmer Q4_K_M + gemma Q4_0 + granite Q4_K_M + inkling UD-Q4_K_M (~70 GB):
 make pull
-# ALL five models (adds Devstral FR + Qwen CN, ~86 GB total):
+# ALL six models (adds Devstral FR + Qwen CN, ~103 GB total):
 make pull MODEL_COUNTRIES=ALL
 
 # + EVERY Glimmer quant GGUF in its repo:
@@ -147,18 +152,18 @@ make pull MODEL=gemma MODEL_FILES="*mmproj*"
 
 ## Connecting — the SSH port-forward
 
-From the **Linux host**, open the tunnel to the Mac and leave it running — forward **all five** model
+From the **Linux host**, open the tunnel to the Mac and leave it running — forward **all six** model
 ports in one command (`-L` repeats), so switching models later never means touching the tunnel:
 
 ```sh
 ssh -N -L 8080:127.0.0.1:8080 -L 8081:127.0.0.1:8081 -L 8082:127.0.0.1:8082 \
-       -L 8083:127.0.0.1:8083 -L 8084:127.0.0.1:8084 you@mac-studio.local
+       -L 8083:127.0.0.1:8083 -L 8084:127.0.0.1:8084 -L 8085:127.0.0.1:8085 you@mac-studio.local
 ```
 
 - `-N` — don't run a remote command, just forward.
 - `-L 8080:127.0.0.1:8080` — forward **Linux-host** port `8080` → over SSH → the Mac's
   `127.0.0.1:8080`, where `llama-server` serves Muse Glimmer; the other four do the same for gemma
-  (8081), granite (8082), devstral (8083) and qwen (8084). A forward to a port nothing is serving
+  (8081), granite (8082), devstral (8083), qwen (8084) and inkling (8085). A forward to a port nothing is serving
   costs nothing until something uses it.
 
 **This command looks like it hangs — that is correct.** `-N` runs the tunnel in the
@@ -168,13 +173,13 @@ the background after authentication):
 
 ```sh
 ssh -fN -L 8080:127.0.0.1:8080 -L 8081:127.0.0.1:8081 -L 8082:127.0.0.1:8082 \
-        -L 8083:127.0.0.1:8083 -L 8084:127.0.0.1:8084 you@mac-studio.local   # returns immediately; runs in background
+        -L 8083:127.0.0.1:8083 -L 8084:127.0.0.1:8084 -L 8085:127.0.0.1:8085 you@mac-studio.local   # returns immediately; runs in background
 pkill -f 'ssh -fN -L 8080'                                                    # ...tear it down later with this
 ```
 
 **Verify the tunnel** from a *second* terminal on the Linux host — a JSON model listing on the port
 of the model you `make serve`d means you're wired end-to-end (8080 glimmer, 8081 gemma, 8082 granite,
-8083 devstral, 8084 qwen):
+8083 devstral, 8084 qwen, 8085 inkling):
 
 ```sh
 curl -s http://127.0.0.1:8080/v1/models     # Muse Glimmer  -> {"data":[{"id":"muse-glimmer",...
@@ -186,7 +191,7 @@ only connects to the Mac's port when something (this `curl`, or Crush) actually 
 which is why the `ssh` command sits there quietly even before anything hits it, and why forwarding
 the port of a model you aren't serving is harmless.
 
-Now `localhost:8080`–`8084` on the Linux host reach the models on the Mac. The client's crushrc
+Now `localhost:8080`–`8085` on the Linux host reach the models on the Mac. The client's crushrc
 probes each port at startup and registers a provider for each one that answers; Crush's models
 dialog (`ctrl+l`) picks between them.
 (Replace `you@mac-studio.local` with your Mac's user and hostname/IP.)
@@ -301,16 +306,16 @@ Mac either way; "Connecting" above explains the forward in depth):
 # NO-internet mode: forward to UNIX SOCKETS in a directory the container will mount
 mkdir -p ~/.cache/runcrush-muse-sockets
 ssh -N -L ~/.cache/runcrush-muse-sockets/8080.sock:127.0.0.1:8080 \
-        -L ~/.cache/runcrush-muse-sockets/8081.sock:127.0.0.1:8081 you@mac-studio.local   # add 8082-8084 the same way
+        -L ~/.cache/runcrush-muse-sockets/8081.sock:127.0.0.1:8081 you@mac-studio.local   # add 8082-8085 the same way
 
 # WITH-internet mode: forward to TCP ports on this host's loopback
 ssh -N -L 8080:127.0.0.1:8080 -L 8081:127.0.0.1:8081 -L 8082:127.0.0.1:8082 \
-       -L 8083:127.0.0.1:8083 -L 8084:127.0.0.1:8084 you@mac-studio.local
+       -L 8083:127.0.0.1:8083 -L 8084:127.0.0.1:8084 -L 8085:127.0.0.1:8085 you@mac-studio.local
 ```
 
 > `-N` makes ssh look hung — that's correct; it *is* the tunnel. Add `-f` to background it
 > (`pkill -f 'ssh -fN -L'` to tear it down later). Forward the ports of the models you serve
-> (8080 glimmer, 8081 gemma, 8082 granite, 8083 devstral, 8084 qwen); a forward to an unserved
+> (8080 glimmer, 8081 gemma, 8082 granite, 8083 devstral, 8084 qwen, 8085 inkling); a forward to an unserved
 > port is harmless. **Socket gotcha:** a `.sock` left behind by a killed ssh makes the next
 > `ssh -L …sock` fail with "Address already in use" — `rm` it, or add
 > `-o StreamLocalBindUnlink=yes`. (The launcher sidesteps this with a fresh `mktemp -d` per run.)
@@ -346,7 +351,7 @@ instead of dropping you into an interactive shell — for ad-hoc/CI use.
 
 ### Network modes
 
-Two ways the container reaches the model — both land on `127.0.0.1:8080`–`8084`, so Crush's config is
+Two ways the container reaches the model — both land on `127.0.0.1:8080`–`8085`, so Crush's config is
 identical either way. The launchers above set up the matching forward for you (into a per-run temp
 dir, torn down on exit); what follows is the manual equivalent. Design and gotchas:
 `tasks/reference/client-network-modes-and-launchers.md`.
@@ -354,19 +359,19 @@ dir, torn down on exit); what follows is the manual equivalent. Design and gotch
 - **Localhost-only (`make shell LOCALHOST_ONLY=1`, recommended) — no internet.** The container runs
   `--network=none`, so it has ONLY its own loopback and can reach **nothing but the model** (no internet,
   no other host). The model arrives as unix sockets bind-mounted at `/run/muse` (from a unix-socket SSH
-  forward), which a `socat` bridge re-exposes as `127.0.0.1:8080`–`8084`. On the host, forward to those
+  forward), which a `socat` bridge re-exposes as `127.0.0.1:8080`–`8085`. On the host, forward to those
   sockets instead of TCP (into `$MUSE_SOCK_DIR`, default `~/.cache/runcrush-muse-sockets`) **before**
   launching:
   ```sh
   ssh -N -L ~/.cache/runcrush-muse-sockets/8080.sock:127.0.0.1:8080 \
-          -L ~/.cache/runcrush-muse-sockets/8081.sock:127.0.0.1:8081 you@mac-studio.local   # add 8082-8084 the same way
+          -L ~/.cache/runcrush-muse-sockets/8081.sock:127.0.0.1:8081 you@mac-studio.local   # add 8082-8085 the same way
   ```
 - **Full internet (`make shell`, the bare default) — `--network=host`.** The container shares the host's
-  network, so `127.0.0.1:8080`–`8084` hit the TCP SSH-forwarded ports (the `ssh -N -L 8080:… … -L 8084:…`
+  network, so `127.0.0.1:8080`–`8085` hit the TCP SSH-forwarded ports (the `ssh -N -L 8080:… … -L 8085:…`
   from "Connecting" above). Use this when Crush needs the internet.
 
 The baked `crushrc` **autodiscovers the local models**: at startup it probes each model's fixed port
-(8080–8084) and registers a provider **only for the ones that answer**, then preselects the first
+(8080–8085) and registers a provider **only for the ones that answer**, then preselects the first
 live one; Crush's built-in model catalog is suppressed. Because the server only serves an
 allowed-country model (its `MODEL_COUNTRIES`), only that model's port answers — so the country
 allowlist reaches the client by liveness, not by the client knowing the flag. If no port answers
@@ -396,7 +401,7 @@ FULL=1 ./vendor.sh     # FULL:    the above + ALL Glimmer quant GGUFs + Glimmer'
 
 Builds the client image and runs all vendoring inside it, producing `client/vendor/crush`,
 `server/llama.cpp` (full history), and `server/models/`. **Default vendors one GGUF per active
-model — with the default `MODEL_COUNTRIES=US`, Glimmer, Gemma 4 and Granite (~53 GB); `FULL=1` adds
+model — with the default `MODEL_COUNTRIES=US`, Glimmer, Gemma 4, Granite and Inkling 2 Mini (~70 GB); `FULL=1` adds
 every Glimmer quant plus the unquantized weights.** For
 a specific set instead, pass `MODEL_FILES="…"` / `FULL_MODEL_FILES="…"` (same meaning as in
 `server/Makefile` — run `make -C server check-repo [MODEL=gemma]` to list a repo's real filenames; verify
@@ -463,7 +468,7 @@ The first cut was just "get it running"; the client has since grown a few things
   (`CRUSH_CONTEXT_DEBUG ?= 0`). How it works + the measurement method:
   `tasks/reference/crush-context-assembly.md`.
 - **Only the live local models are offered** — the baked `crushrc` probes each model's fixed port
-  (8080–8084) and registers a provider only for the ones answering, and sets
+  (8080–8085) and registers a provider only for the ones answering, and sets
   `option default-providers false` to suppress Crush's built-in provider catalog. Which models are
   live is gated on the server by `MODEL_COUNTRIES`.
 - **Host config mounts** — `~/.tmux.conf` / `~/.gitconfig` / `~/.gnupg` / `~/.vimrc` are mounted in when present,

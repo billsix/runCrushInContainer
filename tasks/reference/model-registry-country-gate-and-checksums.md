@@ -10,7 +10,7 @@ what is TRUE now (not a work log). Read before touching `server/Makefile`'s mode
 Models are a table keyed by `MODEL=`; each row has `MODEL_REPO_<m>` (HF repo), `MODEL_FILE_<m>` (exact GGUF
 filename — an `hf download --include` pattern), `MODEL_ALIAS_<m>` (what llama-server reports at
 `/v1/models`, and the crushrc provider id), `MODEL_PORT_<m>` (fixed), and **`MODEL_COUNTRY_<m>`** (ISO-3166
-alpha-2). The set as of 2026-09-20 — **all Apache-2.0 weights** (see the OSI policy below):
+alpha-2). The set as of 2026-12-02 — **all Apache-2.0 weights** (see the OSI policy below):
 
 | MODEL= | HF repo | country | port | weights license |
 |---|---|---|---|---|
@@ -19,8 +19,10 @@ alpha-2). The set as of 2026-09-20 — **all Apache-2.0 weights** (see the OSI p
 | granite | ibm-granite/granite-34b-code-instruct-8k-GGUF | US | 8082 | Apache-2.0 (IBM) |
 | devstral | mistralai/Devstral-Small-2507_gguf | FR | 8083 | Apache-2.0 (Mistral) |
 | qwen | unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF | CN | 8084 | Apache-2.0 (Qwen upstream + unsloth GGUF) |
+| inkling | unsloth/Inkling-2-Mini-GGUF | US | 8085 | Apache-2.0 (Thinking Machines Lab), plus a separate Model AUP |
 
-Ports are sequential and **fixed** (US first, then FR, then CN); keep the port/alias tables in
+Ports are sequential and **fixed** (the first five US, then FR, then CN; Inkling, added 2026-12-02, took the
+next free port, 8085, rather than renumbering the others); keep the port/alias tables in
 `server/Makefile`, `client/entrypoint/crushrc`, and `client/entrypoint/shell.sh` in sync (their comments
 say so). Each GGUF is ~Q4 and fits the 36 GB Mac **one at a time** (not concurrently). DeepSeek-Coder is
 deliberately absent — see the OSI policy.
@@ -34,14 +36,21 @@ Coder's *repo* is MIT but its *weights* ship under a restrictive DeepSeek Model 
 so it fails the bar and is excluded; Meta's Llama-Community-License models are likewise out. When adding a
 model, **verify the weights (model-card) license specifically**, not the repo or the org's flagship.
 
+**What the policy tests is the weights license, not a separate usage policy beside it** (William Emerison
+Six <billsix@gmail.com>, 2026-12-02). Inkling 2 Mini's weights are Apache-2.0 (its card and Hugging Face
+metadata); Thinking Machines also publishes a Model Acceptable Use Policy, a separate document that binds
+by use. The maintainer asked whether the weights are Apache-2.0 and, on confirmation, admitted it. The
+DeepSeek and Llama licenses differ: their use restrictions are written into the weights license itself.
+Record: `tasks/archive/2026/12/02/add-inkling-2-mini-model.md`.
+
 ## The country gate — `MODEL_COUNTRIES`
 
 `MODEL_COUNTRIES` is a comma-list country allowlist, **default `US`**. It normalizes friendly aliases
 (`USA`→`US`, `France`→`FR`, `China`→`CN`) to ISO alpha-2, and `ALL` disables the filter. It derives
 `ACTIVE_MODELS` = the models whose `MODEL_COUNTRY_<m>` is in the allowlist, and **gates pull, vendor, serve,
 and offer together**: `pull`/`vendor`/`checksums` walk `ACTIVE_MODELS`; `serve`/`serve-mlx` refuse a `MODEL=`
-outside it (exit nonzero with a clear message). Examples: unset/`US` → glimmer+gemma+granite; `US,FR` → +
-devstral; `ALL` → all five; `China` → qwen only. The default `US` is the safe baseline; the strongest
+outside it (exit nonzero with a clear message). Examples: unset/`US` → glimmer+gemma+granite+inkling; `US,FR` → +
+devstral; `ALL` → all six; `China` → qwen only. The default `US` is the safe baseline; the strongest
 *agentic* coders are non-US (Qwen/Devstral), so peak coding uses `US,FR` or `ALL`.
 
 > **Known gap (see the follow-up task):** the opt-in `MODEL_FILES` extras-download loop uses the selected
