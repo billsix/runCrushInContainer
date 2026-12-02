@@ -12,7 +12,7 @@
 #   $2  extra `podman run` flags (bind mounts -v, env -e), one string, "" for none — REQUIRED,
 #       e.g. "-v /host/data:/data:z" (use ":z" or no label, never ":Z")
 #
-# Does everything as one unit: builds the image if needed; SSH-forwards the five model ports to
+# Does everything as one unit: builds the image if needed; SSH-forwards the six model ports to
 # unix sockets in a fresh temp dir, blocking until the forward is up (and prompting for your
 # password/passphrase if ssh needs one); runs `make shell LOCALHOST_ONLY=1` with this directory
 # mounted at /work — the container is --network=none and reaches the model only through those
