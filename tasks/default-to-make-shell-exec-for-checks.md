@@ -1,6 +1,6 @@
 # Default to `make shell-exec` for running and checking a project's code
 
-**Status:** proposed — needs go-ahead; open questions below
+**Status:** in progress — questions answered 2026-12-02
 **Priority:** 3
 **Difficulty:** 3
 **Created:** 2026-12-02 (William Emerison Six <billsix@gmail.com>)
@@ -92,14 +92,12 @@ Fixed 2026-12-02: every project's guard is now the make test
 need `SCRIPT=` (github.com/billsix/runClaudeInContainer `tasks/archive/2026/12/02/fix-shell-exec-cmd-guard.md`).
 The new rule should say that, rather than "a CMD with `|`, `"` or `$` goes in a script".
 
-## Open questions
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-02)
 
-1. **Is the exception list right?** Proposed: (a) no `shell-exec` target, (b) the sandbox's tools for
-   work that is not running the project's code, (c) nothing else; a missing tool goes into the image.
-   Recommendation: yes, as written.
-2. **Should a standalone run still be allowed for speed** (spimulator's meson build, about a second per
-   rebuild against a container start) when the final check is `make shell-exec`? Recommendation: no
-   default exception; the agent names it as an exception when it does so.
-3. ~~Fix the `shell-exec` CMD guard here?~~ Answered (William Emerison Six <billsix@gmail.com>,
-   2026-12-02): yes, as a fan-out to every project's Makefile, each repo with its own task. Done; see
-   "Found while switching to it".
+1. **The exception list is right as written** (answer: "yes"): (a) the project has no `shell-exec`
+   target, (b) the sandbox's own tools for work that is not running the project's code, (c) nothing
+   else; a missing tool goes into the image.
+2. **No standalone run for speed** (answer: "no"): a quick sandbox build (spimulator's meson
+   rebuild) is not a default exception; when the agent does one anyway it names it as an exception.
+3. Fix the `shell-exec` CMD guard: yes, as a fan-out to every project's Makefile, each repo with
+   its own task. Done; see "Found while switching to it".

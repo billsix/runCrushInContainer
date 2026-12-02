@@ -1,6 +1,6 @@
 # Add Inkling 2 Mini to the model registry
 
-**Status:** waiting on the maintainer — the license check (step 1) raised open question 1
+**Status:** in progress — decided 2026-12-02 (add it); implementing
 **Priority:** 4
 **Difficulty:** 4
 **Created:** 2026-12-02 (William Emerison Six <billsix@gmail.com>)
@@ -63,15 +63,16 @@ load its architecture.
   130 instead of 7.65)". Release `b12611` is dated 2026-11-21; the newest on 2026-12-02 is `b12911`
   (pre-release). The current pin `b10883` cannot load it.
 
-## Open questions
+## Decision (William Emerison Six <billsix@gmail.com>, 2026-12-02)
 
-1. **Does the separate Acceptable Use Policy keep Inkling 2 Mini out under the OSI-only policy?**
-   (a) Exclude it, as DeepSeek and Llama were: record why in the reference doc and archive this task.
-   (b) Add it anyway, treating the weights license (Apache-2.0) as what the policy tests and the AUP
-   as a separate usage policy, and note the AUP in the README row. Recommendation: (a), because the
-   AUP says downloading the weights is agreement to it, which is the restriction the policy exists to
-   keep out.
-
+1. **Add it: the weights license is what the OSI-only policy tests.** The maintainer asked: "it looks
+   to me like the weights are Apache 2 licensed, am I correct? research online. if so, then yes, go
+   ahead." Research the same day confirmed Apache-2.0: the official card
+   (https://huggingface.co/thinkingmachines/Inkling-2-Mini) and the release coverage
+   (https://venturebeat.com/technology/thinking-machines-wows-with-inkling-2-mini-looped-transformer-model-that-runs-locally-on-laptops,
+   https://artificialanalysis.ai/articles/inkling-2-mini) all give Apache 2.0 for the weights; the
+   Model Acceptable Use Policy is a separate document linked beside it. So option (b): add the
+   model, and note the AUP in its README row and in the reference doc.
 ## Plan
 
 1. **License check (OSI policy).** Read the weights license and the Acceptable Use Policy. If the
