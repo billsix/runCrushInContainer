@@ -1,6 +1,6 @@
 # Roll out the soft line-length limit (mdformat in `make format`) to every project
 
-**Status:** proposed — needs go-ahead; open questions below
+**Status:** in progress — decided 2026-12-02
 **Priority:** 5
 **Difficulty:** 6
 **Created:** 2026-12-02 (William Emerison Six <billsix@gmail.com>)
@@ -31,13 +31,19 @@ each repo's gate passes.
   commit rule wins over the batch.
 - Frozen `tasks/review/` records must not be edited: exclude them.
 
-## Open questions
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-02)
 
-1. **Width: 88 or 120?** 88 rewraps nearly every paragraph (docs are written about 100–105 wide); 120
-   touches about a tenth as many lines and still fixes the very long ones. Recommendation: 88, the
-   number asked for, since the first run is one large commit either way.
-2. **`tasks/archive/` too, or only live docs?** Archived task docs are history but not frozen like review
-   records. Recommendation: include them, so the whole tree is formatted and the gate is simple.
+Answers: "1) 88 2) yes, archived tasks too. in the future, reviews should be formatted when they are
+made, I don't know if runClaude/runCrush need an update. ok, you have enough info, go ahead and do the
+work yourself commiting and archiving unsigned on a branch".
+
+1. **Width 88.**
+2. **`tasks/archive/` is formatted too.** Frozen `tasks/review/` records are still excluded.
+3. **A review record is formatted when it is written**, before it is frozen: the review conventions and
+   `/audit-repo` in both sandboxes say so.
+4. Workflow: a `soft-line-length` branch in each repo, unsigned commits, the format gate run twice
+   (the second run must change nothing) plus the repo's build or tests; this task records the per-repo
+   results and is archived when the last repo is done.
 
 ## Plan
 
