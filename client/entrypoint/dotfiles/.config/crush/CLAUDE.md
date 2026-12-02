@@ -564,8 +564,20 @@ default flags** (or say which flag-gated paths went unexercised). **Gotcha: a ga
 `: image` can re-run the whole `podman build` when nested.** Host-built layers serve as build cache
 through the read-only host store only while that store is in use and the `FROM` resolves to the
 same base image the host built from; a newer base pulled inside the container shadows it and misses
-every step. Run the gate's own `podman run` line against the existing image instead. Detail: the
-nested-run-and-gates.md reference doc of github.com/billsix/runClaudeInContainer.
+every step. So run the gate's command through `make shell-exec CMD='...'` against the existing
+image, not the `: image` target. Detail: the nested-run-and-gates.md reference doc of
+github.com/billsix/runClaudeInContainer.
+
+**Run a project's code in its own container by default: `make shell-exec CMD='...'`** (or
+`SCRIPT=<a script in a gitignored directory>`), after `make image` when `podman images` does not list
+the project's image. This covers trying things out as well as gates, so every result is one the
+maintainer can reproduce. `shell-exec` has no `image` prerequisite, so it never starts the rebuild
+described above. `CMD` takes `|` and `"`; a `'` or a shell `$var` needs `SCRIPT=`. Only two
+exceptions, each named in the task doc or report when used: the project has no `shell-exec` target
+(use its gate target, or ask), and the sandbox's own tools for work that is not running the
+project's code (reading an AST, a text search). A quick standalone build for speed is not one; a
+tool the image lacks goes into the image as a temporary build-file addition (William Emerison Six
+<billsix@gmail.com>, 2026-12-02).
 
 ## A multi-step check script must propagate every step's failure
 
