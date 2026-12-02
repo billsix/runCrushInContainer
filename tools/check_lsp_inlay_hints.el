@@ -28,6 +28,8 @@
   (bill/test-fail "lsp-inlay-hint-enable is nil after loading %sinit.el"
                   user-emacs-directory))
 
+;; Keep lsp-mode's session file out of the config directory under test.
+(setq lsp-session-file (make-temp-file "lsp-session-"))
 (find-file bill/test-file)
 (setq lsp-keep-workspace-alive nil)
 (lsp)
