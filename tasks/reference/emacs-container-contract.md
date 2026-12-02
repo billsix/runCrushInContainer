@@ -102,6 +102,28 @@ Every `init.el` follows this order (geometricalgebra's and modelviewprojection's
      to use, or guesses `/`. hanoi additionally ignores the build/cache dirs under the mount in
      `lsp-file-watch-ignored-directories`, and enables yasnippet (its `CLAUDE.md`).
    - `(add-hook 'prog-mode-hook #'lsp-deferred)`.
+   - **Inlay hints are on: a call site shows each argument's parameter name** (William Emerison Six
+     <billsix@gmail.com>, 2026-12-02). Every language block sets, before lsp-mode starts a server:
+
+     ```elisp
+     ;; Show parameter names (and other inlay hints) at call sites.
+     (setq lsp-inlay-hint-enable t)
+     ;; rust-analyzer: lsp-mode sends parameterHints false unless this is set.
+     (setq lsp-rust-analyzer-display-parameter-hints t)
+     ```
+
+     `lsp-inlay-hint-enable` (lsp-mode 9.0+; the vendored `lsp-mode-20260606` has it) makes lsp-mode
+     ask for hints and turn on `lsp-inlay-hints-mode` in every buffer whose server offers them. Both
+     lines go in every config: `lsp-rust` ships inside lsp-mode, and setting its variable in a config
+     that never opens Rust does nothing. What each server shows: clangd (C/C++)
+     shows parameter names by default; rust-analyzer shows them with the line above; npm `pyright`
+     (1.1.414) has **no** inlay-hint support (only basedpyright does, driven by the same `lsp-pyright`
+     package through `lsp-pyright-basedpyright-inlay-hints-call-argument-names`), so a Python buffer
+     shows none; haskell-language-server has no parameter-name hints. A config whose project
+     language is served by **eglot** instead (billsEmacsConfigs' csharp, nushell and swift) needs no
+     line: eglot turns on `eglot-inlay-hints-mode` in every buffer it manages (Emacs 31.1 `eglot.el`).
+     `tools/check_lsp_inlay_hints.sh <.emacs.d> <source file>` checks a config in its project's
+     container: it loads the config and passes when the server's hints appear as overlays.
    - **One language client per buffer.** eglot serves emacs-lisp only; the project language is
      lsp-mode's. A config that also hooks eglot to the project language removes that hook
      (`(remove-hook 'python-mode-hook 'eglot-ensure)`), so two clients never attach to one buffer.

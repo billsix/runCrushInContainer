@@ -340,6 +340,7 @@ dnf install -y \
     python3-cython \
     python3-devel \
     python3-furo \
+    python3-glfw \
     python3-ipython \
     python3-matplotlib \
     python3-mypy \
@@ -350,6 +351,7 @@ dnf install -y \
     python3-pandas \
     python3-pip \
     python3-pylint \
+    python3-pyopengl \
     python3-pytest \
     python3-pytest-xdist \
     python3-requests \

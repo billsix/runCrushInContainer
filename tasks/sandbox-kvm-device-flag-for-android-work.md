@@ -1,7 +1,9 @@
 # Sandbox launch flag for Android work: pass `/dev/kvm` into the sandbox
 
-**Status:** implemented 2026-11-30; **verification owed**, which needs a sandbox relaunched with the flag (the
-maintainer's step). Not archived until then.
+**Status:** verified for runClaudeInContainer 2026-12-02 (its copy is archived there as
+`tasks/archive/2026/12/02/sandbox-kvm-device-flag-for-android-work.md`); **owed here:** one Crush client
+launch with the flag (step 1 and 2 of "Still owed", run under `make -C client shell NESTED_PODMAN=1 KVM=1`).
+The mirrored copies differ from 2026-12-02 on: the runClaudeInContainer one is a done-record.
 **Priority:** 5
 **Difficulty:** 3
 **Created:** 2026-11-30 (William Emerison Six <billsix@gmail.com>)
