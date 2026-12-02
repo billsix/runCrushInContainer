@@ -1,6 +1,6 @@
 # Add Inkling 2 Mini to the model registry
 
-**Status:** ready — no open questions (the license check in step 1 can raise one)
+**Status:** waiting on the maintainer — the license check (step 1) raised open question 1
 **Priority:** 4
 **Difficulty:** 4
 **Created:** 2026-12-02 (William Emerison Six <billsix@gmail.com>)
@@ -41,6 +41,36 @@ load its architecture.
 - The card warns that the model is "less reliable than larger models at following detailed
   instructions and project conventions" in tool use, and can loop in long reasoning; record that in the
   README row's note.
+
+## Findings (2026-12-02)
+
+- **License vs the OSI-only policy.** The model card's metadata and General Information say
+  "License: Apache 2.0", and the repo has no LICENSE file. The next line links the
+  [Model Acceptable Use Policy](https://thinkingmachines.ai/model-acceptable-use-policy/) (last
+  updated 2026-07-15) with no sentence tying it to the license. The AUP binds on its own terms: "By
+  accessing, downloading, or using any Model Materials, you agree to be bound by this Model AUP",
+  and it "sets out the conditions under which you may access and use the model weights ... and any
+  modified version"; later updates bind by continued use. Its restrictions (no illegal use, weapons,
+  CSAM, surveillance, disinformation, unlicensed professional advice, disclosing AI use where
+  required, and so on) are use restrictions of the kind that excluded DeepSeek-Coder and the Llama
+  and Gemma 1–3 licenses (`tasks/reference/model-registry-country-gate-and-checksums.md`, "The
+  OSI-only policy").
+- **Country: US.** Thinking Machines Lab, Inc. is headquartered at 2300 Harrison Street, San
+  Francisco, California (https://en.wikipedia.org/wiki/Thinking_Machines_Lab, read 2026-12-02).
+- **llama.cpp.** The `inkling2_loop` architecture was merged in llama.cpp PR #32694 (commit
+  `29b52d3`, 2026-11-20); Unsloth's `Mainline_Support/README.md` says the GGUFs need PR #32704,
+  "any mainline build from b12611 on works", and older builds "give wrong output (perplexity about
+  130 instead of 7.65)". Release `b12611` is dated 2026-11-21; the newest on 2026-12-02 is `b12911`
+  (pre-release). The current pin `b10883` cannot load it.
+
+## Open questions
+
+1. **Does the separate Acceptable Use Policy keep Inkling 2 Mini out under the OSI-only policy?**
+   (a) Exclude it, as DeepSeek and Llama were: record why in the reference doc and archive this task.
+   (b) Add it anyway, treating the weights license (Apache-2.0) as what the policy tests and the AUP
+   as a separate usage policy, and note the AUP in the README row. Recommendation: (a), because the
+   AUP says downloading the weights is agreement to it, which is the restriction the policy exists to
+   keep out.
 
 ## Plan
 
