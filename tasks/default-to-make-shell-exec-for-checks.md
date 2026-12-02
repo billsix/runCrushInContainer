@@ -87,11 +87,10 @@ you should default to make shell-exec."
 make, so `make shell-exec CMD='cargo test 2>&1 | grep -E "^error|test result"'` fails with
 `[: missing ']'` and runs the pieces after `|` as commands (hit in github.com/billsix/towersofhanoi
 `rust/`). The workaround was `SCRIPT=` pointing at a script in the gitignored `.container-target/`.
-Fix with the rule: test the make variables with make, not the shell, e.g.
-`$(if $(SCRIPT)$(CMD),,$(error usage: make shell-exec SCRIPT=<path> | CMD='...'))`, in the template
-(`tasks/reference/shell-exec-and-container-template.md`, the overlay template's bullet) and every
-project's Makefile (a fan-out). Until then the rule should say: a CMD with `|`, `"` or `$` goes in a
-script run with `SCRIPT=`.
+Fixed 2026-12-02: every project's guard is now the make test
+`$(if $(strip $(SCRIPT)$(CMD)),,$(error ...))`, so `|` and `"` pass; a `'` and an unescaped `$` still
+need `SCRIPT=` (github.com/billsix/runClaudeInContainer `tasks/archive/2026/12/02/fix-shell-exec-cmd-guard.md`).
+The new rule should say that, rather than "a CMD with `|`, `"` or `$` goes in a script".
 
 ## Open questions
 
@@ -101,5 +100,6 @@ script run with `SCRIPT=`.
 2. **Should a standalone run still be allowed for speed** (spimulator's meson build, about a second per
    rebuild against a container start) when the final check is `make shell-exec`? Recommendation: no
    default exception; the agent names it as an exception when it does so.
-3. **Fix the `shell-exec` CMD guard in this task, as a fan-out to every project's Makefile** (see "Found while
-   switching to it")? Recommendation: yes, in this task, since the rule makes CMD= the everyday form.
+3. ~~Fix the `shell-exec` CMD guard here?~~ Answered (William Emerison Six <billsix@gmail.com>,
+   2026-12-02): yes, as a fan-out to every project's Makefile, each repo with its own task. Done; see
+   "Found while switching to it".
