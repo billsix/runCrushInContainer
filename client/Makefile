@@ -422,7 +422,7 @@ REQUIRE_IMAGE = @$(CONTAINER_CMD) image exists $(CONTAINER_NAME) || \
 	{ echo "no '$(CONTAINER_NAME)' image: run 'make image' first"; exit 2; }
 
 shell-exec: ## run a script/command in the container env (no TTY): make shell-exec SCRIPT=path | CMD='...' (run 'make image' first)
-	@[ -n "$(SCRIPT)$(CMD)" ] || { echo 'usage: make shell-exec SCRIPT=<path under PROJECT> | CMD="..."'; exit 2; }
+	$(if $(strip $(SCRIPT)$(CMD)),,$(error usage: make shell-exec SCRIPT=<path under PROJECT> | CMD="..."))
 	$(REQUIRE_IMAGE)
 	@STORE=""; \
 	if [ "$(NESTED_PODMAN)" = "1" ] && [ "$(NESTED_PODMAN_STORE)" = "dir" ]; then \
