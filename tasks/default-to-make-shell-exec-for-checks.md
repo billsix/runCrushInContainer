@@ -80,6 +80,19 @@ you should default to make shell-exec."
   `make shell-exec` form, keeping the shadowing-base-image diagnosis.
 - Optional: a memory entry is not needed; the rule lives in the conventions both sandboxes load.
 
+## Found while switching to it (2026-12-02)
+
+**`CMD=` breaks on a pipe or a quote.** The usage guard every project copies,
+`@[ -n "$(SCRIPT)$(CMD)" ] || { echo usage...; exit 2; }`, pastes CMD into a shell test unquoted by
+make, so `make shell-exec CMD='cargo test 2>&1 | grep -E "^error|test result"'` fails with
+`[: missing ']'` and runs the pieces after `|` as commands (hit in github.com/billsix/towersofhanoi
+`rust/`). The workaround was `SCRIPT=` pointing at a script in the gitignored `.container-target/`.
+Fix with the rule: test the make variables with make, not the shell, e.g.
+`$(if $(SCRIPT)$(CMD),,$(error usage: make shell-exec SCRIPT=<path> | CMD='...'))`, in the template
+(`tasks/reference/shell-exec-and-container-template.md`, the overlay template's bullet) and every
+project's Makefile (a fan-out). Until then the rule should say: a CMD with `|`, `"` or `$` goes in a
+script run with `SCRIPT=`.
+
 ## Open questions
 
 1. **Is the exception list right?** Proposed: (a) no `shell-exec` target, (b) the sandbox's tools for
@@ -88,3 +101,5 @@ you should default to make shell-exec."
 2. **Should a standalone run still be allowed for speed** (spimulator's meson build, about a second per
    rebuild against a container start) when the final check is `make shell-exec`? Recommendation: no
    default exception; the agent names it as an exception when it does so.
+3. **Fix the `shell-exec` CMD guard in this task, as a fan-out to every project's Makefile** (see "Found while
+   switching to it")? Recommendation: yes, in this task, since the rule makes CMD= the everyday form.
