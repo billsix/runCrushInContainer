@@ -7,7 +7,7 @@
 **Touches:** github.com/billsix/runClaudeInContainer (conventions `entrypoint/dotfiles/.claude/CLAUDE.md`,
 `tasks/reference/nested-run-and-gates.md`, `tasks/reference/shell-exec-and-container-template.md`),
 github.com/billsix/runCrushInContainer (its copies: `client/entrypoint/dotfiles/.config/crush/CLAUDE.md`
-and the same two reference docs), and the personal overlay's template in github.com/billsix/dotfiles
+and `tasks/reference/nested-run-and-gates.md`; it has no `shell-exec-and-container-template.md`), and the personal overlay's template in github.com/billsix/dotfiles
 (`.ai-coding-conventions.personal.template.md`, the `shell-exec` bullet) if its wording changes.
 
 ## BLUF
