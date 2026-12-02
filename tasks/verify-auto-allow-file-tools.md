@@ -2,11 +2,16 @@
 
 **Status:** blocked — a hands-on maintainer check on a rebuilt client image (baked crushrc). Split out
 2026-08-22 from the implemented `tasks/archive/2026/08/22/auto-allow-local-file-tools.md`.
+
 **Priority:** 3
+
 **Difficulty:** 2
+
 **Started:** 2026-08-22
+
 **Blocked on:** the maintainer rebuilding the ~22 GB client image on the real machine and driving Crush
 interactively (not buildable in the nested sandbox store).
+
 **Recheck:** the maintainer runs `cd client && make image && make shell`, then the Steps below; cleared =
 file tools run with no prompt while `bash`/fetch/MCP still prompt (or a captured mismatch to reconcile).
 

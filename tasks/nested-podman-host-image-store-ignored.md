@@ -2,8 +2,10 @@
 
 **Status:** blocked — implemented 2026-11-12 (commit `e87b68a`); waiting on the maintainer's host
 rebuild + launch check (step 7).
+
 **Blocked on:** `[LINUX HOST] make -C client image`, then one launcher session (the launchers now
 default `NESTED_PODMAN=1`).
+
 **Recheck:** inside that session, `podman images --format '{{.Repository}}:{{.Tag}} {{.ReadOnly}}'`
 lists the host images as `true`, the shell prints no `[nested podman]` store warning, and a
 `FROM <host image>` build pulls nothing (the checks github.com/billsix/runClaudeInContainer ran in

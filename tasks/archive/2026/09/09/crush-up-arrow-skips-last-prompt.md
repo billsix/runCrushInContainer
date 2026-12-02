@@ -1,6 +1,7 @@
 # Make Crush's Up-arrow recall the LAST prompt, the way bash does
 
 **Status:** complete
+
 **Completed:** 2026-09-09
 
 ## What this did

@@ -2,8 +2,11 @@
 
 **Status:** complete — verified working on the airgapped system (maintainer, 2026-08-21): only the
 local model is offered, no catalog/picker, and it generates.
+
 **Priority:** 5
+
 **Difficulty:** 2
+
 **Started:** 2026-08-20 · **Completed:** 2026-08-21
 
 ## Goal

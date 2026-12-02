@@ -2,7 +2,9 @@
 
 **Status:** proposed — needs go-ahead. Filed 2026-09-22 (William Emerison Six <billsix@gmail.com>) as the
 follow-on to the archived `tasks/archive/2026/09/22/crushrc-startup-failure-and-model-preselect.md`.
+
 **Priority:** 5
+
 **Difficulty:** 2
 
 ## BLUF

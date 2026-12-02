@@ -7,10 +7,12 @@ exist in `client/patches/`, wired through `client/entrypoint/03-build-crush.sh` 
 `client/Dockerfile` / `client/Makefile` (work record: `tasks/archive/2026/08/29/implement-egress-patch-flags.md`).
 Where an entry below describes patch *mechanics*, the implemented shape is authoritative — see the
 "implemented as" notes; the audit's `file:line` findings themselves are unchanged.
+
 **Audited version:** Crush **v0.89.0** (commit `ba531a409ab68f91144c80eafae8b952daa35a0d`), the
 `CRUSH_TAG` pin in `client/Makefile` — 213 vendored modules per `vendor/modules.txt`.
 **Re-audit on any `CRUSH_TAG` bump.** Re-sync check: compare
 `git -C client/vendor/crush rev-parse HEAD` against the SHA above; if they differ, this doc is stale.
+
 **Produced by:** `tasks/archive/2026/08/29/audit-dependency-network-egress.md` (the investigation task — method,
 policy, and decision history live there). Regenerate the phase-1 table with
 `python3 tools/triage_dependency_egress.py` from the repo root.

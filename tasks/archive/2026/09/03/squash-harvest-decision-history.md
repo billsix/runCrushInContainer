@@ -1,6 +1,7 @@
 # Convention: on "I'm going to squash", harvest the full decision history into the task doc first
 
 **Status:** complete
+
 **Completed:** 2026-09-03
 
 ## What this did

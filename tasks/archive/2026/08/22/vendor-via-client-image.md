@@ -1,6 +1,7 @@
 # Rewrite `vendor.sh` to podman+make only (vendor inside the client image); bake `hf`
 
 **Status:** complete
+
 **Started:** 2026-08-22 · **Completed:** 2026-08-22
 
 Rewrote the top-level `./vendor.sh` so both sides vendor inside the client image via podman, leaving the

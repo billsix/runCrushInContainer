@@ -2,7 +2,9 @@
 
 **Status:** proposed — needs go-ahead. Sibling of the same-named task in runClaudeInContainer.
 William Emerison Six <billsix@gmail.com>, 2026-08-29.
+
 **Priority:** 5
+
 **Difficulty:** 5
 
 ## BLUF

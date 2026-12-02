@@ -1,6 +1,7 @@
 # Decouple the lean-image signal from NESTED_PODMAN (MINIMAL_IMAGE) — Crush client side
 
 **Status:** complete
+
 **Completed:** 2026-09-27
 Created 2026-09-27 (William Emerison Six <billsix@gmail.com>: "NESTED_PODMAN doesn't mean anything
 other than let runClaudeInContainer/runCrushInContainer run podman nestedly. A name like MINIMAL_IMAGE

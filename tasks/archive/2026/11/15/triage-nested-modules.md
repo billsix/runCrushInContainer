@@ -1,10 +1,15 @@
 # Fixed triage_dependency_egress.py's nested-module walk and tier labels
 
 **Status:** complete
+
 **Completed:** 2026-11-15
+
 **Priority:** 5
+
 **Difficulty:** 2
+
 **Created:** 2026-11-15 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** tasks/review/2026/11/15/repo-review.md §4.1 F13
 
 ## What this did

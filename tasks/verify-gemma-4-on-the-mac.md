@@ -3,10 +3,14 @@
 **Status:** blocked — human-gated; only the maintainer can run the Metal build and the display-side
 Crush check. Created 2026-09-10 at the archive of `tasks/archive/2026/09/10/add-gemma-4-alongside-glimmer.md`
 (William Emerison Six <billsix@gmail.com> asked for the test to become its own task).
+
 **Priority:** 3
+
 **Difficulty:** 2
+
 **Blocked on:** the maintainer running the `[MAC]` and `[CONTAINER]` steps below on the Mac Studio +
 Linux host.
+
 **Recheck:** `[MAC]` `cd server && make probe MODEL=gemma` → JSON with `"id":"gemma-4"` means the Mac
 side has been done; `[CONTAINER]` `crush models` listing both `muse-glimmer` and `gemma-4` means the
 client side has. Both true = cleared; tick the boxes and archive.

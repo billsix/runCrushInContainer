@@ -1,11 +1,17 @@
 # Use native kernel overlay for the nested store, and keep the RAM store behind its toggle
 
 **Status:** blocked — implemented and verified in the sandbox 2026-11-15; waiting on the maintainer's host rebuild + relaunch
+
 **Blocked on:** `[LINUX HOST] make -C client image`, then one launcher session, so a client actually runs the new config.
+
 **Recheck:** `[CONTAINER] podman info --format '{{index .Store.GraphStatus "Native Overlay Diff"}}'` prints `true`, the shell prints no `[nested podman] … no native overlay diff` warning, and a small nested build (`FROM <host image>` + one `RUN`) commits in seconds. Cleared → done-record + archive.
+
 **Priority:** 1
+
 **Difficulty:** 4
+
 **Created:** 2026-11-15 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** tasks/review/2026/11/15/repo-review.md §0.1 F1 F2
 
 ## BLUF

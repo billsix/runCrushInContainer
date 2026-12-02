@@ -1,7 +1,9 @@
 # Mirror the shared C dispatch checker
 
 **Created:** 2026-11-11 (William Emerison Six <billsix@gmail.com>)
+
 **Completed:** 2026-11-11
+
 **Branch:** `shared-dispatch-checker`, stacked on `c-dispatch-rules`
 
 ## Outcome

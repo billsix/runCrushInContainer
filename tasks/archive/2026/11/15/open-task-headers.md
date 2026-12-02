@@ -1,10 +1,15 @@
 # Fixed the open tasks' headers (BLUF, Context, blocked status)
 
 **Status:** complete
+
 **Completed:** 2026-11-15
+
 **Priority:** 6
+
 **Difficulty:** 1
+
 **Created:** 2026-11-15 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** tasks/review/2026/11/15/repo-review.md §9.3 F19
 
 ## What this did

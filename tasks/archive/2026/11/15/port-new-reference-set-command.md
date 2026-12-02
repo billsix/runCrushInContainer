@@ -1,10 +1,15 @@
 # Ported /new-reference-set to Crush's command format
 
 **Status:** complete
+
 **Completed:** 2026-11-15
+
 **Priority:** 3
+
 **Difficulty:** 1
+
 **Created:** 2026-11-15 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** tasks/review/2026/11/15/repo-review.md §3.1 F6
 
 ## What this did

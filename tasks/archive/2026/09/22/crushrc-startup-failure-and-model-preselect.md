@@ -1,6 +1,7 @@
 # Crush wouldn't start: the crushrc `lsp add` syntax bug — and what the client should do at startup with two models
 
 **Status:** complete
+
 **Completed:** 2026-09-22
 Started 2026-09-10; created retroactively that day at the maintainer's request (William Emerison Six
 <billsix@gmail.com>) after the first real run of the 2026-09-10 image failed.

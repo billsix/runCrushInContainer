@@ -1,6 +1,7 @@
 # Vendor the models with pinned checksums; verify on pull, fail loudly on mismatch
 
 **Status:** complete
+
 **Completed:** 2026-09-20
 Filed 2026-09-20 (William Emerison Six <billsix@gmail.com>). Depended on the model set from
 `tasks/archive/2026/09/20/country-gated-model-selection.md`.

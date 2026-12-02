@@ -1,6 +1,7 @@
 # Install the language servers Crush's LSP tools need — Python first, then every toolchain the image ships
 
 **Status:** complete
+
 **Completed:** 2026-09-10
 
 ## What this did

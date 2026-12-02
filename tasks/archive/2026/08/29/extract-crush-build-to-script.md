@@ -1,7 +1,9 @@
 # Extract the inline Crush build into `entrypoint/03-build-crush.sh`
 
 **Status:** complete
+
 **Completed:** 2026-08-29
+
 **Created:** 2026-08-29 (William Emerison Six <billsix@gmail.com>)
 
 ## What this did

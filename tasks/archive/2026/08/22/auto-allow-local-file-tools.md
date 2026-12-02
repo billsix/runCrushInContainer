@@ -3,8 +3,11 @@
 **Status:** complete — crushrc `permissions allow`s **only the file tools** (`view edit multiedit write ls
 glob grep`); everything else stays on ask (conservative). Takes effect on a client-image rebuild (baked
 crushrc). Real-machine verification split to `verify-auto-allow-file-tools.md`.
+
 **Priority:** 3
+
 **Difficulty:** 4
+
 **Started:** 2026-08-22 · **Implemented:** 2026-08-22 · **Completed:** 2026-08-22
 
 **Final scope (maintainer, 2026-08-22): file read/write is the ONLY pain point — suppress just that;

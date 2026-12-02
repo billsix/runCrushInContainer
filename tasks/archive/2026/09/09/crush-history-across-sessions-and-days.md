@@ -1,6 +1,7 @@
 # Make Crush's prompt history span sessions and days, like a shell's
 
 **Status:** complete
+
 **Completed:** 2026-09-09
 
 ## What this did

@@ -1,6 +1,7 @@
 # Trim runCrushInContainer's root CLAUDE.md (23,580 B ≈ 5.9K tok, loaded every session)
 
 **Status:** complete
+
 **Completed:** 2026-09-13
 
 Trimmed this repo's own root `CLAUDE.md` from **23,580 B to 10,223 B** (about 57% smaller), because

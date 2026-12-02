@@ -2,8 +2,11 @@
 
 **Status:** proposed — needs go-ahead. Fuller "server health + context advisor" drafted below; **do NOT place
 yet** (maintainer: "not yet", 2026-08-20). Nothing created in the repo.
+
 **Priority:** 4
+
 **Difficulty:** 2
+
 **Started:** 2026-08-20
 
 ## BLUF

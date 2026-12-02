@@ -1,6 +1,7 @@
 # One-shot launcher scripts for the Crush client: `runCrushNoInternet.sh` / `runCrushWithInternet.sh`
 
 **Status:** complete
+
 **Completed:** 2026-09-22
 Filed, designed, implemented, proven in-sandbox and run on the real machines on 2026-09-22 (William
 Emerison Six <billsix@gmail.com>). Absorbed `tasks/archive/2026/09/22/verify-localhost-only-network-mode.md`

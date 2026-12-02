@@ -1,6 +1,7 @@
 # Add nested-podman support to the Crush client
 
 **Status:** complete
+
 **Started:** 2026-08-21 · **Implemented:** 2026-08-21 · **Reopened:** 2026-08-22 · **Completed:** 2026-08-22
 
 Gave the `client/` container the same opt-in `NESTED_PODMAN=1` capability as the runClaudeInContainer

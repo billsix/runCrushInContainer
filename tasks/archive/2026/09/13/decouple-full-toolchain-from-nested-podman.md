@@ -1,6 +1,7 @@
 # Decouple FULL_TOOLCHAIN from NESTED_PODMAN — client is always full toolchain
 
 **Status:** complete
+
 **Completed:** 2026-09-13
 
 Removed the crush client's `FULL_TOOLCHAIN ?= $(if $(filter 1,$(NESTED_PODMAN)),0,1)` coupling, which

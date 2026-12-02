@@ -1,6 +1,7 @@
 # Context window — how big it is, why it feels small, and how to change it
 
 **Status:** complete
+
 **Started:** 2026-08-20 · **Completed:** 2026-08-20
 
 Answered the maintainer's question ("is there anything in Crush to specify the context limit? Can a

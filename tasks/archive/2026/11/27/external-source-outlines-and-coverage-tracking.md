@@ -1,10 +1,15 @@
 # Mirror: a convention for holding an external book's outline, citing it, and tracking which of its topics a project has covered
 
 **Status:** done 2026-11-27
+
 **Priority:** 5
+
 **Difficulty:** 3
+
 **Created:** 2026-11-27 (William Emerison Six <billsix@gmail.com>)
+
 **Mirrors:** github.com/billsix/runClaudeInContainer `tasks/archive/2026/11/27/external-source-outlines-and-coverage-tracking.md`
+
 **Related:** `tasks/review-record-shows-dispositions.md` (the same derived-status problem, for review records)
 
 ## What this did

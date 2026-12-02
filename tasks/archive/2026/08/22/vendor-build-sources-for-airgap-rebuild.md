@@ -1,6 +1,7 @@
 # Vendor all build sources so client + server rebuild on an airgapped system
 
 **Status:** complete
+
 **Started:** 2026-08-22 · **Completed:** 2026-08-22
 
 Made the three internet-sourced build inputs (Crush repo + Go module deps, llama.cpp repo, the Muse

@@ -1,6 +1,7 @@
 # Run the format gate before every commit an agent makes, and once per batch the way CI does
 
 **Status:** done 2026-12-01 (overnight batch, branch `overnight-2026-12-01`)
+
 **Created:** 2026-12-01 (William Emerison Six <billsix@gmail.com>: "when I push to github … it complains that the format check failed. … update it so that before you do a commit yourself, you do a \"make format\"? make a task for that")
 
 ## What was done

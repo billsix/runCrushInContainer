@@ -1,6 +1,7 @@
 # Replace uv with pip in the Python container-image advice, and drop uv from the client image
 
 **Archived:** 2026-12-01
+
 **Mirror of:** github.com/billsix/runClaudeInContainer `tasks/archive/2026/12/01/replace-uv-with-pip-in-python-image-advice.md` (the decision, the measurements and the per-project rollout)
 
 The maintainer, William Emerison Six <billsix@gmail.com>, decided on 2026-12-01 that Python images

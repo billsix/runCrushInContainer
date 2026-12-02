@@ -1,10 +1,15 @@
 # Roll out the soft line-length limit (mdformat in `make format`) to every project
 
 **Status:** in progress — decided 2026-12-02
+
 **Priority:** 5
+
 **Difficulty:** 6
+
 **Created:** 2026-12-02 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** `tasks/reference/soft-line-length.md` (the investigation's findings and recommendation)
+
 **Mirrored:** kept byte-identical in github.com/billsix/runClaudeInContainer and
 github.com/billsix/runCrushInContainer.
 

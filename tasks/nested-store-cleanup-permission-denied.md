@@ -19,14 +19,20 @@ logged 11 clean exits (2026-10-04 to 2026-11-08), but no client exit has been ob
 `~/.cache/crush-nested-cleanup.log` did not exist on the host, because no nested client session
 (`make shell NESTED_PODMAN=1`) had been exited since the log was added. The maintainer chose to run
 that test later rather than close on the runClaude evidence.
+
 **Blocked on:** the maintainer exiting one nested client session (`make -C client shell NESTED_PODMAN=1`, or any launcher session) on the Linux
 host (a session launched after 2026-10-04, left with `exit`).
+
 **Recheck:** `[LINUX HOST] cat ~/.cache/crush-nested-cleanup.log; ls -d ~/.cache/crush-nested.* 2>/dev/null`
 — cleared when the log has at least one `==` block; a `== clean` block with no leftover dir means done.
+
 **Priority:** 8 (blocked; the fix is in and the shared trap is verified).
+
 **Difficulty:** 1
+
 **Created:** 2026-10-02 (William Emerison Six <billsix@gmail.com>). **Owner:** William Emerison Six
 <billsix@gmail.com>.
+
 **See also:** the substantive twin on the runClaude side,
 `runClaudeInContainer/tasks/archive/2026/11/08/nested-store-cleanup-permission-denied.md` (full root-cause write-up,
 the 2026-10-04 leftover forensics, and the 11 clean logged exits); `tasks/archive/2026/09/27/dir-backed-nested-podman-storage.md` (the task that introduced the

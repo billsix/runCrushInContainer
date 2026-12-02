@@ -1,6 +1,7 @@
 # Investigate first-query context bloat on geometricalgebra (~48K tokens)
 
 **Status:** complete
+
 **Completed:** 2026-09-13
 
 Diagnosed why the Crush client's first query against `geometricalgebra` already used ~48K tokens

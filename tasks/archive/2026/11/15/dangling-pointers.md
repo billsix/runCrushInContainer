@@ -1,10 +1,15 @@
 # Repointed dangling task pointers in code and docs
 
 **Status:** complete
+
 **Completed:** 2026-11-15
+
 **Priority:** 4
+
 **Difficulty:** 2
+
 **Created:** 2026-11-15 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** tasks/review/2026/11/15/repo-review.md §2.3, §10.3, §0.2 F16
 
 ## What this did

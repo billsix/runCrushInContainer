@@ -1,6 +1,7 @@
 # Layered reference docs (levels of detail) — native capability
 
 **Status:** complete
+
 **Completed:** 2026-09-06
 
 ## What this did

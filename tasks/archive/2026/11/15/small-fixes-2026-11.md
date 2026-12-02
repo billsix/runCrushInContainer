@@ -1,10 +1,15 @@
 # Small fixes the review found
 
 **Status:** complete
+
 **Completed:** 2026-11-15
+
 **Priority:** 6
+
 **Difficulty:** 2
+
 **Created:** 2026-11-15 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** tasks/review/2026/11/15/repo-review.md §1.4, §1.6, §2.4, §3.6, §4.3, §4.4, §4.5, §8.2, §0.2 F21
 
 ## What this did

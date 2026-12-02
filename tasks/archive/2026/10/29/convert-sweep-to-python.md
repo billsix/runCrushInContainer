@@ -1,6 +1,7 @@
 # Convert sweep_egress_patch_combos.sh to Python
 
 **Status:** complete
+
 **Completed:** 2026-10-29
 
 Rewrote `tools/sweep_egress_patch_combos.sh` (power sets via `(1 << n)` bit tests, a hand-rolled

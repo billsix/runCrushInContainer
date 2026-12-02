@@ -1,6 +1,7 @@
 # Localhost-only network mode for the Crush client container (opt-in egress lockdown)
 
 **Status:** complete
+
 **Completed:** 2026-09-20
 Filed 2026-09-20 (William Emerison Six <billsix@gmail.com>), applying **Option H** of the
 `whitelistnetwork` sandbox writeup (sibling repo, `tasks/whitelist-only-network-sandbox.md`).

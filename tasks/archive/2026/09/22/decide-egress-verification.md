@@ -1,6 +1,7 @@
 # Decide whether the dependency-egress audit needs an enforced verification check
 
 **Status:** complete
+
 **Completed:** 2026-09-22
 Started 2026-08-29.
 

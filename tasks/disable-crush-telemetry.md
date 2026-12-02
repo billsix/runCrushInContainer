@@ -1,9 +1,13 @@
 # Disable Crush telemetry & phone-home in the client image
 
 **Status:** blocked
+
 **Priority:** 6
+
 **Difficulty:** 2
+
 **Started:** 2026-08-27
+
 **Blocked on:** a runtime egress watch **in with-internet mode only** (`runCrushWithInternet.sh` /
 bare `make shell`, `--network=host`). In no-internet mode (`runCrushNoInternet.sh` /
 `LOCALHOST_ONLY=1`, `--network=none` + a unix-socket model link) the gate is met by construction —
@@ -13,6 +17,7 @@ broader "no standing gate" decision). History: the **rebuild half of the origina
 2026-08-29** (the maintainer built a default-flag `make -C client image` on the real machine and
 Crush connected to the local model), leaving only the observation that no traffic reaches
 `data.charm.land` / `api.github.com` at runtime.
+
 **Recheck:** start Crush **via `runCrushWithInternet.sh`** with egress watched on the host
 (`strace -f -e trace=connect,sendto` on the container's crush, or a tcpdump on the host interface) and
 confirm **no** connection to `data.charm.land` or `api.github.com` while the model still answers.

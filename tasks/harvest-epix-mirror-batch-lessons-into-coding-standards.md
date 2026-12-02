@@ -1,9 +1,13 @@
 # Re-copy the reference docs that gain the epix-mirror batch's lessons
 
 **Status:** proposed — waits on the canonical task (all five of its questions answered 2026-12-01)
+
 **Priority:** 5 (follows the canonical task; no deadline)
+
 **Difficulty:** 2 (copy up to nine files into one or two places each, then compare)
+
 **Created:** 2026-12-01 (William Emerison Six <billsix@gmail.com>: "make a task in both runClaudeInContainer and runCrushInContainer")
+
 **Depends on:** github.com/billsix/runClaudeInContainer `tasks/harvest-epix-mirror-batch-lessons-into-coding-standards.md` (the canonical task: it holds the 30 lessons and edits the canonical docs)
 
 ## BLUF

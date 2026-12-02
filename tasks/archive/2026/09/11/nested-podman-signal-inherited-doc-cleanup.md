@@ -1,6 +1,7 @@
 # Nested-podman signal is inherited, not typed — doc cleanup
 
 **Status:** complete
+
 **Completed:** 2026-09-11
 
 ## What this did

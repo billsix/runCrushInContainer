@@ -1,6 +1,7 @@
 # Document "doctests by default" for Python and Rust, wired into `make test`
 
 **Status:** complete
+
 **Completed:** 2026-10-27
 Created 2026-10-27 (William Emerison Six <billsix@gmail.com>).
 

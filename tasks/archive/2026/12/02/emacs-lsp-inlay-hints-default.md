@@ -1,6 +1,7 @@
 # Emacs: LSP inlay hints (parameter names) on by default in every vendored config
 
 **Created:** 2026-12-02 (William Emerison Six <billsix@gmail.com>). **Done:** 2026-12-02.
+
 **Mirrored:** kept byte-identical in github.com/billsix/runClaudeInContainer and
 github.com/billsix/runCrushInContainer; the work was done in runClaudeInContainer and mirrored.
 

@@ -1,6 +1,7 @@
 # Archiving is its own commit AFTER the work commit — stop bundling the archive into the work handoff
 
 **Status:** complete
+
 **Completed:** 2026-09-07
 
 ## What this did

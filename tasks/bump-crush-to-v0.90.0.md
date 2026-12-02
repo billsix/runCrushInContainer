@@ -7,11 +7,16 @@ remains before a bump is safe is confirming the airgapped rebuild actually works
 (the `@`-import patch ports to v0.90.0 unchanged, builds + tests pass), but the actual upgrade is not done
 and needs go-ahead **that comes only after offline rebuild is verified**. `CRUSH_TAG` stays v0.89.0 until
 then. Nothing in the repo has been changed by this task except this doc.
+
 **Priority:** 4
+
 **Difficulty:** 2
+
 **Started:** 2026-08-22
+
 **Blocked on:** `tasks/verify-vendored-airgap-rebuild.md` being archived (the offline rebuild verified
 working on the real airgap box), and the airgap box's Go being ≥ 1.26.6 (v0.90.0's `go.mod` floor).
+
 **Recheck:** `ls tasks/verify-vendored-airgap-rebuild.md` — absent (archived) = half cleared; on the
 airgap box `go version` ≥ 1.26.6 = the other half. Both = unblocked; re-rate Priority and start the plan.
 

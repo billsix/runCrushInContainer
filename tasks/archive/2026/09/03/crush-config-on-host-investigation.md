@@ -1,6 +1,7 @@
 # Why does host `~/.config/crush` have files? — investigation + decision
 
 **Status:** complete
+
 **Completed:** 2026-09-03
 
 ## What this did

@@ -1,7 +1,9 @@
 # File the two powernap LSP bugs upstream (charmbracelet/x)
 
 **Status:** proposed — needs go-ahead (maintainer files it; text is ready below)
+
 **Priority:** 4
+
 **Difficulty:** 1
 
 ## BLUF

@@ -1,10 +1,15 @@
 # Rewrote the two-model text to the five-port autodiscovery design
 
 **Status:** complete
+
 **Completed:** 2026-11-15
+
 **Priority:** 3
+
 **Difficulty:** 2
+
 **Created:** 2026-11-15 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** tasks/review/2026/11/15/repo-review.md §1.1, §1.6 F7
 
 ## What this did

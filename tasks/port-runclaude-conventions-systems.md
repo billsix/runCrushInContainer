@@ -6,8 +6,11 @@ stays OPEN until the end-to-end test is run. Phases 0–2 live-verified on the r
 appear under the `/` dialog's **"User" tab** (press `Tab`), and only after `make image` bakes them. Decisions: stack → **mounted host path**; delivery → **`@`-import**
 (the patch works, so near-verbatim port); conventions **trimmed to a lean core** to fit the local
 32k/64k window.
+
 **Priority:** 4
+
 **Difficulty:** 5
+
 **Started:** 2026-08-18 · **Researched:** 2026-08-19 · **Phases 0–2:** 2026-08-21
 
 ## BLUF

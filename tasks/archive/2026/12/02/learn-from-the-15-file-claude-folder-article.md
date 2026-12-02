@@ -1,6 +1,7 @@
 # What the "15-file `.claude/` setup" article does that this workflow could use
 
 **Created:** 2026-12-02 (William Emerison Six <billsix@gmail.com>). **Done:** 2026-12-02.
+
 **Mirrored:** kept byte-identical in github.com/billsix/runClaudeInContainer and
 github.com/billsix/runCrushInContainer; the work was done in runClaudeInContainer and mirrored.
 

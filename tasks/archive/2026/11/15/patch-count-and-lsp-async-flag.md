@@ -1,10 +1,15 @@
 # Documented all 17 patches and made CRUSH_LSP_ASYNC settable from make
 
 **Status:** complete
+
 **Completed:** 2026-11-15
+
 **Priority:** 4
+
 **Difficulty:** 2
+
 **Created:** 2026-11-15 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** tasks/review/2026/11/15/repo-review.md §1.2, §2.2 F11
 
 ## What this did

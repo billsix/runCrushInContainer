@@ -1,10 +1,15 @@
 # Ported the blocked-task convention and /recheck-blocked into the Crush conventions
 
 **Status:** complete
+
 **Completed:** 2026-11-15
+
 **Priority:** 3
+
 **Difficulty:** 3
+
 **Started:** 2026-08-23
+
 **Source:** tasks/review/2026/11/15/repo-review.md §3.3
 
 ## What this did

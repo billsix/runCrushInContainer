@@ -1,10 +1,15 @@
 # Rewrote stale archive docs into done-records and repointed the archive's dangling references
 
 **Status:** complete
+
 **Completed:** 2026-11-15
+
 **Priority:** 7
+
 **Difficulty:** 3
+
 **Created:** 2026-11-15 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** tasks/review/2026/11/15/repo-review.md §10.1, §10.2, §10.3 F20 F16
 
 ## What this did

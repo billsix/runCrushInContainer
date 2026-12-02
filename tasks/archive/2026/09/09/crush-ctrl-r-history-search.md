@@ -1,6 +1,7 @@
 # Give Crush a bash-style Ctrl-R reverse history search
 
 **Status:** complete
+
 **Completed:** 2026-09-09
 
 ## What this did

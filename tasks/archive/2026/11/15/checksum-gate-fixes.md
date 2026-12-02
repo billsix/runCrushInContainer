@@ -1,10 +1,15 @@
 # Fixed checksum.py's edge cases and made the serve gate fail closed without a manifest
 
 **Status:** complete
+
 **Completed:** 2026-11-15
+
 **Priority:** 3
+
 **Difficulty:** 2
+
 **Created:** 2026-11-15 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** tasks/review/2026/11/15/repo-review.md §4.2, §5.2, §6.1 F12
 
 ## What this did

@@ -1,10 +1,15 @@
 # Mirrored runClaude's infra-doc fixes (:Z, counts, the rm sweep) and fixed this repo's own
 
 **Status:** complete
+
 **Completed:** 2026-11-15
+
 **Priority:** 4
+
 **Difficulty:** 2
+
 **Created:** 2026-11-15 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** tasks/review/2026/11/15/repo-review.md §0.2, §1.4, §1.5 F17
 
 ## What this did

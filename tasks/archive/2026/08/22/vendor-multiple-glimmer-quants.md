@@ -1,6 +1,7 @@
 # Vendor multiple Glimmer model quants (not just one)
 
 **Status:** complete
+
 **Started:** 2026-08-22 · **Implemented:** 2026-08-22 · **Completed:** 2026-08-22
 
 Let the server's `pull`/`vendor` download several Muse Glimmer weights at different precisions, so an

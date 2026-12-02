@@ -1,8 +1,11 @@
 # Mirror of a runClaudeInContainer task: must build-time install scripts be COPY'd into the image, or can they be bind-mounted during the build?
 
 **Status:** done 2026-11-26 — verdict: they can be mounted; contract, both sandbox Dockerfiles and the per-project tasks follow from it
+
 **Created:** 2026-11-26 (William Emerison Six <billsix@gmail.com>)
+
 **Mirrored from:** github.com/billsix/runClaudeInContainer `tasks/archive/2026/11/27/install-scripts-bind-mount-at-build-instead-of-copy.md`, so this repo records what happened. The `tasks/reference/`, `tasks/adhoc/` and `tools/` paths below are in that repo.
+
 **Touched:** github.com/billsix/runClaudeInContainer, this repo, the personal overlay template in
 github.com/billsix/dotfiles, github.com/billsix/geometricalgebra (the trial), and one new task doc in
 each of 23 projects.

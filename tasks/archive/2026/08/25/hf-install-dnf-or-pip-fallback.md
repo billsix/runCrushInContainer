@@ -1,6 +1,7 @@
 # Install `hf` from the official dnf repo when available, else pip
 
 **Status:** complete
+
 **Created:** 2026-08-25 (William Emerison Six <billsix@gmail.com>) · **Completed:** 2026-08-25
 
 Made the `hf` CLI install in `client/entrypoint/02-install-vendor-tools.sh` prefer the official dnf

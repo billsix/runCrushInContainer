@@ -1,7 +1,9 @@
 # crushrc `lsp add` `--root-markers` silently gate startup — drop them, fix the doc
 
 **Status:** proposed — needs go-ahead
+
 **Priority:** 3
+
 **Difficulty:** 2
 
 ## BLUF

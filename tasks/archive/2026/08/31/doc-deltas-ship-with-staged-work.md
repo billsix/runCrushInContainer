@@ -1,8 +1,11 @@
 # Doc deltas ship with staged work — reconcile always-read docs per unit, not only at session end
 
 **Status:** complete
+
 **Completed:** 2026-08-31
+
 **Created:** 2026-08-31 (William Emerison Six <billsix@gmail.com>)
+
 **Sibling:** runClaudeInContainer `tasks/archive/2026/08/31/doc-deltas-ship-with-staged-work.md` —
 the origin copy, carrying the full context and decision record.
 

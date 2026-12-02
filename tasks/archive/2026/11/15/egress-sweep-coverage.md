@@ -1,10 +1,15 @@
 # Made the egress sweep cover the image that ships, and fail instead of passing vacuously
 
 **Status:** complete
+
 **Completed:** 2026-11-15
+
 **Priority:** 2
+
 **Difficulty:** 2
+
 **Created:** 2026-11-15 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** tasks/review/2026/11/15/repo-review.md §5.1, §5.3 F5
 
 ## What this did

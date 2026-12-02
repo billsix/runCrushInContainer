@@ -12,8 +12,11 @@
 mounted read-only as an additional image store, `e87b68a`), so a nested build already finds any base the
 host has; what remains is the airgap case where the host itself lacks the base. Gap identified 2026-08-22; **not yet attempted on the offline
 system** (maintainer builds the client image offline fine, but has done no nested-podman work there).
+
 **Priority:** 4
+
 **Difficulty:** 5
+
 **Started:** 2026-08-22
 
 ## BLUF

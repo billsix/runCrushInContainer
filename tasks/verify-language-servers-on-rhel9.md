@@ -3,9 +3,13 @@
 **Status:** blocked — human-gated: needs the maintainer's 22 GB image rebuild on the Linux host and the
 RHEL 9 airgap box (both unreachable from the sandbox). Created 2026-09-10 at the archive of
 `tasks/archive/2026/09/10/install-language-servers-for-crush.md` (William Emerison Six <billsix@gmail.com> asked for the RHEL 9 test to be its own task).
+
 **Priority:** 3
+
 **Difficulty:** 3
+
 **Blocked on:** the maintainer running step A on the Linux host and step B on the RHEL 9 box.
+
 **Recheck:** `[CONTAINER]` (rebuilt Fedora image) `command -v ty gopls clangd rust-analyzer
 bash-language-server glsl_analyzer` → six paths = step A's install half is done; `[RHEL 9 CONTAINER]`
 `ty --version` printing `ty 0.0.80` from `/venv/bin/ty` = step B's install half is done. Both, plus a

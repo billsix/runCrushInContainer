@@ -1,7 +1,9 @@
 # Bring up Crush against a local Muse Glimmer server (the basics)
 
 **Status:** complete
+
 **Completed:** 2026-08-19
+
 **Started:** 2026-08-18
 
 ## What this did

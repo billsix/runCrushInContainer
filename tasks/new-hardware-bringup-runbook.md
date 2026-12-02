@@ -7,7 +7,9 @@ This lives in runCrushInContainer because the llama.cpp server does; runClaudeIn
 model server (Claude Code talks to Anthropic's API), so there is nothing to probe there. Created at the maintainer's request (William
 Emerison Six <billsix@gmail.com>): explain concisely how to use `make probe` on new hardware so
 Crush runs well there.
+
 **Priority:** 5
+
 **Difficulty:** 2
 
 ## BLUF

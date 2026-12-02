@@ -4,11 +4,16 @@
 Real-machine/network check (talks to Hugging Face). The model-universe research (open question 1) is
 **done** and lives in `tasks/reference/glimmer-models-and-airgap-quant-selection.md` — which also
 reframes this task toward *airgap-optimal single-quant selection* rather than "pull everything."
+
 **Priority:** 4
+
 **Difficulty:** 3
+
 **Created:** 2026-08-25 (William Emerison Six <billsix@gmail.com>)
+
 **Blocked on:** the airgap target hardware (and thus its quant) being chosen; the checks also need network
 to Hugging Face on a real machine.
+
 **Recheck:** ask the maintainer whether the airgap hardware is chosen; cleared = a named box/quant, after
 which `make -C server check-repo` (network) starts step 2.
 

@@ -1,6 +1,7 @@
 # Give vim users a complete setup in the client image (vim is already there)
 
 **Status:** complete (archived at the maintainer's word, "archive the vim task")
+
 **Completed:** 2026-09-10
 Created 2026-09-10 at the maintainer's request (William Emerison Six <billsix@gmail.com>: "add vim, and
 whatever normally vim users want installed, to the base install script"). Mirrors runClaudeInContainer's

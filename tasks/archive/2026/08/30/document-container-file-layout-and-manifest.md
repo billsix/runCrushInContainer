@@ -1,6 +1,7 @@
 # Document container file layout and manifest
 
 **Status:** complete
+
 **Started:** 2026-08-30 · **Completed:** 2026-08-30
 
 Wrote `tasks/reference/container-file-layout.md`, the map of every file the client image bakes, every

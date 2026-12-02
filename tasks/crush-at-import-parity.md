@@ -1,8 +1,11 @@
 # Bring the Crush `@`-import patch to full Claude-Code parity
 
 **Status:** proposed — follow-up to the MVP patch; needs go-ahead
+
 **Priority:** 6
+
 **Difficulty:** 4
+
 **Started:** 2026-08-19
 
 ## BLUF

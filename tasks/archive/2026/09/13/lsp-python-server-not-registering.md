@@ -5,6 +5,7 @@ image; the confirmed cause was a powernap JSON-RPC routing bug. Slug kept to avo
 links.)*
 
 **Status:** complete
+
 **Completed:** 2026-09-13
 
 Fixed `lsp_symbols` on `.py` files failing with `context deadline exceeded`. Crush replied `null` to

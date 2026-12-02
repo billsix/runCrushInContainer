@@ -1,10 +1,15 @@
 # Re-synced every mirror and baked copy, baked two cited docs, and fixed the layout map
 
 **Status:** complete
+
 **Completed:** 2026-11-15
+
 **Priority:** 2
+
 **Difficulty:** 2
+
 **Created:** 2026-11-15 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** tasks/review/2026/11/15/repo-review.md §0.1, §0.4, §1.3, §3.4 F4 F10
 
 ## What this did

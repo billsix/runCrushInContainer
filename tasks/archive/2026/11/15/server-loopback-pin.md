@@ -1,10 +1,15 @@
 # Pinned llama-server to loopback (HOST can no longer be overridden)
 
 **Status:** complete
+
 **Completed:** 2026-11-15
+
 **Priority:** 1
+
 **Difficulty:** 1
+
 **Created:** 2026-11-15 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** tasks/review/2026/11/15/repo-review.md §2.1 F3
 
 ## What this did

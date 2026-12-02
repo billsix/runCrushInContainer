@@ -1,8 +1,11 @@
 # Default to Fedora's Python packages when they work: mirror the decision into the client
 
 **Status:** proposed — needs go-ahead
+
 **Priority:** 5
+
 **Difficulty:** 2
+
 **Mirror of:** github.com/billsix/runClaudeInContainer `tasks/decide-system-packages-per-project.md` (the decision, the per-project package lists, the context)
 
 ## BLUF

@@ -1,6 +1,7 @@
 # Diversion stack is IN-SESSION only — stop host-persisting it; harvest it at session-end instead
 
 **Status:** complete
+
 **Completed:** 2026-09-03
 
 ## What this did

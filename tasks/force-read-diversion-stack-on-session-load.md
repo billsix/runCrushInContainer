@@ -1,7 +1,9 @@
 # Force the diversion stack to load at session start (mirror the runClaude fix)
 
 **Status:** proposed — needs go-ahead (do NOT implement yet; maintainer, 2026-09-04)
+
 **Priority:** 4
+
 **Difficulty:** 2
 
 ## BLUF

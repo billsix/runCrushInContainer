@@ -3,7 +3,9 @@
 **Status:** proposed — needs go-ahead. Filed 2026-09-20 (William Emerison Six <billsix@gmail.com>) — a
 gap surfaced while verifying the `MODEL_COUNTRIES` country gate (implemented in the archived
 `tasks/archive/2026/09/20/country-gated-model-selection.md`).
+
 **Priority:** 6
+
 **Difficulty:** 2 (a small `server/Makefile` change; the tricky part is deciding the desired behaviour)
 
 ## BLUF

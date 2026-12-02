@@ -1,6 +1,7 @@
 # Make Crush offer ONLY the local model — suppress the embedded provider catalog
 
 **Status:** complete
+
 **Started:** 2026-08-20 · **Completed:** 2026-08-20
 
 Fixed the client so Crush offers only the local model: the crushrc now disables Crush's embedded

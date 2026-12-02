@@ -1,7 +1,9 @@
 # Add Google Gemma 4 (Apache-2.0) alongside Muse Glimmer — one server, two models, two fixed ports
 
 **Status:** complete
+
 **Completed:** 2026-09-10
+
 **Created:** 2026-09-10 from the maintainer's request (William Emerison Six <billsix@gmail.com>)
 
 ## What this did

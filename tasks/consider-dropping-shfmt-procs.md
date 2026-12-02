@@ -1,9 +1,13 @@
 # Drop procs; keep shfmt (the Fedora 44 leftovers in /usr/local/bin)
 
 **Status:** proposed — decided 2026-11-15 (drop procs, keep shfmt); ready to implement
+
 **Priority:** 6
+
 **Difficulty:** 2
+
 **Created:** 2026-11-06 (William Emerison Six <billsix@gmail.com>); investigated 2026-11-15
+
 **Spans:** this repo and github.com/billsix/runClaudeInContainer. That repo's
 `tasks/consider-dropping-shfmt-procs.md` is the primary copy (investigation, sources, plan); decide
 there, apply in both.

@@ -1,6 +1,7 @@
 # Make the done-record rewrite a step of ARCHIVING, not just pre-squash (runCrush side)
 
 **Status:** complete — **Completed:** 2026-11-02 (William Emerison Six <billsix@gmail.com>).
+
 **Priority:** 3 **Difficulty:** 3
 
 ## What this did

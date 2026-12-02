@@ -4,11 +4,16 @@
 `tasks/archive/2026/12/02/sandbox-kvm-device-flag-for-android-work.md`); **owed here:** one Crush client
 launch with the flag (step 1 and 2 of "Still owed", run under `make -C client shell NESTED_PODMAN=1 KVM=1`).
 The mirrored copies differ from 2026-12-02 on: the runClaudeInContainer one is a done-record.
+
 **Priority:** 5
+
 **Difficulty:** 3
+
 **Created:** 2026-11-30 (William Emerison Six <billsix@gmail.com>)
+
 **Mirrored:** this task is kept byte-identical in github.com/billsix/runClaudeInContainer and
 github.com/billsix/runCrushInContainer (`tasks/`, same file name); change both together.
+
 **Requested by:** the Android port of github.com/billsix/hanoi, tasks
 `android-emulator-and-instrumented-tests.md` (blocked on this) and
 `android-port-in-kotlin-built-like-the-fossify-apps.md` (its `make local-deploy`).

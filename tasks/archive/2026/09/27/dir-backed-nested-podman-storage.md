@@ -1,6 +1,7 @@
 # Crush client nested-podman inner storage: RAM tmpfs → disk directory (+ reuse host images)
 
 **Status:** complete
+
 **Completed:** 2026-09-27
 Created 2026-07-06 (as the shared reconsideration); implemented and verified for the client
 2026-09-27.

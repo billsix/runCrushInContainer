@@ -1,9 +1,13 @@
 # Decide where tools live: repo tools, sandbox commands, and shared canonical sources
 
 **Status:** proposed — needs decisions (Open questions), then go-ahead
+
 **Priority:** 5
+
 **Difficulty:** 3
+
 **Created:** 2026-11-15 (William Emerison Six <billsix@gmail.com>)
+
 **Spans:** this repo and github.com/billsix/runClaudeInContainer. That repo's `tasks/tools-layout-commands-and-shared-sources.md` is the primary copy: the decisions are made there and applied in both. This copy records what changes here.
 
 ## BLUF

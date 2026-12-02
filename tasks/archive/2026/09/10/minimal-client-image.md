@@ -1,7 +1,9 @@
 # Minimal client image via FULL_TOOLCHAIN flag — and make it THE image for nested-podman use of this project
 
 **Status:** complete (superseded 2026-09-12)
+
 **Completed:** 2026-09-10
+
 **Created:** 2026-08-29 (William Emerison Six <billsix@gmail.com>)
 
 > **Superseded:** `FULL_TOOLCHAIN` was removed 2026-09-12; the client is always the full toolchain and

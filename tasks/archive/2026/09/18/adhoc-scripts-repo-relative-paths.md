@@ -1,6 +1,7 @@
 # Ad-hoc scripts must use repo-relative paths, never container-absolute
 
 **Status:** complete
+
 **Completed:** 2026-10-16
 Created 2026-09-18 (William Emerison Six <billsix@gmail.com>).
 

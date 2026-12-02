@@ -3,10 +3,15 @@
 **Status:** blocked — real-machine verification, cannot be done in the dev sandbox (22 GB image; no
 airgapped box here). Split out 2026-08-22 from the now-implemented vendoring work
 (`tasks/archive/2026/08/22/vendor-build-sources-for-airgap-rebuild.md`).
+
 **Priority:** 3
+
 **Difficulty:** 3
+
 **Started:** 2026-08-22
+
 **Blocked on:** the maintainer running the vendored rebuild on a real airgapped box.
+
 **Recheck:** the maintainer runs the Steps below on the airgap box; cleared = `cd client && make image
 CRUSH_VENDORED=1` succeeds with no network, `crush --version` reports the pinned tag, and `server/llama.cpp`
 builds offline.

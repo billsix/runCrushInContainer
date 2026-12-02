@@ -1,10 +1,15 @@
 # Port the lean-image-when-nested convention to the Crush conventions: superseded
 
 **Status:** superseded — closed 2026-11-15
+
 **Completed:** 2026-11-15
+
 **Priority:** 4
+
 **Difficulty:** 1
+
 **Created:** 2026-09-10 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** tasks/review/2026/11/15/repo-review.md §9.2 F15
 
 ## What happened

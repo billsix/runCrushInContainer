@@ -1,10 +1,15 @@
 # Synced the delivered conventions: the nested section, the nested-gates rule, the cited docs
 
 **Status:** complete
+
 **Completed:** 2026-11-15
+
 **Priority:** 3
+
 **Difficulty:** 3
+
 **Created:** 2026-11-15 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** tasks/review/2026/11/15/repo-review.md §3.2, §3.3, §0.1, §0.4 F9 F22
 
 ## What this did

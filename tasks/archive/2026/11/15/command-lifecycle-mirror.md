@@ -1,10 +1,15 @@
 # Mirrored the /archive-task and stack command fixes into the Crush commands
 
 **Status:** complete
+
 **Completed:** 2026-11-15
+
 **Priority:** 3
+
 **Difficulty:** 2
+
 **Created:** 2026-11-15 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** tasks/review/2026/11/15/repo-review.md §0.1, §0.2 F8
 
 ## What this did

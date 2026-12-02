@@ -1,6 +1,7 @@
 # Bake dotfiles + mount host config (tmux, gitconfig, …) like runClaudeInContainer
 
 **Status:** complete
+
 **Started:** 2026-08-20 · **Completed:** 2026-08-20
 
 Closed a template-conformance gap with the sibling `github.com/billsix/runClaudeInContainer`: the

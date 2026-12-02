@@ -1,6 +1,7 @@
 # Add coding-agent models with a country-of-origin allowlist (default USA)
 
 **Status:** complete
+
 **Completed:** 2026-09-20
 Filed 2026-09-20 (William Emerison Six <billsix@gmail.com>).
 

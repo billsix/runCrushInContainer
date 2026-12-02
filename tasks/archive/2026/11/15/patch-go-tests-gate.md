@@ -1,10 +1,15 @@
 # The patches' Go tests now run in a gate
 
 **Status:** complete
+
 **Completed:** 2026-11-15
+
 **Priority:** 5
+
 **Difficulty:** 2
+
 **Created:** 2026-11-15 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** tasks/review/2026/11/15/repo-review.md §6.1 F14
 
 ## What this did

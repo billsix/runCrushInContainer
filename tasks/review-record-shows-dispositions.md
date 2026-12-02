@@ -1,9 +1,13 @@
 # Mirror: a review record shows which findings were handled, by which task, in which commit
 
 **Status:** proposed — waits on the decision in runClaudeInContainer's task of the same name
+
 **Priority:** 5
+
 **Difficulty:** 3
+
 **Created:** 2026-11-16 (William Emerison Six <billsix@gmail.com>)
+
 **Depends on:** github.com/billsix/runClaudeInContainer `tasks/review-record-shows-dispositions.md`
 
 ## BLUF

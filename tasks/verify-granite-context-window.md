@@ -1,9 +1,13 @@
 # Check that Granite works with the 64k context it is served and registered with
 
 **Status:** proposed — needs go-ahead (a hands-on check on the Mac)
+
 **Priority:** 6
+
 **Difficulty:** 2
+
 **Created:** 2026-11-15 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** tasks/review/2026/11/15/repo-review.md §2.5
 
 ## BLUF
