@@ -1,47 +1,26 @@
 # Emacs: LSP inlay hints (parameter names) on by default in every vendored config
 
-**Status:** ready — no open questions
-**Priority:** 3
-**Difficulty:** 2
-**Created:** 2026-12-02 (William Emerison Six <billsix@gmail.com>)
+**Created:** 2026-12-02 (William Emerison Six <billsix@gmail.com>). **Done:** 2026-12-02.
 **Mirrored:** kept byte-identical in github.com/billsix/runClaudeInContainer and
-github.com/billsix/runCrushInContainer (`tasks/`, same file name); the work is done in
-runClaudeInContainer and the result mirrored.
+github.com/billsix/runCrushInContainer; the work was done in runClaudeInContainer and mirrored.
 
-## BLUF
+## Outcome
 
-Make `lsp-inlay-hint-enable` part of the cross-project Emacs container contract, so every project's
-vendored `.emacs.d` shows parameter names at call sites. Done means
-`tasks/reference/emacs-container-contract.md` (byte-identical in both repos) requires it, with the
-exact elisp, and a follow-up task exists here to create one task per project under `/mnt/sda1` that
-vendors an Emacs config (some projects have several, in nested folders), which are then carried out.
+From a spimulator request (William Emerison Six <billsix@gmail.com>, 2026-12-02: "enable the
+lsp-inlay-hints, so that we can see the parameter names ... as a default for emacs configurations"),
+the rule went into the Emacs container contract, not the personal overlay (decided 2026-12-02).
 
-## Context
-
-- Request (William Emerison Six <billsix@gmail.com>, 2026-12-02), raised from spimulator: "For Emacs,
-  enable the lsp-inlay-hints, so that we can see the parameter names. Also, make a task in
-  runClaudeInContainer, or dotfiles personal .AI file, to do this emacs configuration as a default for
-  emacs configurations, and then look at all the projects I have existing in the local directories and
-  make a task for each of them to enable this."
-- Decided 2026-12-02: the default lives in the Emacs container contract, mirrored to
-  runCrushInContainer, not in the personal overlay. "When you finish that, make a follow up task to
-  make a task in all my projects in /mnt/sda1 that use emacs configs to add that, be aware some of
-  these projects have nested folders with multiple emacs configurations" (e.g. github.com/billsix/towersofhanoi
-  has `python/`, `rust/` and `cpp/` configs). The per-project tasks are carried out once committed.
-- The contract's lsp-mode rules are in its section on the language client (root pinned to the mount,
-  `lsp-deferred` on `prog-mode-hook`, per-server settings such as clangd's
-  `--compile-commands-dir`).
-- lsp-mode's switch is `lsp-inlay-hint-enable` (global, lsp-mode 9+). Per server: clangd sends
-  parameter hints by default; rust-analyzer's are controlled by
-  `lsp-rust-analyzer-display-parameter-hints`; basedpyright/pyright's call-argument-name hints by
-  `lsp-pyright-basedpyright-inlay-hints-call-argument-names` (check the vendored lsp-pyright's name);
-  haskell-language-server has no parameter-name hints.
-
-## Plan
-
-1. Check the vendored lsp-mode version in one project's `elpa/` supports `lsp-inlay-hint-enable`.
-2. Add the rule and the elisp to the contract (both repos, byte-identical); apply it to this repo's
-   own `.emacs.d` if it has one.
-3. Write the follow-up fan-out task (`tasks/emacs-lsp-inlay-hints-per-project.md`), listing every
-   `.emacs.d/init.el` under the user's repos in `/mnt/sda1` (skipping upstream-only clones), then create
-   the per-project tasks and carry them out.
+- `tasks/reference/emacs-container-contract.md` (both repos, byte-identical), the language block:
+  every lsp-mode config sets `lsp-inlay-hint-enable` and `lsp-rust-analyzer-display-parameter-hints`,
+  with the exact elisp, what each server shows, and that eglot configs need nothing.
+- Findings behind it: the vendored `lsp-mode-20260606` has the switch (lsp-mode 9.0+), and setting it
+  is enough for lsp-mode to turn on `lsp-inlay-hints-mode` per buffer; lsp-mode sends rust-analyzer
+  `parameterHints false` unless the Rust variable is set; clangd sends parameter names by default;
+  **npm `pyright` 1.1.414 has no inlay-hint handler** (checked in its package: only the protocol
+  library mentions it), so Python buffers show none unless a project moves to basedpyright, which the
+  same `lsp-pyright` package drives; eglot enables `eglot-inlay-hints-mode` itself.
+- This repo's own `entrypoint/dotfiles/.emacs.d/init.el` carries the lines.
+- `tools/check_lsp_inlay_hints.{sh,el}` (new): loads a config in batch Emacs inside a project's
+  container, opens a source file and passes when the server's hint overlays appear. First run:
+  spimulator's config on `src/run.c`, 32 hints from clangd.
+- The per-project fan-out is `tasks/emacs-lsp-inlay-hints-per-project.md`.

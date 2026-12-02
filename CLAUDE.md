@@ -109,7 +109,8 @@ copied into downstream projects' `tools/`. The **canonical** lives in `runClaude
 tasks/reference/`; these are kept byte-identical (edit the canonical there, re-copy here).
 `tools/check_helm_file_at_point.{sh,el}` (an ERT check that a vendored `.emacs.d`'s `C-x C-f` prefills a
 repo-root-relative doc path; `bash tools/check_helm_file_at_point.sh <.emacs.d>`) is likewise a byte-identical mirror of
-runClaudeInContainer's `tools/` copy. `survey_names_and_scope.py` (leads for the naming and scope rules
+runClaudeInContainer's `tools/` copy. So is `tools/check_lsp_inlay_hints.{sh,el}` (checks, in a project's
+container, that a vendored config shows LSP inlay hints). `survey_names_and_scope.py` (leads for the naming and scope rules
 in Rust, C++, C, Haskell, bash and JavaScript) is a shared tool run in place, mirrored the same way.
 `source_coverage.py` (which entries of a project's `tasks/sources/<key>.toml` outline of an external
 book its pages tag and its tasks cite; `tasks/reference/external-source-outlines.md`) is another.
