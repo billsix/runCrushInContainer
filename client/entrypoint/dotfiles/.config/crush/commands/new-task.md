@@ -14,8 +14,11 @@ Steps:
    # <Title>
 
    **Status:** proposed — needs go-ahead
+
    **Priority:** <1–10, 1=highest>
+
    **Difficulty:** <1–10, 1=easiest>
+
    **Created:** <today, YYYY-MM-DD> (<Name> <<email>>, from `git config`)
 
    ## BLUF

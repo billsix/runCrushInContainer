@@ -55,6 +55,40 @@ from typing import Any
 SOURCES_DIR: str = "tasks/sources"
 TAG_RE: re.Pattern[str] = re.compile(r"covers:\s*(.+)$")
 SOURCE_RE: re.Pattern[str] = re.compile(r"^\*\*Source:\*\*(.*)$")
+
+
+FIELD_START_RE: re.Pattern[str] = re.compile(r"^\*\*[^*\n]+:\*\*")
+
+
+def logical_lines(text: str) -> list[str]:
+    r"""Split Markdown into lines, joining each line to its wrapped continuation lines.
+
+    A formatter wraps a long ``**Source:**`` field onto several lines; this joins
+    them back, starting a new logical line at a blank line or at each
+    ``**Field:**`` line, so a field reads the same wrapped or not.
+
+    >>> logical_lines("**Status:** x\n**Source:** a\nb\n\nprose\n")
+    ['**Status:** x', '**Source:** a b', 'prose']
+    """
+    lines: list[str] = []
+    current: str | None = None
+    line: str
+    for line in text.splitlines():
+        if not line.strip():
+            if current is not None:
+                lines.append(current)
+            current = None
+        elif current is None or FIELD_START_RE.match(line) is not None:
+            if current is not None:
+                lines.append(current)
+            current = line
+        else:
+            current = f"{current} {line.strip()}"
+    if current is not None:
+        lines.append(current)
+    return lines
+
+
 ENTRY_ID_RE: re.Pattern[str] = re.compile(
     r"[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)*"
 )
@@ -262,7 +296,7 @@ def citations(repo: pathlib.Path, outline: str) -> list[Citation]:
         *((t, True) for t in done_tasks),
     ]:
         line: str
-        for line in task.read_text(encoding="utf-8").splitlines():
+        for line in logical_lines(task.read_text(encoding="utf-8")):
             match: re.Match[str] | None = SOURCE_RE.match(line)
             if match is not None and outline in match.group(1):
                 found.append(

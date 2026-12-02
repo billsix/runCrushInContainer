@@ -241,6 +241,9 @@ has **none** of the conversation that produced it, so everything a fresh reader 
 files it points to (what to read first, current state, links to related tasks/reference docs, decisions
 **with their rationale**). This is the standing default, so a task never *announces* it's self-contained
 — it just is. Header: `**Status:** … / **Priority:** N / **Difficulty:** N / **Started:** YYYY-MM-DD`,
+**each field its own paragraph** (a blank line between them: `make format` runs mdformat, which joins
+consecutive lines, and tools read each field from the start of a line;
+`~/.config/crush/reference/soft-line-length.md`),
 then a non-trivial task **leads with two short sections** — **`## BLUF`** (Bottom Line Up Front — 1–4
 sentences: what the task IS and what "done" means, the point first; from US-Army writing, AR 25-50; full
 write-up `~/.config/crush/reference/bluf-bottom-line-up-front.md`) and **`## Context`** (cold-start

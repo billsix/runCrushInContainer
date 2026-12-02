@@ -68,6 +68,10 @@ Steps:
    - tagged follow-ups, each starting with an ID (`[F1]`, `[F2]`, … across the record) and
      ending with the § numbers it comes from;
    - numbered open questions.
+
+   Then format it once with `mdformat <record>` (the repo's `.mdformat.toml`, so 88 columns), the
+   only time a formatter touches it: the config excludes `tasks/review/` so a later `make format`
+   never edits a frozen record. A repo without mdformat set up is left as written.
 6. **Add or update the one-line "latest review" pointer** in the project's `CLAUDE.md`.
 7. **Stage both files by path**, and nothing else.
 8. **Report in chat.** Lead with the findings that change what the maintainer does next,
