@@ -194,7 +194,23 @@ good models):
      background index, needed before a definition in another file resolves). A meson
      build dir is not relocatable, so (2) wipes and re-runs `meson setup`. Source:
      github.com/billsix/spimulator
-     `tasks/archive/2026/12/03/clangd-compile-commands-path-mismatch.md`.
+     `tasks/archive/2026/12/03/clangd-compile-commands-path-mismatch.md`. Found applying
+     it across the fleet (2026-12-03):
+
+     - It applies where the project's container ships clangd: a vendored `.emacs.d` with
+       the C/C++ lsp-mode block, or `clang-tools-extra` installed for in-container
+       editing or clang-tidy (which reads the same database). A container with no clangd
+       gets neither part.
+     - (2) also reconfigures, in place, a build dir whose source matches but which has
+       no database (configured before the export flag was on), and wipes only on a
+       source mismatch, so a cached dependency build (a fetched JUCE, say) survives.
+     - A build dir outside the mount (`/opt/<name>-build`, configured by the image and
+       by `shell.sh`) works the same: the `.clangd` names it by its absolute path.
+     - `shell.sh` must end in `exec bash "$@"`; a bare `exec bash` drops
+       `make shell-exec`'s payload, which then prints nothing.
+     - clangd's `--check` "N errors" total counts its own refactoring self-tests
+       (`tweak: … FAIL`); the check is the "Loaded compilation database" line and no
+       "file not found".
 
    - **Common:** `yafolding` and/or `hs-minor-mode` folding on `prog-mode`.
 
