@@ -117,6 +117,15 @@ byte-identically into each project (compare with `cmp` after editing the canonic
   `tasks/adhoc/soft-line-length-rollout/scan_line_structure.py` lists such lines before
   a repo's rewrap, to be fenced or excluded first.
 - **Review records** are formatted once, when written (`/audit-repo`), then excluded.
+- **`format.sh` does not always run from the repo root.** Where it runs in a
+  subdirectory, or the `format` target mounts only part of the tree, the project instead
+  gets a `format-markdown` Makefile target that mounts the whole repo and runs
+  `entrypoint/format-markdown.sh`, and `format` runs it last (a new `format` target
+  where there was none). hanoi and impo also have `check-format-markdown` and a CI job.
+- **An allowlist `.dockerignore`** (`*` then `!entrypoint/...`) hides the two install
+  files from the build context, so the mdformat `RUN` fails until both are allowlisted.
+- **Where it is rolled out**, wired which way, and what each repo excludes:
+  `tasks/archive/2026/12/03/soft-line-length-rollout.md`.
 
 Each repo's rewrap is its own commit, listed with the header-split commit in its
 `.git-blame-ignore-revs`. Not done: a Claude Code `PostToolUse` hook (`make format` runs
