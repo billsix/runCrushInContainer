@@ -318,3 +318,38 @@ ignoring it costs the blame on those lines (accepted, noted in the file's commen
 Reformatting upstream-authored sources in a *mirror* is a maintainer decision to record
 next to the mirror rule. Related C++ modernization notes (Meson port, `-std`,
 `enum class`): `cpp-build-modernization.md`.
+
+## Third-party code is never formatted
+
+A formatter, a linter's autofix or a codemod never rewrites code that someone else wrote
+and maintains (William Emerison Six <billsix@gmail.com>, 2026-12-03). That covers an
+upstream-only checkout and also third-party code vendored inside a project: a
+single-header library (`doctest/`, `imgui/`), a copied dependency under `vendor/` or
+`third_party/`, a tool vendored from another repo. Being in version control does not
+make it the project's code. Reformatting it buries the diff against upstream, so a later
+re-vendor or a patch sent upstream can no longer be read.
+
+Exclude it where the tool looks, so no invocation (a `format.sh`, an editor's
+format-on-save, a person running the formatter by hand) can touch it, and name the
+upstream in a comment:
+
+- **clang-format:** a `.clang-format` in the vendored directory holding
+  `DisableFormat: true` and `SortIncludes: Never`. clang-format uses the nearest
+  `.clang-format` above each file, so this also covers an editor or a by-hand run.
+  `format.sh` may skip the directory as well, which saves time but is not a substitute.
+  A vendored *file* among first-party ones (a `GLee.c` or `wglext.h` in a `shared/`
+  directory) goes in a `.clang-format-ignore` in that directory instead: one pattern per
+  line, relative to the file's directory, `#` comments allowed (clang-format 18 and
+  later). An ignored file prints nothing to stdout, so check it with `clang-format -i`
+  on a copy, not by comparing `clang-format FILE` with the file.
+- **A `.clang-format` baked into the image** (a Dockerfile `COPY`) is read instead of
+  the repo's whenever the run does not mount the repo root, so a style change has no
+  effect until the image is rebuilt. Mount the repo's file over it in the run's mounts.
+- **ruff:** `extend-exclude` in `pyproject.toml`.
+- **anything else:** a path filter in `format.sh`, with the reason beside it.
+
+Which trees are third-party is the maintainer's decision, not something a remote
+settles. A fork under the maintainer's account of someone else's project is still
+third-party code; a project forked from an abandoned upstream that the maintainer now
+maintains (and has said so) is the maintainer's own. The project's `CLAUDE.md` records
+the decision, and the personal overlay keeps the list.

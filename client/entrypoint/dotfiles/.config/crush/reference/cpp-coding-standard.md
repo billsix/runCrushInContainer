@@ -34,14 +34,56 @@ integer types, naming, comments).
 ## (a) Enforced by the toolchain — treat a green format/lint/build as authority
 
 - **`clang-format` owns layout.** Every project ships a `.clang-format` (the fleet
-  default is `BasedOnStyle: google` with `SortIncludes: Never`; a project may add keys)
-  and a `make format` target that runs it in-container. Indentation, brace placement,
-  wrapping, spacing, pointer alignment: **never argue about these or hand-format** —
-  write the clearer form and let the formatter lay it out. Line length is the
-  formatter's job, NOT a design input: don't reject a ternary, an initializer, or a call
-  because the one-liner would exceed the column limit. (`SortIncludes: Never` is
-  deliberate — include order can be semantically load-bearing in old code; keep it as
-  written.)
+  default is `BasedOnStyle: google` with `SortIncludes: Never` and the one-item-per-line
+  keys below; a project may add keys) and a `make format` target that runs it
+  in-container. Indentation, brace placement, wrapping, spacing, pointer alignment:
+  **never argue about these or hand-format** — write the clearer form and let the
+  formatter lay it out. Line length is the formatter's job, NOT a design input: don't
+  reject a ternary, an initializer, or a call because the one-liner would exceed the
+  column limit. (`SortIncludes: Never` is deliberate — include order can be semantically
+  load-bearing in old code; keep it as written.) The fleet file (William Emerison Six
+  <billsix@gmail.com>, 2026-12-03; first used in github.com/billsix/spimulator) puts
+  each argument, parameter or brace-list item of a call, declaration or initializer that
+  does not fit on one line on its own line, aligned under the first, Lisp style:
+
+  ```yaml
+  BasedOnStyle: google
+  SortIncludes: Never
+  BinPackArguments: false
+  BinPackParameters: false
+  AllowAllArgumentsOnNextLine: false
+  AllowAllParametersOfDeclarationOnNextLine: false
+  AlignAfterOpenBracket: Align
+  BinPackLongBracedList: false
+  ```
+
+  **Never format third-party code**, even when it is vendored in the repo: give the
+  vendored directory a `.clang-format` holding `DisableFormat: true` and
+  `SortIncludes: Never` (`code-style-conventions.md`, "Third-party code is never
+  formatted").
+
+  `BinPackArguments: false` also applies to a braced initializer: one that does not fit
+  on a line gets one element per line, which destroys a numeric table whose rows carry
+  meaning (a matrix, vertex triples with a comment per row, a bitmap whose byte rows
+  draw the picture, a lookup or hash table). Fence such a table, with the reason in a
+  comment of its own above the marker (clang-format ignores an `off` marker that has
+  reason text after it in the same comment):
+
+  ```c
+  /* A numeric table reads better packed in rows than one element per line
+     (.clang-format sets BinPackArguments: false), so it is left as is. */
+  /* clang-format off */
+  static const unsigned int crctab[256] = {
+      0x00000000, 0x04c11db7, 0x09823b6e, 0x0d4326d9, /* ... */
+  };
+  /* clang-format on */
+  ```
+
+  A list of rows (`{{x, y, z}, {x, y, z}}`) reads fine one row per line, and a struct
+  initializer one field per line; leave those to the formatter. The 2026-12-03 rollout
+  fenced flat lists of nine or more elements, four in five of them numeric or character
+  literals, that already spanned lines.
+
 - **`clang-tidy` owns the mechanical modernization and the bug-pattern catalog.** Where
   a project has a `.clang-tidy` and a `lint.sh`, a clean run is authority on:
   `modernize-use-nullptr`, `-use-override`, `-use-using`, `-use-equals-default/-delete`,
@@ -62,6 +104,7 @@ integer types, naming, comments).
   method are in `cpp-ownership-migration.md` and `cpp-build-modernization.md`. Diff and
   build after every `-fix` run; never let it touch vendored code (`-header-filter`
   scoped to your sources).
+
 - **The compiler's warning level is a gate, not advice.** Pin the standard (`-std=c++23`
   / `cpp_std=c++23` / `CMAKE_CXX_STANDARD 23`; an unpinned build compiles at whatever
   the installed compiler defaults to, which is not reproducible) and build at
@@ -70,6 +113,7 @@ integer types, naming, comments).
   `enum class` types, `-Winfinite-recursion`, `-Wparentheses`, `-Wignored-qualifiers`
   each found a real bug in the fleet. Where a project's gate also runs sanitizers
   (`-fsanitize=address,undefined`), a sanitizer report is a failure, not noise.
+
 - **Suppressions are narrow and reasoned.** `// NOLINT(check-name)` /
   `// NOLINTNEXTLINE(...)` with the reason on the same line, or
   `/* clang-format off */ … /* clang-format on */` around an aligned table or ASCII
