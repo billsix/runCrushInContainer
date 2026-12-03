@@ -11,8 +11,8 @@
 **Mirror of:** github.com/billsix/runClaudeInContainer
 `tasks/python-lsp-basedpyright-fleet-sweep.md` (the same task; keep the two in step).
 
-**Depends on:** `tasks/python-lsp-basedpyright-via-pip.md` (the rule and the tested
-snippet).
+**Depends on:** `tasks/archive/2026/12/03/python-lsp-basedpyright-via-pip.md` (the rule
+and the tested snippet).
 
 **Next:** `tasks/evaluate-ty-1-as-python-language-server.md`.
 
