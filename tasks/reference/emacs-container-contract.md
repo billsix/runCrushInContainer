@@ -83,16 +83,25 @@ host Emacs is github.com/billsix/dotfiles `.emacs.d/` (same `helm.el`; its own
   dispatched by the `USE_EMACS` `if` (geometricalgebra `05-install-emacs.sh`,
   modelviewprojection `04-install-emacs.sh`).
 
-- **Invariant (Python):** the Python language server is **basedpyright, installed by
-  pip** (into the project's `/venv`, pinned in `constraints.txt` with its
-  `nodejs-wheel-binaries`), driven by `lsp-pyright` with
+- **Invariant (Python):** the Python language server is **basedpyright, installed by pip
+  and pinned**, driven by `lsp-pyright` with
   `(setq lsp-pyright-langserver-command "basedpyright")` in the package's `:init`. Its
-  wheel brings Node.js, so the image needs no `nodejs`/`npm` and nothing is fetched at
-  run time (checked offline 2026-12-03: `--network=none`, empty `~/.cache`). Never the
-  pip **`pyright`** package: it is a launcher that downloads Node and the server on
-  first use and silently fails offline. A project that also runs pyright as a gate (CI,
-  notebooks) runs basedpyright there too (William Emerison Six <billsix@gmail.com>,
-  2026-12-03; record: `tasks/archive/2026/12/03/python-lsp-basedpyright-via-pip.md`).
+  wheel depends on `nodejs-wheel-binaries`, so pip brings Node.js: the image needs no
+  `nodejs`/`npm` and nothing is fetched at run time (checked offline 2026-12-03:
+  `--network=none`, empty `~/.cache`). Where it goes depends on who uses it:
+
+  - **Emacs only:** the `0N-install-emacs.sh` script runs a byte-identical copy of
+    `entrypoint/install-basedpyright.sh` with `entrypoint/basedpyright-requirements.txt`
+    (canonical in this repo), which makes its own venv at `/opt/basedpyright` and links
+    `basedpyright-langserver` into `/usr/local/bin`. It stays out of the project's
+    `/venv`, so a `USE_EMACS=0` / `MINIMAL_IMAGE=1` image carries no Node.js.
+  - **Also a gate** (a CI or notebook type check): it is a normal pinned dependency of
+    the project's `/venv` (`constraints.txt`), which Emacs uses too.
+
+  Never the pip **`pyright`** package: it is a launcher that downloads Node and the
+  server on first use and silently fails offline. (William Emerison Six
+  <billsix@gmail.com>, 2026-12-03; record:
+  `tasks/archive/2026/12/03/python-lsp-basedpyright-via-pip.md`.)
 
 - **Invariant (Python):** the project's ruff config **excludes the vendored tree**:
   `extend-exclude = ["entrypoint"]` under `[tool.ruff]` in `pyproject.toml`
