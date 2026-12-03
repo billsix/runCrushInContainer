@@ -175,8 +175,26 @@ good models):
      never attach to one buffer.
 
    - Language extras as needed: clang-format on `C-c f` (C/C++, `:after cc-mode`),
-     clangd's `--compile-commands-dir` pointing at the build dir,
      `lsp-pyright-typechecking-mode "basic"`.
+
+   - **clangd finds the compile database through a committed `.clangd`, and the build
+     dir matches the container's mount** (C/C++ with an out-of-tree build: meson always,
+     CMake with `CMAKE_EXPORT_COMPILE_COMMANDS`). `compile_commands.json` holds an
+     absolute `directory` per entry, and the relative file and `-I` paths resolve
+     against it, so a database generated under another path (the sandbox's
+     `/mnt/sda1/<repo>` against the project container's `/<repo>`) gives "file not
+     found" on every header and no cross-file definition. Two parts: (1) a `.clangd` at
+     the repo root, `CompileFlags: CompilationDatabase: <build dir>`, so clangd finds
+     the database with no editor setting (it also serves eglot, VS Code and Zed; no
+     `--compile-commands-dir` in `init.el`); (2) the container's `entrypoint/shell.sh`
+     reconfigures the build dir when the source path it recorded differs from the mount
+     (meson: `"source"` in `<build dir>/meson-info/meson-info.json`; CMake:
+     `CMAKE_HOME_DIRECTORY` in `<build dir>/CMakeCache.txt`), so the database in the
+     bind-mounted repo always describes this container. Gitignore `.cache/` (clangd's
+     background index, needed before a definition in another file resolves). A meson
+     build dir is not relocatable, so (2) wipes and re-runs `meson setup`. Source:
+     github.com/billsix/spimulator
+     `tasks/archive/2026/12/03/clangd-compile-commands-path-mismatch.md`.
 
    - **Common:** `yafolding` and/or `hs-minor-mode` folding on `prog-mode`.
 
