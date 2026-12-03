@@ -75,6 +75,15 @@ Avoid turning the rule off at the top level of the config: that also silences it
 library and test code, where an unused expression is usually a bug. (Tested with pyright
 1.1.414 for all three forms, William Emerison Six <billsix@gmail.com>, 2026-11-18.)
 
+**basedpyright adds a second rule to turn off the same way: `reportRedeclaration`.** A
+cell annotates every name it binds, so a later cell that rebinds `fig: Figure` repeats
+the annotation. pyright accepts a same-type re-annotation; basedpyright reports it, even
+in its `"standard"` mode. Add `"reportRedeclaration": "none"` to the notebook execution
+environment, beside `reportUnusedExpression`. Never drop the later cell's annotation to
+satisfy it: the cell is meant to run on its own. (basedpyright 1.40.2,
+github.com/billsix/geometricalgebra `make check-notebooks`: 14 errors, all same-type;
+William Emerison Six <billsix@gmail.com>, 2026-12-03.)
+
 ## Line length is the formatter's job, NOT a design input
 
 `ruff format` (via `make format`, which the maintainer runs) wraps long lines
