@@ -65,6 +65,28 @@ destructors, no references, and no templates to lean on.
   `SortIncludes: Never` (`code-style-conventions.md`, "Third-party code is never
   formatted").
 
+  `BinPackArguments: false` also applies to a braced initializer: one that does not fit
+  on a line gets one element per line, which destroys a numeric table whose rows carry
+  meaning (a matrix, vertex triples with a comment per row, a bitmap whose byte rows
+  draw the picture, a lookup or hash table). Fence such a table, with the reason in a
+  comment of its own above the marker (clang-format ignores an `off` marker that has
+  reason text after it in the same comment):
+
+  ```c
+  /* A numeric table reads better packed in rows than one element per line
+     (.clang-format sets BinPackArguments: false), so it is left as is. */
+  /* clang-format off */
+  static const unsigned int crctab[256] = {
+      0x00000000, 0x04c11db7, 0x09823b6e, 0x0d4326d9, /* ... */
+  };
+  /* clang-format on */
+  ```
+
+  A list of rows (`{{x, y, z}, {x, y, z}}`) reads fine one row per line, and a struct
+  initializer one field per line; leave those to the formatter. The 2026-12-03 rollout
+  fenced flat lists of nine or more elements, four in five of them numeric or character
+  literals, that already spanned lines.
+
 - **`clang-tidy` / Cppcheck own the mechanical modernization and the bug-pattern
   catalog.** Where a project has a `.clang-tidy` and a `lint.sh`, a clean run is
   authority on the C-relevant checks: `bugprone-*` (`-not-null-terminated-result`,

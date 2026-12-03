@@ -337,6 +337,14 @@ upstream in a comment:
   `DisableFormat: true` and `SortIncludes: Never`. clang-format uses the nearest
   `.clang-format` above each file, so this also covers an editor or a by-hand run.
   `format.sh` may skip the directory as well, which saves time but is not a substitute.
+  A vendored *file* among first-party ones (a `GLee.c` or `wglext.h` in a `shared/`
+  directory) goes in a `.clang-format-ignore` in that directory instead: one pattern per
+  line, relative to the file's directory, `#` comments allowed (clang-format 18 and
+  later). An ignored file prints nothing to stdout, so check it with `clang-format -i`
+  on a copy, not by comparing `clang-format FILE` with the file.
+- **A `.clang-format` baked into the image** (a Dockerfile `COPY`) is read instead of
+  the repo's whenever the run does not mount the repo root, so a style change has no
+  effect until the image is rebuilt. Mount the repo's file over it in the run's mounts.
 - **ruff:** `extend-exclude` in `pyproject.toml`.
 - **anything else:** a path filter in `format.sh`, with the reason beside it.
 
