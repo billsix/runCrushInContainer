@@ -83,9 +83,25 @@ host Emacs is github.com/billsix/dotfiles `.emacs.d/` (same `helm.el`; its own
   dispatched by the `USE_EMACS` `if` (geometricalgebra `05-install-emacs.sh`,
   modelviewprojection `04-install-emacs.sh`).
 
-- **Invariant (Python):** the Python language server is **npm `pyright`**
-  (`npm install -g pyright`, driving `lsp-pyright`), never the pip `pyright` launcher,
-  which downloads its server on first use and silently fails offline.
+- **Invariant (Python):** the Python language server is **basedpyright, installed by pip
+  and pinned**, driven by `lsp-pyright` with
+  `(setq lsp-pyright-langserver-command "basedpyright")` in the package's `:init`. Its
+  wheel depends on `nodejs-wheel-binaries`, so pip brings Node.js: the image needs no
+  `nodejs`/`npm` and nothing is fetched at run time (checked offline 2026-12-03:
+  `--network=none`, empty `~/.cache`). Where it goes depends on who uses it:
+
+  - **Emacs only:** the `0N-install-emacs.sh` script runs a byte-identical copy of
+    `entrypoint/install-basedpyright.sh` with `entrypoint/basedpyright-requirements.txt`
+    (canonical in this repo), which makes its own venv at `/opt/basedpyright` and links
+    `basedpyright-langserver` into `/usr/local/bin`. It stays out of the project's
+    `/venv`, so a `USE_EMACS=0` / `MINIMAL_IMAGE=1` image carries no Node.js.
+  - **Also a gate** (a CI or notebook type check): it is a normal pinned dependency of
+    the project's `/venv` (`constraints.txt`), which Emacs uses too.
+
+  Never the pip **`pyright`** package: it is a launcher that downloads Node and the
+  server on first use and silently fails offline. (William Emerison Six
+  <billsix@gmail.com>, 2026-12-03; record:
+  `tasks/archive/2026/12/03/python-lsp-basedpyright-via-pip.md`.)
 
 - **Invariant (Python):** the project's ruff config **excludes the vendored tree**:
   `extend-exclude = ["entrypoint"]` under `[tool.ruff]` in `pyproject.toml`
@@ -116,7 +132,7 @@ good models):
    - **lsp-mode is the language client.** `use-package lsp-mode` hooked to the project's
      modes (`lsp` or `lsp-deferred`), plus `lsp-ui`, plus the language package
      (`lsp-pyright`, `rust-mode`, `go-mode`, `lsp-java`, …). The server comes from dnf
-     or npm in the image.
+     or pip in the image.
 
    - **The LSP root is pinned to the repo's container mount path.**
      `(setq lsp-auto-guess-root nil)` and an `:override` advice on `lsp--calculate-root`
@@ -143,13 +159,12 @@ good models):
      whose server offers them. Both lines go in every config: `lsp-rust` ships inside
      lsp-mode, and setting its variable in a config that never opens Rust does nothing.
      What each server shows: clangd (C/C++) shows parameter names by default;
-     rust-analyzer shows them with the line above; npm `pyright` (1.1.414) has **no**
-     inlay-hint support (only basedpyright does, driven by the same `lsp-pyright`
-     package through `lsp-pyright-basedpyright-inlay-hints-call-argument-names`), so a
-     Python buffer shows none; haskell-language-server has no parameter-name hints. A
-     config whose project language is served by **eglot** instead (billsEmacsConfigs'
-     csharp, nushell and swift) needs no line: eglot turns on `eglot-inlay-hints-mode`
-     in every buffer it manages (Emacs 31.1 `eglot.el`).
+     rust-analyzer shows them with the line above; basedpyright (the Python server,
+     above) shows them through `lsp-pyright`'s `lsp-pyright-basedpyright-inlay-hints-*`
+     variables, on by default (npm `pyright` had none); haskell-language-server has no
+     parameter-name hints. A config whose project language is served by **eglot**
+     instead (billsEmacsConfigs' csharp, nushell and swift) needs no line: eglot turns
+     on `eglot-inlay-hints-mode` in every buffer it manages (Emacs 31.1 `eglot.el`).
      `tools/check_lsp_inlay_hints.sh <.emacs.d> <source file>` checks a config in its
      project's container: it loads the config and passes when the server's hints appear
      as overlays.
@@ -160,8 +175,42 @@ good models):
      never attach to one buffer.
 
    - Language extras as needed: clang-format on `C-c f` (C/C++, `:after cc-mode`),
-     clangd's `--compile-commands-dir` pointing at the build dir,
      `lsp-pyright-typechecking-mode "basic"`.
+
+   - **clangd finds the compile database through a committed `.clangd`, and the build
+     dir matches the container's mount** (C/C++ with an out-of-tree build: meson always,
+     CMake with `CMAKE_EXPORT_COMPILE_COMMANDS`). `compile_commands.json` holds an
+     absolute `directory` per entry, and the relative file and `-I` paths resolve
+     against it, so a database generated under another path (the sandbox's
+     `/mnt/sda1/<repo>` against the project container's `/<repo>`) gives "file not
+     found" on every header and no cross-file definition. Two parts: (1) a `.clangd` at
+     the repo root, `CompileFlags: CompilationDatabase: <build dir>`, so clangd finds
+     the database with no editor setting (it also serves eglot, VS Code and Zed; no
+     `--compile-commands-dir` in `init.el`); (2) the container's `entrypoint/shell.sh`
+     reconfigures the build dir when the source path it recorded differs from the mount
+     (meson: `"source"` in `<build dir>/meson-info/meson-info.json`; CMake:
+     `CMAKE_HOME_DIRECTORY` in `<build dir>/CMakeCache.txt`), so the database in the
+     bind-mounted repo always describes this container. Gitignore `.cache/` (clangd's
+     background index, needed before a definition in another file resolves). A meson
+     build dir is not relocatable, so (2) wipes and re-runs `meson setup`. Source:
+     github.com/billsix/spimulator
+     `tasks/archive/2026/12/03/clangd-compile-commands-path-mismatch.md`. Found applying
+     it across the fleet (2026-12-03):
+
+     - It applies where the project's container ships clangd: a vendored `.emacs.d` with
+       the C/C++ lsp-mode block, or `clang-tools-extra` installed for in-container
+       editing or clang-tidy (which reads the same database). A container with no clangd
+       gets neither part.
+     - (2) also reconfigures, in place, a build dir whose source matches but which has
+       no database (configured before the export flag was on), and wipes only on a
+       source mismatch, so a cached dependency build (a fetched JUCE, say) survives.
+     - A build dir outside the mount (`/opt/<name>-build`, configured by the image and
+       by `shell.sh`) works the same: the `.clangd` names it by its absolute path.
+     - `shell.sh` must end in `exec bash "$@"`; a bare `exec bash` drops
+       `make shell-exec`'s payload, which then prints nothing.
+     - clangd's `--check` "N errors" total counts its own refactoring self-tests
+       (`tweak: … FAIL`); the check is the "Loaded compilation database" line and no
+       "file not found".
 
    - **Common:** `yafolding` and/or `hs-minor-mode` folding on `prog-mode`.
 

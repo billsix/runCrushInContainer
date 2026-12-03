@@ -12,7 +12,7 @@
 `tasks/evaluate-ty-1-as-python-language-server.md` (the same task; keep the two in
 step).
 
-**Depends on:** `tasks/python-lsp-basedpyright-fleet-sweep.md`.
+**Depends on:** `tasks/archive/2026/12/03/python-lsp-basedpyright-fleet-sweep.md`.
 
 **Blocked on:** the maintainer has used basedpyright in Emacs for a while and says he is
 ready to compare (not before; his words: "after I've used basedpyright for a while, so
