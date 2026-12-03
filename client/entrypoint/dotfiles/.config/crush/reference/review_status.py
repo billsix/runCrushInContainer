@@ -49,6 +49,40 @@ from collections.abc import Iterable, Sequence
 SECTION_RE: re.Pattern[str] = re.compile(r"^#{2,3} (\d+(?:\.\d+)*)\.? (.+)$")
 SECTION_REF_RE: re.Pattern[str] = re.compile(r"§(\d+(?:\.\d+)*)")
 SOURCE_RE: re.Pattern[str] = re.compile(r"^\*\*Source:\*\*(.*)$")
+
+
+FIELD_START_RE: re.Pattern[str] = re.compile(r"^\*\*[^*\n]+:\*\*")
+
+
+def logical_lines(text: str) -> list[str]:
+    r"""Split Markdown into lines, joining each line to its wrapped continuation lines.
+
+    A formatter wraps a long ``**Source:**`` field onto several lines; this joins
+    them back, starting a new logical line at a blank line or at each
+    ``**Field:**`` line, so a field reads the same wrapped or not.
+
+    >>> logical_lines("**Status:** x\n**Source:** a\nb\n\nprose\n")
+    ['**Status:** x', '**Source:** a b', 'prose']
+    """
+    lines: list[str] = []
+    current: str | None = None
+    line: str
+    for line in text.splitlines():
+        if not line.strip():
+            if current is not None:
+                lines.append(current)
+            current = None
+        elif current is None or FIELD_START_RE.match(line) is not None:
+            if current is not None:
+                lines.append(current)
+            current = line
+        else:
+            current = f"{current} {line.strip()}"
+    if current is not None:
+        lines.append(current)
+    return lines
+
+
 FOLLOW_UP_ID_RE: re.Pattern[str] = re.compile(r"\bF\d+\b")
 BULLET_ID_RE: re.Pattern[str] = re.compile(r"^\[(F\d+)\]\s*")
 FOLLOW_UPS_HEADING: str = "## Suggested follow-ups"
@@ -186,7 +220,7 @@ def citations(repo: pathlib.Path, record: str) -> list[Citation]:
         *((t, True) for t in done_tasks),
     ]:
         line: str
-        for line in task.read_text(encoding="utf-8").splitlines():
+        for line in logical_lines(task.read_text(encoding="utf-8")):
             match: re.Match[str] | None = SOURCE_RE.match(line)
             if match is not None and record in match.group(1):
                 refs: str = refs_for(match.group(1), record)

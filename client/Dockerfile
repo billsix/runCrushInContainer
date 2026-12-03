@@ -49,6 +49,12 @@ RUN --mount=type=bind,source=entrypoint/install-lean.sh,target=/usr/local/bin/in
     ELAN_VERSION="$ELAN_VERSION" LEAN_TOOLCHAIN="$LEAN_TOOLCHAIN" /usr/local/bin/install-lean.sh
 ENV PATH="/root/.elan/bin:${PATH}"
 
+# mdformat, the Markdown formatter `make format` runs (entrypoint/format-markdown.sh), in
+# its own pinned venv: tasks/reference/soft-line-length.md.
+RUN --mount=type=bind,source=entrypoint/install-mdformat.sh,target=/usr/local/bin/install-mdformat.sh \
+    --mount=type=bind,source=entrypoint/mdformat-requirements.txt,target=/usr/local/bin/mdformat-requirements.txt \
+    /usr/local/bin/install-mdformat.sh
+
 # --- RHEL 9 variant (UBI 9 / CentOS Stream 9 base): the Python language server from a /venv ---
 # Kept COMMENTED OUT on purpose: this image is Fedora, where `ty` comes from dnf (01-install-base.sh)
 # like every other language server the crushrc declares. RHEL 9 packages NO Python LSP at all — no

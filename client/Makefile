@@ -437,13 +437,13 @@ shell-exec: ## run a script/command in the container env (no TTY): make shell-ex
 	$(CONTAINER_CMD) run --rm $${STORE:+-v "$$STORE":/var/lib/containers:z} $(SHELL_RUN_FLAGS) $(CONTAINER_NAME) /shell.sh $(SHELL_EXEC_ARGS)
 
 .PHONY: format
-format: image ## format the client shell scripts with shfmt (runs in the built image)
+format: image ## format the client shell scripts (shfmt) and the repo's Markdown (mdformat), in the built image
 	$(CONTAINER_CMD) run --rm --entrypoint /bin/bash \
 		$(PODMAN_RUN_FLAGS) \
 		$(SELINUX_OPT) \
-		-v $(CURDIR):/src -w /src \
+		-v $(abspath $(CURDIR)/..):/src -w /src/client \
 		$(CONTAINER_NAME) \
-		/src/entrypoint/format.sh
+		/src/client/entrypoint/format.sh
 
 .PHONY: manifest
 manifest: ## print the container file layout (what the Dockerfile bakes, what the Makefile mounts, final paths) — read-only, no image build
