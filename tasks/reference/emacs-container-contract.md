@@ -83,9 +83,16 @@ host Emacs is github.com/billsix/dotfiles `.emacs.d/` (same `helm.el`; its own
   dispatched by the `USE_EMACS` `if` (geometricalgebra `05-install-emacs.sh`,
   modelviewprojection `04-install-emacs.sh`).
 
-- **Invariant (Python):** the Python language server is **npm `pyright`**
-  (`npm install -g pyright`, driving `lsp-pyright`), never the pip `pyright` launcher,
-  which downloads its server on first use and silently fails offline.
+- **Invariant (Python):** the Python language server is **basedpyright, installed by
+  pip** (into the project's `/venv`, pinned in `constraints.txt` with its
+  `nodejs-wheel-binaries`), driven by `lsp-pyright` with
+  `(setq lsp-pyright-langserver-command "basedpyright")` in the package's `:init`. Its
+  wheel brings Node.js, so the image needs no `nodejs`/`npm` and nothing is fetched at
+  run time (checked offline 2026-12-03: `--network=none`, empty `~/.cache`). Never the
+  pip **`pyright`** package: it is a launcher that downloads Node and the server on
+  first use and silently fails offline. A project that also runs pyright as a gate (CI,
+  notebooks) runs basedpyright there too (William Emerison Six <billsix@gmail.com>,
+  2026-12-03; record: `tasks/archive/2026/12/03/python-lsp-basedpyright-via-pip.md`).
 
 - **Invariant (Python):** the project's ruff config **excludes the vendored tree**:
   `extend-exclude = ["entrypoint"]` under `[tool.ruff]` in `pyproject.toml`
@@ -116,7 +123,7 @@ good models):
    - **lsp-mode is the language client.** `use-package lsp-mode` hooked to the project's
      modes (`lsp` or `lsp-deferred`), plus `lsp-ui`, plus the language package
      (`lsp-pyright`, `rust-mode`, `go-mode`, `lsp-java`, …). The server comes from dnf
-     or npm in the image.
+     or pip in the image.
 
    - **The LSP root is pinned to the repo's container mount path.**
      `(setq lsp-auto-guess-root nil)` and an `:override` advice on `lsp--calculate-root`
@@ -143,13 +150,12 @@ good models):
      whose server offers them. Both lines go in every config: `lsp-rust` ships inside
      lsp-mode, and setting its variable in a config that never opens Rust does nothing.
      What each server shows: clangd (C/C++) shows parameter names by default;
-     rust-analyzer shows them with the line above; npm `pyright` (1.1.414) has **no**
-     inlay-hint support (only basedpyright does, driven by the same `lsp-pyright`
-     package through `lsp-pyright-basedpyright-inlay-hints-call-argument-names`), so a
-     Python buffer shows none; haskell-language-server has no parameter-name hints. A
-     config whose project language is served by **eglot** instead (billsEmacsConfigs'
-     csharp, nushell and swift) needs no line: eglot turns on `eglot-inlay-hints-mode`
-     in every buffer it manages (Emacs 31.1 `eglot.el`).
+     rust-analyzer shows them with the line above; basedpyright (the Python server,
+     above) shows them through `lsp-pyright`'s `lsp-pyright-basedpyright-inlay-hints-*`
+     variables, on by default (npm `pyright` had none); haskell-language-server has no
+     parameter-name hints. A config whose project language is served by **eglot**
+     instead (billsEmacsConfigs' csharp, nushell and swift) needs no line: eglot turns
+     on `eglot-inlay-hints-mode` in every buffer it manages (Emacs 31.1 `eglot.el`).
      `tools/check_lsp_inlay_hints.sh <.emacs.d> <source file>` checks a config in its
      project's container: it loads the config and passes when the server's hints appear
      as overlays.
