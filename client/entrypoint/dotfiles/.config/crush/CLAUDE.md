@@ -622,6 +622,15 @@ alternatives (read on demand): `~/.config/crush/reference/llm-overused-phrases.m
   offending line. Don't reflow lists, tables, aligned literals, commented-out code, or
   line-structure that is load-bearing (macro `\`, Make TABs, embedded other-language
   source).
+- **Never format third-party code** — a formatter, autofix or codemod never rewrites
+  code someone else wrote and maintains, even when it is vendored in the repo. Exclude
+  it where the tool looks, naming the upstream: a `.clang-format` holding
+  `DisableFormat: true` in the vendored directory, a ruff `extend-exclude`, a path
+  filter in `format.sh`. Whose code a project is (a fork under the user's account may
+  still be upstream code) is the user's decision; the personal overlay lists it (William
+  Emerison Six <billsix@gmail.com>, 2026-12-03). Detail:
+  `~/.config/crush/reference/code-style-conventions.md` ("Third-party code is never
+  formatted").
 - **C++ and porting playbooks, read on demand** (`~/.config/crush/reference/`):
   `porting-with-an-output-oracle.md` before verifying any port by comparing outputs
   (byte identity vs equivalence, one process per case); `cpp-python-bindings.md` before
