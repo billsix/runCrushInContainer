@@ -70,7 +70,10 @@ def main() -> int:
     label = " ".join(sys.argv[1:split])
     cmd = sys.argv[split + 1 :]
     proc = subprocess.Popen(
-        cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        cmd,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
     )
     deadline = time.monotonic() + 60
     send(

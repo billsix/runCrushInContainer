@@ -103,7 +103,9 @@ def scan_module(root: str, other_roots: set[str]) -> tuple[dict[str, int], set[s
                 continue
             try:
                 with open(
-                    os.path.join(dirpath, fn), encoding="utf-8", errors="replace",
+                    os.path.join(dirpath, fn),
+                    encoding="utf-8",
+                    errors="replace",
                 ) as src:
                     text: str = src.read()
             except OSError:

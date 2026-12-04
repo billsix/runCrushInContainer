@@ -135,11 +135,13 @@ def probe(root: str, pyfile: str, mode: str) -> None:
                         [{}] if mode == "crushcfg" else [{} for _ in items]
                     )
                     _send(
-                        stdin, {"jsonrpc": "2.0", "id": message["id"], "result": reply},
+                        stdin,
+                        {"jsonrpc": "2.0", "id": message["id"], "result": reply},
                     )
                 else:
                     _send(
-                        stdin, {"jsonrpc": "2.0", "id": message["id"], "result": None},
+                        stdin,
+                        {"jsonrpc": "2.0", "id": message["id"], "result": None},
                     )
             elif (
                 "id" in message
