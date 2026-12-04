@@ -62,6 +62,22 @@ mdformat without `--number` renumbers every ordered list to `1.`, and without
 - Its quirk, zero-padded numbers in long ordered lists, is cosmetic and renders the
   same.
 
+## One `tables` plugin: mdformat-gfm's, never mdformat-tables
+
+mdformat-gfm 1.0 ships its own `tables` plugin, and mdformat-tables 1.0 registers the
+same name. With both installed, mdformat loads whichever entry point it reads last, in
+the directory order of site-packages, which the build host's filesystem decides.
+mdformat-gfm's plugin reads `[plugin.tables] compact_tables = true`; mdformat-tables
+reads only a top-level `compact_tables` and ignores it, so it pads every table. The
+first pins carried both: every image built on the maintainer's disk loaded gfm's plugin
+and passed, and GitHub's runner, building the same Dockerfile, loaded mdformat-tables,
+so the `check-format` jobs of spimulator, hanoi, geometricalgebra and
+Programming3DComputerGraphics failed on padded tables (2026-12-04). Removing the
+ambiguity, not shipping a built image, was the maintainer's fix (William Emerison Six
+<billsix@gmail.com>, 2026-12-04). To check an image:
+`grep -h ^tables /opt/mdformat/lib/python3*/site-packages/*.dist-info/entry_points.txt`
+prints one line.
+
 ## What stays long (the "soft" part)
 
 mdformat does not wrap table rows, fenced or indented code blocks, HTML blocks,
@@ -77,11 +93,11 @@ byte-identically into each project (compare with `cmp` after editing the canonic
 
 - `entrypoint/install-mdformat.sh` and `entrypoint/mdformat-requirements.txt`: a venv at
   `/opt/mdformat` with every package pinned (mdformat 0.7.22, mdformat-gfm 1.0.0,
-  mdformat-tables 1.0.0, mdformat-frontmatter 2.1.2 and their dependencies), linked as
-  `/usr/local/bin/mdformat`. Its own venv, so it never touches a project's `/venv` and
-  `constraints.txt`. The Dockerfile runs it in one `RUN` with both files bind-mounted
-  (`tasks/reference/build-time-bind-mounts-for-install-scripts.md`); it installs
-  `python3` and `git-core` first when the image lacks them.
+  mdformat-frontmatter 2.1.2 and their dependencies; never mdformat-tables, below),
+  linked as `/usr/local/bin/mdformat`. Its own venv, so it never touches a project's
+  `/venv` and `constraints.txt`. The Dockerfile runs it in one `RUN` with both files
+  bind-mounted (`tasks/reference/build-time-bind-mounts-for-install-scripts.md`); it
+  installs `python3` and `git-core` first when the image lacks them.
 - `entrypoint/format-markdown.sh`: `git ls-files '*.md' | xargs mdformat`, with
   `safe.directory='*'` because the mounted repo's owner differs inside the container.
   Without mdformat it fails inside a container and only warns on a host. A project's
