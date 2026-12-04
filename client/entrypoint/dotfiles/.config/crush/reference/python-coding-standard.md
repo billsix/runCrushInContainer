@@ -370,6 +370,25 @@ fix.
   thin `__main__.py`, a genuine one-shot script) — but even there, a `main()` under the
   guard beats top-level statements, because it stays importable for a test.
 
+### `__all__` goes after the module docstring, before the imports
+
+A module that declares its public names puts `__all__` where PEP 8 puts module-level
+dunders: after the module docstring and any `from __future__ import`, before every other
+import (PEP 8, "Module Level Dunder Names"). A reader sees what the module exports
+before how it is built. `ruff` accepts the placement (E402 exempts it, checked with ruff
+0.17.6) but does not move it, so this is a judgment call, not a gate (William Emerison
+Six <billsix@gmail.com>, 2026-12-04).
+
+```python
+"""Frames and their orthogonalizations."""
+
+from __future__ import annotations
+
+__all__ = ["Frame", "is_frame"]
+
+import dataclasses
+```
+
 ### Comments explain *why*, inline at the point they apply
 
 Not a trailing notes block. **Never leave a comment line holding a single word or a
