@@ -95,6 +95,41 @@ conditional un-refactored — only *readability* and *outcome shape* are. The ra
 genuinely-unwrappable case (an aligned literal, a URL) still gets a scoped
 `# noqa: E501`, as always. (William Emerison Six <billsix@gmail.com>, 2026-09-05.)
 
+## A wrapped call stacks its arguments one per line (the trailing comma)
+
+When `ruff format` has to wrap a call, a function signature, or a list, set or dict
+display, its items go one per line, as clang-format's `BinPackArguments: false` /
+`BinPackParameters: false` put them in the C and C++ projects. ruff does this for any
+bracket that ends in a trailing comma (the magic trailing comma), so **write the comma
+after the last item of every wrapped bracket**:
+
+```python
+# Not this: wrapped, with the arguments packed on one hanging line.
+A_n_inverse: MultiVectorBase = functools.reduce(
+    operator.xor, vectors, type(vectors[0]).one()
+).inverse()
+
+# This: the trailing comma makes ruff stack them.
+A_n_inverse: MultiVectorBase = functools.reduce(
+    operator.xor,
+    vectors,
+    type(vectors[0]).one(),
+).inverse()
+```
+
+A call that fits on one line keeps no trailing comma, and stays on one line. ruff cannot
+align the items under the open bracket (clang-format's `AlignAfterOpenBracket`); the
+hanging indent is its only wrapped form, and the maintainer chose to keep ruff rather
+than switch formatter. The comma is a habit, not a gate: the lint rule `COM812` would
+add it everywhere, but ruff warns it conflicts with the formatter, and it is not
+selected. To bring existing code in line, run `add_trailing_commas.py` (same directory
+as this doc; `[PATH ...]`, the tracked `.py` files under them), then `ruff format`, and
+commit the commas and the reformat separately, the reformat listed in
+`.git-blame-ignore-revs`. It applies to every Python file in a repository the maintainer
+controls: the package, tests, notebooks, `tools/` and the `tasks/adhoc/` scripts.
+(William Emerison Six <billsix@gmail.com>, 2026-12-04; first applied in
+github.com/billsix/geometricalgebra, 433 commas in 91 files.)
+
 ## (b) Judgment calls — prose, because ruff can't check them
 
 ### Naming grammar (`N` enforces the *casing*; these are the parts it can't)
