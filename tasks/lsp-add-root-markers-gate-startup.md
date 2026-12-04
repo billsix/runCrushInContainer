@@ -1,8 +1,16 @@
 # crushrc `lsp add` `--root-markers` silently gate startup — drop them, fix the doc
 
-**Status:** proposed — needs go-ahead
+**Status:** blocked (the edits are done, 2026-12-04, overnight batch, branch
+`overnight-2026-12-04`; go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-04)
 
-**Priority:** 3
+**Blocked on:** the runtime check of step 5, on a rebuilt client image (`[LINUX HOST]`).
+
+**Recheck:** `[LINUX HOST] make -C client image`, then a launcher session whose `/work`
+is a subdirectory with no `.git` and no `Makefile`: open a `.c` and a `.py` file.
+Cleared when both servers show `ready` in the sidebar and `lsp_definition` answers (not
+`no LSP client handles file`).
+
+**Priority:** 8
 
 **Difficulty:** 2
 
@@ -82,6 +90,31 @@ rejected: keeping the markers and instead always mounting a repo root with `.git
 `/work` — brittle, since subdir mounts are routine. Downside accepted: a server may
 start for its filetype anywhere under `/work` (e.g. a scratch dir) — harmless (it just
 runs rooted at `/work`).
+
+## What was done (2026-12-04)
+
+**The decision's literal form would not have worked.** Removing `--root-markers` does
+not leave an empty marker list: `applyLSPDefaults` (`internal/config/load.go:684`) fills
+in the registry server's markers when a user server has none and its name or command
+matches a registry entry. That is the case for `ty` (by name), `go` (command `gopls`),
+`c` (`clangd`) and `glsl` (`glsl_analyzer`); only `rust` and `sh` (registry keys
+`rust_analyzer` and `bashls`) would have ended up with no markers. So the six lines pass
+**`--root-markers .`** instead, which keeps the decision's intent (start for the
+filetypes regardless of markers): `hasRootMarkers` globs `filepath.Join(workDir, ".")`,
+the working directory itself, which matches whenever it exists (checked with a Go
+program against an empty directory). The marker opens no file: `openKeyConfigFiles`
+calls `OpenFile`, which returns early because a directory has no filetype.
+
+- `client/entrypoint/crushrc`: the six lines, and the comment saying an `lsp add` skips
+  the skip list, the PATH check and the retry window but not the root-marker check.
+- `tasks/reference/crush-lsp-integration.md`: §2 gate 1, §4 (the intro, the six table
+  rows, the registry-rows note and the full clangd marker list) and §5 corrected.
+- `tasks/reference/nested-podman-vs-image-content.md`: its two pointers here.
+- No baked copy of the reference doc exists
+  (`client/entrypoint/dotfiles/.config/crush/reference/` has none).
+- The cheap gate passed: the vendored Crush built (`GOPROXY=off go build -mod=vendor`)
+  and `crush models` loaded the edited crushrc.
+- `grep -c -- '--root-markers \.' client/entrypoint/crushrc` → 6; no other marker.
 
 ## Work
 

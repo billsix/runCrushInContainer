@@ -108,7 +108,8 @@ LSP tool returns `no LSP client handles file`, `command -v ty` empty, and the si
 shows the configured servers stuck `unstarted`. (Two *other*, independent LSP bugs
 surfaced alongside and are tracked separately:
 `tasks/archive/2026/09/13/lsp-python-server-not-registering.md` and
-`tasks/lsp-add-root-markers-gate-startup.md` — those bite even a correct full image.)
+`tasks/lsp-add-root-markers-gate-startup.md` — those bite even a correct full image; the
+first is fixed, the second is fixed in the crushrc and awaits a runtime check.)
 
 ## 4. The new design
 
@@ -175,5 +176,6 @@ builds lean only on an explicit opt-in.**
   `nested-podman-design.md` PODMAN_RUN_FLAGS section (which cites the client's
   `FULL_TOOLCHAIN` line as "the signal can pick a build variant" — that generalization
   is withdrawn for sandboxes).
-- **Related, still-open LSP issues** (independent of this): the Python `lsp add`
-  registration bug and the `--root-markers` gate — see their tasks.
+- **Related LSP issues** (independent of this): the Python `lsp add` registration bug
+  (fixed) and the `--root-markers` gate (fixed in the crushrc, awaiting a runtime check)
+  — see their tasks.

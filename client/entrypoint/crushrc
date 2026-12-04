@@ -114,12 +114,18 @@ model small "$first_live/$first_live"
 # Crush bundles no servers; without these lines it auto-starts registry-known servers only when
 # they pass four gates (not user-configured, not on its skip list, filetype + a root marker under
 # /work, on PATH) and otherwise answers "no LSP client handles file" — which is what the maintainer
-# saw for Python. An explicit `lsp add` skips every gate: the server starts for its filetypes, full
-# stop. Every binary below comes from dnf in 01-install-base.sh (the airgap rebuild has only a dnf
-# mirror, so no npm/gem/opam/pip servers — maintainer's rule, 2026-09-10); toolchains Fedora ships no
-# server for (JS/TS, Lua, LaTeX, Haskell, Java, OCaml, Ruby, TOML, Markdown, YAML, Dockerfile, Emacs
-# Lisp) deliberately have no line. Capability sets per server and the RHEL 9 variant (a /venv `ty`
-# — same line, different install): tasks/reference/crush-lsp-integration.md.
+# saw for Python. An explicit `lsp add` skips the skip list, the PATH check and the 30 s retry
+# window, but NOT the root-marker check: a user server still needs one of its markers in /work's
+# top level, and with no `--root-markers` Crush fills in the registry's (config/load.go
+# applyLSPDefaults, matched by name or command). So each line passes `--root-markers .`: the glob
+# `/work/.` always matches, so the server starts for its filetypes in any /work (a subdir mount
+# with no .git, an unbuilt tree), still rooted at /work, and no file is opened for the marker (a
+# directory has no filetype). Every binary below comes from dnf in 01-install-base.sh (the airgap
+# rebuild has only a dnf mirror, so no npm/gem/opam/pip servers — maintainer's rule, 2026-09-10);
+# toolchains Fedora ships no server for (JS/TS, Lua, LaTeX, Haskell, Java, OCaml, Ruby, TOML,
+# Markdown, YAML, Dockerfile, Emacs Lisp) deliberately have no line. Capability sets per server and
+# the RHEL 9 variant (a /venv `ty` — same line, different install):
+# tasks/reference/crush-lsp-integration.md.
 # `ruff` is in the image for format.sh only — diagnostics-only and on Crush's skip list, no LSP role.
 # SYNTAX GOTCHA (bit us 2026-09-10, startup died with "lsp add: unknown flag setup.py"): the usage
 # text says `[--filetypes TYPE ...]`, but every `lsp add` flag takes exactly ONE value per occurrence
@@ -131,19 +137,19 @@ model small "$first_live/$first_live"
 # `tvm_ffi_navigator` (command `python`); `ty` resolves cleanly. --filetypes py still binds it to
 # Python files. (See tasks/archive/2026/09/13/lsp-python-server-not-registering.md.)
 lsp add ty --command ty --args server --filetypes py \
-    --root-markers pyproject.toml --root-markers setup.py --root-markers .git
+    --root-markers .
 lsp add go --command gopls --filetypes go \
-    --root-markers go.mod --root-markers go.work --root-markers .git
+    --root-markers .
 lsp add c --command clangd --filetypes c --filetypes cpp --filetypes h --filetypes hpp \
-    --root-markers compile_commands.json --root-markers CMakeLists.txt --root-markers Makefile --root-markers .git
+    --root-markers .
 lsp add rust --command rust-analyzer --filetypes rs \
-    --root-markers Cargo.toml --root-markers .git
+    --root-markers .
 lsp add sh --command bash-language-server --args start --filetypes sh --filetypes bash \
-    --root-markers .git
+    --root-markers .
 # glsl_analyzer (underscore — the Fedora package is glsl-analyzer) offers definition + diagnostics
 # only; enough for mvp's shader trees, and free.
 lsp add glsl --command glsl_analyzer --filetypes glsl --filetypes vert --filetypes frag --filetypes comp \
-    --root-markers .git
+    --root-markers .
 
 # --- Permissions: auto-allow file read/write, ask for everything else ---
 # The client is a throwaway container and the constant prompts for FILE ACCESS (read/write) are the
