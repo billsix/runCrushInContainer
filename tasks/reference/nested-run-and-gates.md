@@ -281,11 +281,17 @@ the commit takes (minutes under the old fuse-overlayfs setup). Two things follow
   `COPY . /ctx` of geometricalgebra's 7.5 GB tree left two unrelated image builds idle
   for 8 minutes; they resumed seconds after the probe was stopped. Copy only what you
   need to measure (the same paths the real `Dockerfile` copies).
+
 - **Never time a build while another runs.** A fully cached hanoi build measured 99 s
   while a spimulator build was committing layers, then 2.6 s after a change while
   spimulator was compiling, which looked like a 38x win for a `.dockerignore`. Alone it
   was 2.0 s either way. Measure with `ps` showing no other `podman build`, and repeat
   each timing.
 
-Running independent builds in parallel is still fine for throughput; only the timings
-are unreliable.
+- **Build one image at a time.** The template Dockerfiles share
+  `--mount=type=cache,target=/var/cache/libdnf5`, and two builds downloading into it at
+  once leave truncated rpms behind. On 2026-12-03 three overlapping builds (smc,
+  epix-mirror, hanoi's `make ci-local`) failed with `Signature verification failed` and
+  `does not verify: no signature`; the error names a package, not the concurrency.
+  Delete the `.rpm` files under `/var/lib/containers/tmp/buildah-cache-0` and rebuild
+  alone.

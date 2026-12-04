@@ -230,7 +230,8 @@ run `make image` on the host, so don't ask me to: the "ask me to build it on the
 rule under "Running projects in a nested container" does not apply here. Accept the slow
 nested layer commits, note the build in the task doc, and check
 `pgrep -fa "podman build"` before retrying a build that seems stuck (it may be one long
-commit, and a leftover build holds the storage lock).
+commit, and a leftover build holds the storage lock). Build one image at a time:
+parallel builds corrupt the shared dnf cache mount (`nested-run-and-gates.md`).
 
 A clear, specific message per commit (they are the play-by-play I read). The squash
 itself (collapsing the quick-saves to one-commit-per-task) stays a step I ask for
