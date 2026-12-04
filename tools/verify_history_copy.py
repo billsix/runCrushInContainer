@@ -59,9 +59,7 @@ def is_left_out(path: str, patterns: list[str]) -> bool:
         if pattern.startswith("glob:"):
             if fnmatch.fnmatchcase(path, pattern[len("glob:") :]):
                 return True
-        elif path == pattern.rstrip("/") or path.startswith(
-            pattern.rstrip("/") + "/"
-        ):
+        elif path == pattern.rstrip("/") or path.startswith(pattern.rstrip("/") + "/"):
             return True
     return False
 
@@ -103,7 +101,12 @@ def commit_facts(repo: pathlib.Path, commit: str) -> tuple[str, ...]:
         the parent hashes joined by spaces.
     """
     fields: str = git(
-        repo, "show", "-s", "--format=%an%x00%ae%x00%ad%x00%cn%x00%ce%x00%cd%x00%P", "--date=raw", commit
+        repo,
+        "show",
+        "-s",
+        "--format=%an%x00%ae%x00%ad%x00%cn%x00%ce%x00%cd%x00%P",
+        "--date=raw",
+        commit,
     ).rstrip("\n")
     return tuple(fields.split("\0"))
 

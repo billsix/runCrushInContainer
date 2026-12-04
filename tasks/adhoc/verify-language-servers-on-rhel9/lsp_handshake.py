@@ -99,7 +99,9 @@ def main() -> int:
     result = msg.get("result", {})
     caps = result.get("capabilities", {})
     info = result.get("serverInfo", {})
-    print(f"[{label}] {' '.join(cmd)}: {info.get('name', '?')} {info.get('version', '')}".rstrip())
+    print(
+        f"[{label}] {' '.join(cmd)}: {info.get('name', '?')} {info.get('version', '')}".rstrip()
+    )
     for field, what in WANTED.items():
         present = caps.get(field) not in (None, False)
         print(f"    {'yes' if present else 'NO '}  {what}")
