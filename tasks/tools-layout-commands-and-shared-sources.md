@@ -55,10 +55,9 @@ What already exists:
 Constraints found on 2026-11-15:
 
 - **Never bind-mount a directory over `/usr/local/bin`.** Things installed there would
-  be hidden: `shfmt` and `procs` (both images, from
-  `entrypoint/01b-install-binary-tools.sh`) and `crush` itself in runCrush
-  (`GOBIN=/usr/local/bin`). Bake with `COPY` and mount file by file, or mount a separate
-  directory and put it on `PATH`.
+  be hidden: `shfmt` (both images, from `entrypoint/01b-install-binary-tools.sh`) and
+  `crush` itself in runCrush (`GOBIN=/usr/local/bin`). Bake with `COPY` and mount file
+  by file, or mount a separate directory and put it on `PATH`.
 - **What cites the current paths:** in this repo, 5 references in the shared
   `CLAUDE.md`, the commands and the reference docs (`grep -rn 'reference/<tool>'`); in
   runCrush, 10 files. Plus the banners in every vendored copy downstream, and this
@@ -115,5 +114,5 @@ read cold.
    the moved files.
 4. Verify in a freshly launched container of each sandbox: `review-status` (or its new
    name) runs from any repo root; the shared sources are readable at their mounted path;
-   `shfmt`, `procs` and (runCrush) `crush` still resolve; `git grep` for the old paths
-   finds nothing outside the archive and review records.
+   `shfmt` and (runCrush) `crush` still resolve; `git grep` for the old paths finds
+   nothing outside the archive and review records.

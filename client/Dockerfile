@@ -32,8 +32,8 @@ RUN --mount=type=bind,source=entrypoint/01-install-base.sh,target=/usr/local/bin
     --mount=type=cache,target=/var/lib/dnf \
     /usr/local/bin/01-install-base.sh
 
-# shfmt and procs were dnf packages under Fedora 44 but were dropped in Fedora 45;
-# install them from upstream release binaries (own layer, own host-runnable script).
+# shfmt was a dnf package under Fedora 44 but was dropped in Fedora 45; install it from
+# its upstream release binary (own layer, own host-runnable script).
 RUN --mount=type=bind,source=entrypoint/01b-install-binary-tools.sh,target=/usr/local/bin/01b-install-binary-tools.sh \
     /usr/local/bin/01b-install-binary-tools.sh
 
