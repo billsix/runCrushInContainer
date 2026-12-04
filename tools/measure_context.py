@@ -143,7 +143,7 @@ class Mounts:
             True
         """
         ordered: list[tuple[pathlib.PurePosixPath, pathlib.Path]] = sorted(
-            self.table, key=lambda pair: len(pair[0].parts), reverse=True
+            self.table, key=lambda pair: len(pair[0].parts), reverse=True,
         )
         for prefix, host in ordered:
             if container_path == prefix or prefix in container_path.parents:
@@ -217,7 +217,7 @@ def expand_imports(
         expanded: str
         grandchildren: tuple[Splice, ...]
         expanded, grandchildren = expand_imports(
-            raw, absolute.parent, depth + 1, visited, mounts
+            raw, absolute.parent, depth + 1, visited, mounts,
         )
         children.append(Splice(path=absolute, raw=raw, children=grandchildren))
         return expanded
@@ -227,7 +227,7 @@ def expand_imports(
 
 
 def load_context_file(
-    path: pathlib.PurePosixPath, mounts: Mounts
+    path: pathlib.PurePosixPath, mounts: Mounts,
 ) -> tuple[Splice, str] | None:
     """Read one context file and splice its imports.
 
@@ -257,7 +257,7 @@ def crush_default_context_paths() -> list[str]:
     """
     source: str = (CRUSH_SOURCE / "internal" / "config" / "config.go").read_text()
     block: re.Match[str] | None = re.search(
-        r"var defaultContextPaths = \[\]string\{(.*?)\n\}", source, re.DOTALL
+        r"var defaultContextPaths = \[\]string\{(.*?)\n\}", source, re.DOTALL,
     )
     if block is None:
         raise RuntimeError("defaultContextPaths not found in the vendored Crush")
@@ -271,7 +271,7 @@ def crushrc_global_context_paths() -> list[pathlib.PurePosixPath]:
         list[pathlib.PurePosixPath]: the container paths, sorted as Crush sorts them.
     """
     found: list[str] = re.findall(
-        r"(?m)^\s*option\s+global-context-path\s+(\S+)", CRUSHRC.read_text()
+        r"(?m)^\s*option\s+global-context-path\s+(\S+)", CRUSHRC.read_text(),
     )
     defaults: list[str] = [
         str(CONTAINER_CRUSH_CONFIG / "CRUSH.md"),
@@ -351,7 +351,7 @@ def sections(text: str) -> list[tuple[str, str]]:
 
 
 def tree_rows(
-    splice: Splice, count: Callable[[str], int], indent: int = 0
+    splice: Splice, count: Callable[[str], int], indent: int = 0,
 ) -> list[tuple[str, int, int]]:
     """Table rows for an import tree: each file's own bytes and tokens.
 
@@ -426,7 +426,7 @@ def default_overlay() -> pathlib.Path:
         pathlib.Path.home() / ".claude" / OVERLAY_NAME,
     ]
     return next(
-        (p for p in candidates if p.is_file()), BAKED_CRUSH_CONFIG / OVERLAY_NAME
+        (p for p in candidates if p.is_file()), BAKED_CRUSH_CONFIG / OVERLAY_NAME,
     )
 
 
@@ -455,7 +455,7 @@ def main(argv: Sequence[str]) -> int:
         else llama_tokenizer(args.tokenize_url)
     )
     windows: list[int] = sorted(
-        set(crushrc_context_windows()) | set(args.window), reverse=True
+        set(crushrc_context_windows()) | set(args.window), reverse=True,
     )
     base_mounts: tuple[tuple[pathlib.PurePosixPath, pathlib.Path], ...] = (
         (CONTAINER_CRUSH_CONFIG / OVERLAY_NAME, args.overlay),
