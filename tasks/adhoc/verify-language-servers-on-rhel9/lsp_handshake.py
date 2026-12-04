@@ -70,7 +70,10 @@ def main() -> int:
     label = " ".join(sys.argv[1:split])
     cmd = sys.argv[split + 1 :]
     proc = subprocess.Popen(
-        cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+        cmd,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
     )
     deadline = time.monotonic() + 60
     send(
@@ -99,7 +102,9 @@ def main() -> int:
     result = msg.get("result", {})
     caps = result.get("capabilities", {})
     info = result.get("serverInfo", {})
-    print(f"[{label}] {' '.join(cmd)}: {info.get('name', '?')} {info.get('version', '')}".rstrip())
+    print(
+        f"[{label}] {' '.join(cmd)}: {info.get('name', '?')} {info.get('version', '')}".rstrip()
+    )
     for field, what in WANTED.items():
         present = caps.get(field) not in (None, False)
         print(f"    {'yes' if present else 'NO '}  {what}")

@@ -166,7 +166,10 @@ def cmd_write(manifest: str, files: list[str]) -> int:
 
 
 def cmd_verify(
-    manifest: str, files: list[str], warn_unpinned: bool, quarantine: bool
+    manifest: str,
+    files: list[str],
+    warn_unpinned: bool,
+    quarantine: bool,
 ) -> int:
     """Verify each FILE against MANIFEST; return 1 if any pinned file mismatches or is missing."""
     entries: dict[str, dict[str, str]] = load_manifest(manifest)
@@ -269,7 +272,8 @@ def main(argv: list[str]) -> int:
                 return cmd_write(manifest, files)
             except ValueError as malformed:
                 print(
-                    f"checksum: {malformed}; fix or delete those lines", file=sys.stderr
+                    f"checksum: {malformed}; fix or delete those lines",
+                    file=sys.stderr,
                 )
                 return 2
         case "verify":

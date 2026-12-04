@@ -37,7 +37,14 @@ server (e.g. `ruff server`) satisfies diagnostics but not the navigation tools.
 working dir (`/work` in this container). For every server in the bundled registry,
 `startServer` runs:
 
-1. **User-configured?** (`crushrc` `lsp add <name> …`) → start it, skipping gates 2–4.
+1. **User-configured?** (`crushrc` `lsp add <name> …`) → skip gates 2 and 4 and the 30 s
+   window, but **not gate 3**: a user-configured server must still pass
+   `handles(server, file, workDir)` (`manager.go:177`). A user server given no
+   `--root-markers` does not get an empty list: `applyLSPDefaults`
+   (`internal/config/load.go:684`) fills in the registry server's markers when the name
+   or the command matches a registry entry. Only an empty list makes `hasRootMarkers` a
+   no-op (`manager.go:357`). Corrected 2026-12-04; the earlier text said an `lsp add`
+   skipped every gate (`tasks/lsp-add-root-markers-gate-startup.md`).
 2. **Not in `skipAutoStartCommands`** — a list of commands "too generic to auto-start":
    `python`, `python3`, `node`, `npx`, `java`, `deno`, `ruff`, `rubocop`, `dotnet`,
    `julia`, … (`manager.go:121`). **`ruff server` therefore never auto-starts**, even
@@ -101,21 +108,23 @@ bugs are worth reporting upstream to charmbracelet.
 
 **The rule (maintainer, 2026-09-10): language servers come from dnf only** — the airgap
 rebuild has only a dnf mirror, so an npm/gem/opam/pip server would silently vanish
-there. The baked crushrc declares each one with `lsp add` (bypassing all four gates in
-§2); a toolchain Fedora packages no server for gets **no** server, and that is
-documented rather than faked. Measured with one `initialize` handshake per binary in a
-throwaway `fedora:44`
+there. The baked crushrc declares each one with `lsp add` and `--root-markers .` (so the
+user-configured path of §2 applies and the root-marker check always passes: the glob
+`/work/.` matches the working directory itself, and a directory, having no filetype, is
+never opened as a key config file); a toolchain Fedora packages no server for gets
+**no** server, and that is documented rather than faked. Measured with one `initialize`
+handshake per binary in a throwaway `fedora:44`
 (`tasks/adhoc/verify-language-servers-on-rhel9/check_fedora_servers.sh` +
 `lsp_handshake.py`):
 
 | Language | dnf package → binary (Fedora 44 version) | crushrc line | definition | references | rename | documentSymbol | callHierarchy | diagnostics |
 | -- | -- | -- | -- | -- | -- | -- | -- | -- |
-| Python | `ty` → `ty` (0.0.74) | `lsp add ty --command ty --args server --filetypes py --root-markers pyproject.toml --root-markers setup.py --root-markers .git` (named `ty`, not `python` — see §3a) | yes | yes | yes | yes | yes | pull + push |
-| Go | `gopls` → `gopls` (0.18.1) | `lsp add go --command gopls --filetypes go --root-markers go.mod --root-markers go.work --root-markers .git` | yes | yes | yes | yes | yes | push |
-| C/C++ | `clang-tools-extra` → `clangd` (22.1.8) | `lsp add c --command clangd --filetypes c --filetypes cpp --filetypes h --filetypes hpp --root-markers compile_commands.json --root-markers CMakeLists.txt --root-markers Makefile --root-markers .git` | yes | yes | yes | yes | yes | push |
-| Rust | `rust-analyzer` → `rust-analyzer` (1.98.0) | `lsp add rust --command rust-analyzer --filetypes rs --root-markers Cargo.toml --root-markers .git` | yes | yes | yes | yes | yes | pull + push |
-| Bash | `nodejs-bash-language-server` → `bash-language-server` (5.6.0) | `lsp add sh --command bash-language-server --args start --filetypes sh --filetypes bash --root-markers .git` | yes | yes | yes | yes | **no** | push |
-| GLSL | `glsl-analyzer` → `glsl_analyzer` (1.7.1; note the underscore) | `lsp add glsl --command glsl_analyzer --filetypes glsl --filetypes vert --filetypes frag --filetypes comp --root-markers .git` | yes | **no** | **no** | **no** | **no** | push |
+| Python | `ty` → `ty` (0.0.74) | `lsp add ty --command ty --args server --filetypes py --root-markers .` (named `ty`, not `python` — see §3a) | yes | yes | yes | yes | yes | pull + push |
+| Go | `gopls` → `gopls` (0.18.1) | `lsp add go --command gopls --filetypes go --root-markers .` | yes | yes | yes | yes | yes | push |
+| C/C++ | `clang-tools-extra` → `clangd` (22.1.8) | `lsp add c --command clangd --filetypes c --filetypes cpp --filetypes h --filetypes hpp --root-markers .` | yes | yes | yes | yes | yes | push |
+| Rust | `rust-analyzer` → `rust-analyzer` (1.98.0) | `lsp add rust --command rust-analyzer --filetypes rs --root-markers .` | yes | yes | yes | yes | yes | pull + push |
+| Bash | `nodejs-bash-language-server` → `bash-language-server` (5.6.0) | `lsp add sh --command bash-language-server --args start --filetypes sh --filetypes bash --root-markers .` | yes | yes | yes | yes | **no** | push |
+| GLSL | `glsl-analyzer` → `glsl_analyzer` (1.7.1; note the underscore) | `lsp add glsl --command glsl_analyzer --filetypes glsl --filetypes vert --filetypes frag --filetypes comp --root-markers .` | yes | **no** | **no** | **no** | **no** | push |
 
 **Flag syntax — one value per flag occurrence (learned the hard way, 2026-09-10).** The
 usage text's `[--filetypes TYPE ...]` reads as "space-separated list", but
@@ -143,14 +152,17 @@ disappoints; don't install both. Re-run the query at each Fedora bump — packag
 
 ### The registry rows these lines replace (powernap v0.1.6 `lsps.json`)
 
-Kept for reference — what auto-start *would* have used. Root markers are the registry's,
-which is why the explicit lines above carry their own.
+Kept for reference — what auto-start *would* have used. Root markers are the registry's;
+a user line with no `--root-markers` inherits them when its name or command matches
+(`ty`, `gopls`, `clangd`, `glsl_analyzer`; not `rust` or `sh`, whose registry keys are
+`rust_analyzer` and `bashls`), which is why the explicit lines above pass
+`--root-markers .`.
 
 | Language | Registry name → command | Registry root markers |
 | -- | -- | -- |
 | Python | `ty` → `ty server`; also `basedpyright`, `pyright`, `pylsp`, `jedi_language_server`, `pyrefly`; `ruff` → `ruff server` (skip list) | `ty.toml`, `pyproject.toml`, `setup.py`, `setup.cfg`, `requirements.txt`, `.git` |
 | Go | `gopls` | `go.work`, `go.mod`, `.git` |
-| C/C++ | `clangd` | `.clangd`, `compile_commands.json`, `.git` |
+| C/C++ | `clangd` | `.clangd`, `.clang-tidy`, `.clang-format`, `compile_commands.json`, `compile_flags.txt`, `configure.ac`, `.git` |
 | Rust | `rust_analyzer` → `rust-analyzer` | (none) |
 | Bash | `bashls` → `bash-language-server start` | `.git` |
 | JS/TS | `vtsls --stdio`; `denols` (skip list) | (none) |
@@ -214,13 +226,15 @@ ENV PATH=/venv/bin:$PATH
    logging, made a one-off failure look permanent.
 
 The deterministic fix does not depend on which: **declare the servers explicitly in the
-baked crushrc** (`lsp add ty --command ty --args server --filetypes py`), which bypasses
-the skip list, the root-marker check and the PATH rescan latency (gate 1). (The first
-draft also said "pin the server versions in the image"; the dnf-only rule reversed that
-— Fedora's `ty` is whatever dnf ships, and only the RHEL 9 wheel is pinned.) The
-diagnosis was never run: the failing project is on the airgapped box and the complaint
-is non-fatal. If ever wanted there: `option debug-lsp true` (or `debug true`) and read
-the `crush_logs` tool output for "LSP server not installed" vs "initialization failed".
+baked crushrc**
+(`lsp add ty --command ty --args server --filetypes py --root-markers .`), which
+bypasses the skip list and the PATH rescan latency (gate 1); the `.` marker passes the
+root-marker check in any working directory (§2). (The first draft also said "pin the
+server versions in the image"; the dnf-only rule reversed that — Fedora's `ty` is
+whatever dnf ships, and only the RHEL 9 wheel is pinned.) The diagnosis was never run:
+the failing project is on the airgapped box and the complaint is non-fatal. If ever
+wanted there: `option debug-lsp true` (or `debug true`) and read the `crush_logs` tool
+output for "LSP server not installed" vs "initialization failed".
 
 ## 6. crushrc syntax (Crush's own `crush-config` skill)
 

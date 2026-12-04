@@ -3,7 +3,7 @@
 **What this is:** an inventory of what a `make shell` sandbox can do, for answering "can
 the sandbox do X?" without re-reading the ~460 package names in
 `entrypoint/01-install-base.sh` (plus the upstream binaries
-`entrypoint/01b-install-binary-tools.sh` fetches: shfmt and procs; and Lean via
+`entrypoint/01b-install-binary-tools.sh` fetches: shfmt; and Lean via
 `entrypoint/install-lean.sh`) and the Makefile's flag blocks. Those scripts are the
 authority; this maps them by capability.
 
@@ -106,11 +106,24 @@ Full client tooling (curl/wget/httpie/aria2, nmap, nmap-ncat (`nc`/`ncat`), tcpd
 iperf3, mtr, mosh, wireguard-tools, bind-utils) and local services for integration
 testing: postgresql, mariadb, redis, memcached, nginx, sqlite. `gh` for GitHub, git-lfs,
 mercurial, and **VCS-history tools** (`git-svn`, `cvs`, `cvsps`, `git-filter-repo` —
-added 2026-09-22 to reconstruct an old project's history from SourceForge/CVS/GitHub).
-Networking in *nested* containers: see `nested-podman-design.md` (bridged netavark
-works; `--network=host` fallback).
+added 2026-09-22 to reconstruct an old project's history from SourceForge/CVS/GitHub),
+and two tools built on `git-filter-repo`:
+`tools/copy_history_without_paths.sh SOURCE DEST PATH...` copies a repository's history
+into another with the given paths left out of every commit (the source is never
+touched), and `tools/verify_history_copy.py` proves the copy (tree equals the old tree
+minus the paths, authors, dates, parents, tags). Networking in *nested* containers: see
+`nested-podman-design.md` (bridged netavark works; `--network=host` fallback).
 
 ## Containers inside the sandbox
+
+Hardware virtualisation is opt-in on top of nesting: `make shell NESTED_PODMAN=1 KVM=1`
+passes `/dev/kvm` into the sandbox and sets `SANDBOX_KVM=1`. Without it there is no
+`/dev/kvm` here, and an emulator in a nested container is too slow to use. Verified
+2026-12-02 in a sandbox launched with the flag: the node is writable here (`crw-rw-rw-`,
+owner shown as `nobody` inside the user namespace), a nested container given
+`--device /dev/kvm` sees it, qemu reports `kvm support: enabled` in both, and a nested
+container reaches LAN addresses over TCP (what `adb connect` needs);
+`tasks/archive/2026/12/02/sandbox-kvm-device-flag-for-android-work.md`.
 
 Opt-in `NESTED_PODMAN=1` (podman, buildah, skopeo are in the image). The design, flags,
 constraints (the PODMAN_RUN_FLAGS convention for inner runs, the disk-backed inner store
