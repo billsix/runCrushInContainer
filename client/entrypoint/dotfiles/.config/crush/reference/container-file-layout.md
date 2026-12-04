@@ -118,6 +118,7 @@ copies' in-repo source directory is
 | `c-modernization-sweep.md` | yes | yes (copied from runClaudeInContainer; added 2026-10-16) — **keep in sync** |
 | `rust-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-10-23) — **keep in sync** |
 | `haskell-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-11-11) — **keep in sync** |
+| `emacs-lisp-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-12-04) — **keep in sync** |
 | `spelled-out-names-sweep.md` | yes | yes (copied from runClaudeInContainer; added 2026-11-14) — **keep in sync** |
 | `rust-gui-tui-and-ecosystem.md` | yes | yes (copied from runClaudeInContainer; added 2026-10-23) — **keep in sync** |
 | `tauri-desktop-apps.md` | yes | yes (copied from runClaudeInContainer; added 2026-10-23) — **keep in sync** |
