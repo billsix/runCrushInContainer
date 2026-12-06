@@ -130,17 +130,19 @@ byte-identical (edit the canonical there, re-copy here).
 `C-x C-f` prefills a repo-root-relative doc path;
 `bash tools/check_helm_file_at_point.sh <.emacs.d>`) is likewise a byte-identical mirror
 of runClaudeInContainer's `tools/` copy. So is `tools/check_lsp_inlay_hints.{sh,el}`
-(checks, in a project's container, that a vendored config shows LSP inlay hints).
-`survey_names_and_scope.py` (leads for the naming and scope rules in Rust, C++, C,
-Haskell, bash and JavaScript) is a shared tool run in place, mirrored the same way.
-`source_coverage.py` (which entries of a project's `tasks/sources/<key>.toml` outline of
-an external book its pages tag and its tasks cite;
-`tasks/reference/external-source-outlines.md`) is another. `ci_local.py` (runs the
-`make` lines of a project's CI files for its local-only `make ci-local` target) is a
-shared, vendored tool mirrored the same way. `tools/measure_context.py` prints how much
-of each registered model's context window the preseeded context (conventions, overlay,
-project `CLAUDE.md`, template, tools) uses, with no build or network; see
-`tasks/reference/crush-context-assembly.md`.
+(checks, in a project's container, that a vendored config shows LSP inlay hints). So is
+`tools/check_lexical_binding_cookie.sh` (checks that every tracked `.emacs.d/*.el`
+outside `elpa/` has the line-1 `lexical-binding` cookie Emacs 31 wants;
+`tasks/reference/emacs-lisp-coding-standard.md`). `survey_names_and_scope.py` (leads for
+the naming and scope rules in Rust, C++, C, Haskell, bash and JavaScript) is a shared
+tool run in place, mirrored the same way. `source_coverage.py` (which entries of a
+project's `tasks/sources/<key>.toml` outline of an external book its pages tag and its
+tasks cite; `tasks/reference/external-source-outlines.md`) is another. `ci_local.py`
+(runs the `make` lines of a project's CI files for its local-only `make ci-local`
+target) is a shared, vendored tool mirrored the same way. `tools/measure_context.py`
+prints how much of each registered model's context window the preseeded context
+(conventions, overlay, project `CLAUDE.md`, template, tools) uses, with no build or
+network; see `tasks/reference/crush-context-assembly.md`.
 
 ## Reference docs
 

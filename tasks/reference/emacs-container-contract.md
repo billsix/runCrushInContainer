@@ -28,6 +28,13 @@ A subproject layout (hanoi) has one `.emacs.d` per language folder, each standal
 host Emacs is github.com/billsix/dotfiles `.emacs.d/` (same `helm.el`; its own
 `bills-preferences.el` and per-mode files).
 
+**Line 1 of every `.el` file listed above (not `elpa/`) is
+`;; -*- lexical-binding: t; -*-`**, on a line of its own. Emacs 31 warns at load about a
+file without it. The rule, the conversion check and the reasons are in
+`emacs-lisp-coding-standard.md` ("Rule 1");
+`tools/check_lexical_binding_cookie.sh <repo>` (in
+github.com/billsix/runClaudeInContainer) checks a repository.
+
 ## Container side (summary; the authoritative rule is in the personal overlay)
 
 - **Invariant:** Emacs is installed **binary-only** (`dnf install emacs …` plus the
@@ -274,6 +281,8 @@ list, from the 34-config survey:
 
 - `bash tools/check_helm_file_at_point.sh <path>/.emacs.d` (this repo): the helm
   `C-x C-f` behavior against the config's own vendored helm.
+- `bash tools/check_lexical_binding_cookie.sh <repo>` (this repo): every `.emacs.d/*.el`
+  outside `elpa/` has the line-1 `lexical-binding` cookie.
 - `md5sum <path>/.emacs.d/helm.el` against the canonical (any conforming project's
   copy): it must match byte for byte. Same for `preferences.el` unless the project is a
   documented variant.
@@ -309,3 +318,8 @@ Fixing these is `tasks/emacs-contract-conformance.md`.
 - **spimulator's `preferences.el`** has no eglot block at all.
 - **Theme:** `material` vs `modus-vivendi` as the active theme (a variant, unless one is
   chosen as the standard).
+- **modelviewprojection has no `lexical-binding` cookies yet.** The 2026-12-04 sweep
+  (`tasks/archive/2026/12/04/emacs-lexical-binding-cookies-fleet.md`) converted the
+  other 13 repositories but could not reach this one: it was not mounted in that
+  sandbox. Prepend `;; -*- lexical-binding: t; -*-` to its four `.emacs.d/*.el`, then
+  run `tools/check_lexical_binding_cookie.sh` on it.

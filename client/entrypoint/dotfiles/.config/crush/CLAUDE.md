@@ -579,6 +579,11 @@ alternatives (read on demand): `~/.config/crush/reference/llm-overused-phrases.m
   strings, explicit/qualified imports, strictness. Read it **before** writing Haskell,
   including a throwaway `tasks/adhoc/` program or a `tools/` tool:
   `~/.config/crush/reference/haskell-coding-standard.md`.
+- **Emacs Lisp: follow the shared coding standard** — line 1 of every `.el` file the
+  user writes (each `.emacs.d` config file included, never `elpa/`) is
+  `;; -*- lexical-binding: t; -*-` (Emacs 31 warns at load without it), plus what to
+  check when converting a file to lexical binding. Read it **before** writing, reviewing
+  or converting Emacs Lisp: `~/.config/crush/reference/emacs-lisp-coding-standard.md`.
 - **`~/.config/crush/reference/javascript-coding-standard.md`** — read **before**
   writing/reviewing vanilla JavaScript: JSDoc type annotations on **every binding** (the
   Python-style rule via JSDoc), the `checkJs` strict type-gate, and the
