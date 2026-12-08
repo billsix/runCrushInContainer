@@ -60,13 +60,15 @@ Three environments are in play; label instructions so it's unambiguous:
 
 - **Pin versions/knobs in Makefile variables, never hardcode inline.** Server:
   `LLAMACPP_TAG`, the model table (`MODELS`, per-row `MODEL_REPO_<m>` / `MODEL_FILE_<m>`
-  / `MODEL_ALIAS_<m>` / `MODEL_PORT_<m>`; `MODEL=` selects a row), `CTX`, `NGL`, `NP`.
-  **`PORT` is NOT a knob** — it is `override`-fixed per row. Client: `CRUSH_TAG`,
-  `CRUSH_AT_IMPORT`, `CRUSH_VENDORED`, `VENDOR_TOOLS`. Three cross-file couplings to
-  keep in sync: server `MODEL_ALIAS_<m>` ↔ the crushrc's pinned model IDs, server
-  `MODEL_PORT_<m>` ↔ the crushrc `--base-url` ports (+ tunnel lines in `README.md` and
-  `client/entrypoint/shell.sh`), and server `CTX` ↔ the crushrc `--context-window`.
-  Rationale + the quant/serve lore: `tasks/reference/architecture.md`.
+  / `MODEL_ALIAS_<m>` / `MODEL_PORT_<m>`, and the serving columns `MODEL_CTX_<m>` /
+  `MODEL_ARGS_<m>` / `MODEL_DRAFT_<m>`; `MODEL=` selects a row), `CTX` (defaults to the
+  row's `MODEL_CTX_<m>`), `NGL`, `NP`, `DRAFT`. **`PORT` is NOT a knob** — it is
+  `override`-fixed per row. Client: `CRUSH_TAG`, `CRUSH_AT_IMPORT`, `CRUSH_VENDORED`,
+  `VENDOR_TOOLS`. Three cross-file couplings to keep in sync: server `MODEL_ALIAS_<m>` ↔
+  the crushrc's pinned model IDs, server `MODEL_PORT_<m>` ↔ the crushrc `--base-url`
+  ports (+ tunnel lines in `README.md` and `client/entrypoint/shell.sh`), and server
+  `MODEL_CTX_<m>` ↔ that model's crushrc `--context-window`. Rationale + the quant/serve
+  lore: `tasks/reference/architecture.md`.
 - **The client is always the full toolchain; `NESTED_PODMAN` is run-time only.**
   `make image` (on the host) builds the full ~460-package image with all the language
   servers the crushrc declares — there is no `FULL_TOOLCHAIN` flag. `NESTED_PODMAN` is
@@ -185,6 +187,10 @@ network; see `tasks/reference/crush-context-assembly.md`.
 - `tasks/reference/gemma-4-alongside-glimmer.md` — Google's open-weights models against
   the OSI-licence bar (Gemma 4 is Apache-2.0), the family table, and the
   two-models/two-fixed-ports design.
+- `tasks/reference/llama-server-memory-and-flags.md` — sizing a model's KV cache from
+  its GGUF header (`server/tools/gguf_header.py`), the 36 GB Mac's memory budget, and
+  what each llama-server flag does at the pinned `LLAMACPP_TAG` (why no `--cache-reuse`,
+  the DFlash draft length).
 - `tasks/reference/new-hardware-bringup.md` — the first hour on a new box
   (`make probe`/`make smoke`, then quant → `NGL` → `CTX` → `NP`).
 - `tasks/reference/crush-prompt-history.md` — how Crush's prompt history works at

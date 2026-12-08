@@ -68,8 +68,9 @@ purpose.
   2026-09-10. MLX (`serve-mlx`) is Glimmer-only; the target refuses `MODEL=gemma`.
 - **Glimmer row + quant.** Repo `meta-models/Muse-Glimmer-30B-GGUF`. Default **Q4_K_M**
   (~16.8 GB) — the file `Muse-Glimmer-30B-KQuant-17GB-Q4_K_M.gguf`. Quant ladder for a
-  36 GB unified-memory Mac (weights + KV-cache + OS share one pool; Metal wires ~24–28
-  GB by default, `sudo sysctl iogpu.wired_limit_mb=` raises it):
+  36 GB unified-memory Mac (weights + KV-cache + OS share one pool; the GPU working-set
+  limit is believed to be ~24–27 GB by default, `sudo sysctl iogpu.wired_limit_mb=`
+  raises it; budget in `tasks/reference/llama-server-memory-and-flags.md` §2):
   - **Q4_K_M ~16.8 GB** — default; big context headroom, fast.
   - Q5_K_M ~20–21 GB — better quality, still comfortable.
   - Q4_K_XL (dynamic) ~19.65 GB — higher-quality 4-bit, present in the repo, still fits.
@@ -77,19 +78,27 @@ purpose.
     limit.
   - Q8_0 ~31–32 GB — too tight on 36 GB once KV-cache+OS are added. Skip. Repo extras:
     `mmproj-*` (1.4 GB vision encoder — skip for coding), `dflash-*` (1.63 GB DFlash
-    drafter for speculative decoding — future `run-fast`).
+    drafter for speculative decoding — the row's `MODEL_DRAFT_glimmer`, used by
+    `make serve DRAFT=1`).
 - **Serving tuning** (`make serve`, defaults set 2026-08-19):
   - **`--parallel 1`** — one KV-cache slot for the single Crush client. Multiple slots
     split the cache; with 2 slots and a 16k context each slot is ~8k cells, too small to
     restore a cached prompt → llama-server logs `failed to restore kv cache` and
     reprocesses the prompt every turn (non-fatal, just slow). One slot gives the whole
     context to the one client.
-  - **`CTX=65536`** (raised from 32768 on 2026-08-21) — the always-loaded conventions +
-    Crush's own ~18k-token system prompt overflowed a 32k window; 64k leaves room for
-    real work. Costs more KV-cache RAM (may exceed Metal's default wired limit —
-    `sudo sysctl iogpu.wired_limit_mb`). KEEP IN SYNC with the crushrc
-    `--context-window`. Model max is `n_ctx_train=131072`. Lower via
-    `make serve CTX=32768`.
+  - **`CTX` defaults to the row's `MODEL_CTX_<m>`**: 131072 (the trained maximum) for
+    Glimmer since 2026-12-08, 65536 for the other models. 64k is the floor: the
+    always-loaded conventions + Crush's own ~18k-token system prompt overflowed a 32k
+    window (raised 32768 → 65536 on 2026-08-21). Glimmer's KV cache is only ~1.85 GB at
+    131072 because 39 of its 52 layers use a 2048-token sliding window. KEEP IN SYNC
+    with each model's crushrc `--context-window`. Lower via `make serve CTX=65536`.
+    Sizing: `tasks/reference/llama-server-memory-and-flags.md`.
+  - **`MODEL_ARGS_<m>`** — per-model extra arguments. Glimmer's are Meta's sampling
+    (`--temp 1.0 --top-p 0.95 --top-k 64`) and `--jinja`. `--cache-reuse` is
+    deliberately absent: llama.cpp disables it for a sliding-window cache.
+  - **`DRAFT=1`** — speculative decoding with the row's `MODEL_DRAFT_<m>` (Glimmer's
+    DFlash drafter, `--spec-draft-n-max 15`). Opt-in until a Mac run measures the
+    speed-up at temperature 1.0 (William Emerison Six <billsix@gmail.com>, 2026-12-08).
   - `-ngl 999` offloads all layers to Metal. **Confirm Metal engaged** from the serve
     log: healthy is ~20 t/s generation / ~170 t/s prompt eval (GPU-class; CPU would be
     ~1–3 t/s).
@@ -155,15 +164,16 @@ purpose.
   The crushrc sets `option default-providers false` (so Crush offers ONLY these
   providers, never its built-in ~15-20-model Catwalk catalog) and pins each model
   explicitly with `model add muse-glimmer/muse-glimmer` / `model add gemma-4/gemma-4`
-  (`--context-window 65536`) + `model large|small` selections, rather than relying on
-  runtime auto-discovery. **Why the change from the original auto-discovery design:**
-  auto-discovery hits `/v1/models` with a 3s timeout at startup; if the tunnel/server
-  isn't up, Crush deletes the provider and falls back to its onboarding catalog (the
-  "15-20 models" symptom). An explicit model has no such dependency and works
-  offline/airgapped. The server pins a matching stable ID via `--alias $(MODEL_ALIAS)`
-  (`server/Makefile`, per model row), so `/v1/models` reports `muse-glimmer` / `gemma-4`
-  instead of the raw GGUF path. Full rationale + the `crush models` before/after (1532 →
-  1): `tasks/archive/2026/08/20/suppress-embedded-provider-catalog.md`.
+  (`--context-window`, each model's `MODEL_CTX_<m>`) + `model large|small` selections,
+  rather than relying on runtime auto-discovery. **Why the change from the original
+  auto-discovery design:** auto-discovery hits `/v1/models` with a 3s timeout at
+  startup; if the tunnel/server isn't up, Crush deletes the provider and falls back to
+  its onboarding catalog (the "15-20 models" symptom). An explicit model has no such
+  dependency and works offline/airgapped. The server pins a matching stable ID via
+  `--alias $(MODEL_ALIAS)` (`server/Makefile`, per model row), so `/v1/models` reports
+  `muse-glimmer` / `gemma-4` instead of the raw GGUF path. Full rationale + the
+  `crush models` before/after (1532 → 1):
+  `tasks/archive/2026/08/20/suppress-embedded-provider-catalog.md`.
 - **Permissions: auto-allow file read/write, ask for everything else (2026-08-22).** The
   client is a throwaway container and the constant FILE-ACCESS prompts were the real
   pain, so the crushrc `permissions allow`s **only the file tools** —

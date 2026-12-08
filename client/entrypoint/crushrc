@@ -58,11 +58,12 @@ option default-providers false
 # server's MODEL_COUNTRIES flag decides which those are (a disallowed model is never served, so its
 # port never answers). The model ID registered (`<alias>/<alias>`) must match what the server
 # reports at /v1/models — the server pins `--alias <MODEL_ALIAS_m>`, so these stay constant across
-# quant/file changes. --context-window matches the server's -c/CTX (65536) so Crush's compaction
-# math lines up (see tasks/archive/2026/08/20/context-window-sizing.md).
+# quant/file changes. Each model's --context-window matches the server's default -c for it
+# (MODEL_CTX_<m>: 131072 for Glimmer, 65536 for the others) so Crush's compaction math lines up
+# (see tasks/reference/llama-server-memory-and-flags.md).
 #
 # PORT / ALIAS / NAME / CONTEXT table — keep in sync with server/Makefile MODEL_PORT_<m> +
-# MODEL_ALIAS_<m>. (Gemma-4 licence check that let it in: tasks/reference/gemma-4-alongside-glimmer.md.)
+# MODEL_ALIAS_<m> + MODEL_CTX_<m>. (Gemma-4 licence check that let it in: tasks/reference/gemma-4-alongside-glimmer.md.)
 first_live=""
 have_curl=0
 command -v curl >/dev/null 2>&1 && have_curl=1
@@ -81,7 +82,7 @@ try_model() {
   fi
 }
 
-try_model 8080 muse-glimmer "Muse Glimmer 30B"        65536
+try_model 8080 muse-glimmer "Muse Glimmer 30B"        131072
 try_model 8081 gemma-4      "Gemma 4 26B-A4B"         65536
 try_model 8082 granite-code "IBM Granite 34B Code"    65536
 try_model 8083 devstral     "Devstral Small 2 (24B)"  65536
@@ -104,7 +105,7 @@ if [ -z "$first_live" ]; then
     --type llamacpp \
     --base-url "http://127.0.0.1:8080" \
     --api-key "local-no-key-needed"
-  model add muse-glimmer/muse-glimmer --name "Muse Glimmer 30B" --context-window 65536
+  model add muse-glimmer/muse-glimmer --name "Muse Glimmer 30B" --context-window 131072
   first_live=muse-glimmer
 fi
 model large "$first_live/$first_live"

@@ -24,9 +24,10 @@ conflicts.
 
 1. **Point it at your machine + models** (`server/Makefile`, all variables — this IS the
    template surface): the model table — one row per model, `MODEL_REPO_<m>` /
-   `MODEL_FILE_<m>` / `MODEL_ALIAS_<m>` / `MODEL_PORT_<m>` for each name in `MODELS` —
-   plus `LLAMACPP_TAG`, `CTX`/`NP`, and the quant. Verify each repo path + GGUF filename
-   resolves on Hugging Face (`make check-repo MODEL=<m>`) before trusting it. Replace
+   `MODEL_FILE_<m>` / `MODEL_ALIAS_<m>` / `MODEL_PORT_<m>` for each name in `MODELS`,
+   and the serving columns `MODEL_CTX_<m>` / `MODEL_ARGS_<m>` / `MODEL_DRAFT_<m>` — plus
+   `LLAMACPP_TAG`, `NP`, and the quant. Verify each repo path + GGUF filename resolves
+   on Hugging Face (`make check-repo MODEL=<m>`) before trusting it. Replace
    `you@mac-studio` in the README's `ssh -N -L …` with your server's `user@host`. A port
    lives in **three** places that must move together — the Makefile row, the crushrc
    `--base-url`, and the tunnel line in `README.md` / `client/entrypoint/shell.sh` —
@@ -36,10 +37,10 @@ conflicts.
    baked `crushrc` pins each model (`<provider>/$(MODEL_ALIAS_<m>)`) and its
    `--context-window`, and probes the six ports at load and preselects the first that
    answers — update the provider/model pairs, the probe URLs, and `--context-window` to
-   your models + your server's `CTX`. The **`@`-import patch** (`client/patches/`) is
-   pinned to a Crush tag — re-verify/regenerate on a `CRUSH_TAG` bump (see
-   `tasks/archive/2026/08/21/patch-crush-for-at-imports.md`), or build stock with
-   `make image CRUSH_AT_IMPORT=0`.
+   your models + each model's `MODEL_CTX_<m>`. The **`@`-import patch**
+   (`client/patches/`) is pinned to a Crush tag — re-verify/regenerate on a `CRUSH_TAG`
+   bump (see `tasks/archive/2026/08/21/patch-crush-for-at-imports.md`), or build stock
+   with `make image CRUSH_AT_IMPORT=0`.
 
 3. **Your personal conventions.** Copy
    `client/entrypoint/dotfiles/.config/crush/ai-coding-conventions.personal.example.md`

@@ -291,12 +291,18 @@ def crushrc_global_context_paths() -> list[pathlib.PurePosixPath]:
 
 
 def crushrc_context_windows() -> list[int]:
-    """Every distinct ``--context-window`` the crushrc registers a model with.
+    """Every distinct context window the crushrc registers a model with.
+
+    A window is either a literal ``--context-window N`` or the last column of a
+    ``try_model PORT ALIAS "NAME" N`` line.
 
     Returns:
         list[int]: the windows, largest first.
     """
-    found: list[str] = re.findall(r"--context-window\s+(\d+)", CRUSHRC.read_text())
+    crushrc: str = CRUSHRC.read_text()
+    found: list[str] = re.findall(r"--context-window\s+(\d+)", crushrc) + re.findall(
+        r'^try_model\s+\d+\s+\S+\s+"[^"]*"\s+(\d+)\s*$', crushrc, re.MULTILINE
+    )
     return sorted({int(window) for window in found}, reverse=True)
 
 
