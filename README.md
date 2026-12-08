@@ -122,15 +122,18 @@ make smoke [MODEL=gemma]  # (in another terminal) does it GENERATE? -- one chat 
 > unless you add `FR`. Pull all six with `make pull MODEL_COUNTRIES=ALL`. The ports are
 > fixed per model; the client **autodiscovers** whichever are live (no longer hardcoded
 > to two). `make serve` re-verifies the model's checksum first and **refuses to serve**
-> on a mismatch. Anything else — `CTX`, `NGL`, `NP` — applies to whichever model you're
-> serving. **New machine (airgap box, bigger or smaller Mac)?** Run `probe`, then
-> `smoke`, then size the knobs in this order — quant → `NGL` → `CTX` → `NP` — following
+> on a mismatch. Each row also sets the model's default context (`MODEL_CTX_<m>`: 131072
+> for Glimmer, 65536 for the others) and its extra flags; `CTX`, `NGL`, `NP` override
+> whichever model you're serving. `make serve DRAFT=1` adds Glimmer's DFlash drafter for
+> speculative decoding (opt-in; `tasks/reference/llama-server-memory-and-flags.md`).
+> **New machine (airgap box, bigger or smaller Mac)?** Run `probe`, then `smoke`, then
+> size the knobs in this order — quant → `NGL` → `CTX` → `NP` — following
 > `tasks/reference/new-hardware-bringup.md`; it names the three server-log lines that
 > decide it.
 
 `make serve-mlx` runs the MLX backend instead (often faster on Apple Silicon; Glimmer
 only). Quant file and context size are Makefile variables — override per run, e.g.
-`make serve CTX=32768` or `make serve MODEL_FILE=<another downloaded quant>`.
+`make serve CTX=65536` or `make serve MODEL_FILE=<another downloaded quant>`.
 
 **How much to download** — `make pull` fetches one GGUF per **active** model (the
 countries in `MODEL_COUNTRIES`, default US); `MODEL_FILES` adds more from the *selected*

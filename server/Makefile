@@ -20,6 +20,7 @@
 #    make pull               download the ACTIVE models' GGUFs from Hugging Face (portable: needs only python3)
 #    make checksums-refresh  compute the MD5+SHA-256+BLAKE2b manifest for the downloaded GGUFs
 #    make serve MODEL=<m>    [MAC] verify the model's checksum, then run llama-server on 127.0.0.1:<its port> (OpenAI /v1)
+#    make serve DRAFT=1      [MAC] the same, plus speculative decoding with the model's drafter (Glimmer only)
 #    make serve-mlx          [MAC] run the MLX backend instead (Glimmer only; often faster on Apple Silicon)
 #    make probe MODEL=<m>    curl that model's server to confirm it answers
 #    make smoke MODEL=<m>    one chat round-trip -- confirms it GENERATES
@@ -58,6 +59,15 @@ SERVER_BIN    ?= $(LLAMACPP_DIR)/build/bin/llama-server
 # with client/entrypoint/crushrc (the port list its probe walks + model IDs) and
 # client/entrypoint/shell.sh (the LOCALHOST_ONLY socket-bridge port list).
 #
+# Three serving columns per row:
+#   MODEL_CTX_<m>    the default context window (`-c`), the CTX default for that model.  KEEP IN
+#                    SYNC with that model's `--context-window` in client/entrypoint/crushrc.
+#   MODEL_ARGS_<m>   extra llama-server arguments for that model (its recommended sampling, etc.).
+#   MODEL_DRAFT_<m>  a speculative-decoding drafter GGUF from the same repo, or empty.  `pull`
+#                    fetches it and the checksum targets pin it; `make serve DRAFT=1` uses it.
+# KV-cache sizing and what each llama-server flag does at LLAMACPP_TAG:
+# tasks/reference/llama-server-memory-and-flags.md.
+#
 # Every model here is OSI-approved (Apache-2.0 *weights*) BY CONSTRUCTION -- enforced at SELECTION
 # time (a model whose weights carry use restrictions, e.g. DeepSeek/Llama-license, is not added),
 # so there is no runtime license flag; country is the runtime axis (MODEL_COUNTRIES).  Each row's
@@ -65,7 +75,9 @@ SERVER_BIN    ?= $(LLAMACPP_DIR)/build/bin/llama-server
 # `make check-repo MODEL=<m>`.  Sizes are the Q4_K_M download (each fits the 36 GB Mac one-at-a-time).
 #
 # glimmer:  Meta's Muse Glimmer 30B, Q4_K_M (~16.8 GB), Apache-2.0.  US.  Quant ladder in
-#           tasks/reference/architecture.md; mmproj/dflash extras not needed.
+#           tasks/reference/architecture.md.  Full 131072 context (its KV cache is ~1.85 GB
+#           there: 39 of 52 layers use a 2048-token sliding window), Meta's sampling, and the
+#           DFlash drafter (1.6 GB) for DRAFT=1.  The mmproj vision extra is not needed.
 # gemma:    Google's Gemma 4 26B-A4B (MoE, 3.8B active), OFFICIAL QAT Q4_0 GGUF (~14.4 GB),
 #           Apache-2.0 (Gemma 1-3 are NOT -- never substitute a gemma-3 repo).  US.
 # granite:  IBM Granite 34B Code Instruct (8k ctx), Q4_K_M (~21.4 GB), Apache-2.0.  US.  The US
@@ -85,36 +97,54 @@ MODEL_FILE_glimmer    := Muse-Glimmer-30B-KQuant-17GB-Q4_K_M.gguf
 MODEL_ALIAS_glimmer   := muse-glimmer
 MODEL_PORT_glimmer    := 8080
 MODEL_COUNTRY_glimmer := US
+MODEL_CTX_glimmer     := 131072
+MODEL_ARGS_glimmer    := --jinja --temp 1.0 --top-p 0.95 --top-k 64
+MODEL_DRAFT_glimmer   := dflash-Muse-Glimmer-30B-Q4_K_M.gguf
 
 MODEL_REPO_gemma    := google/gemma-4-26B-A4B-it-qat-q4_0-gguf
 MODEL_FILE_gemma    := gemma-4-26B_q4_0-it.gguf
 MODEL_ALIAS_gemma   := gemma-4
 MODEL_PORT_gemma    := 8081
 MODEL_COUNTRY_gemma := US
+MODEL_CTX_gemma     := 65536
+MODEL_ARGS_gemma    :=
+MODEL_DRAFT_gemma   :=
 
 MODEL_REPO_granite    := ibm-granite/granite-34b-code-instruct-8k-GGUF
 MODEL_FILE_granite    := granite-34b-code-instruct.Q4_K_M.gguf
 MODEL_ALIAS_granite   := granite-code
 MODEL_PORT_granite    := 8082
 MODEL_COUNTRY_granite := US
+MODEL_CTX_granite     := 65536
+MODEL_ARGS_granite    :=
+MODEL_DRAFT_granite   :=
 
 MODEL_REPO_devstral    := mistralai/Devstral-Small-2507_gguf
 MODEL_FILE_devstral    := Devstral-Small-2507-Q4_K_M.gguf
 MODEL_ALIAS_devstral   := devstral
 MODEL_PORT_devstral    := 8083
 MODEL_COUNTRY_devstral := FR
+MODEL_CTX_devstral     := 65536
+MODEL_ARGS_devstral    :=
+MODEL_DRAFT_devstral   :=
 
 MODEL_REPO_qwen    := unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF
 MODEL_FILE_qwen    := Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf
 MODEL_ALIAS_qwen   := qwen3-coder
 MODEL_PORT_qwen    := 8084
 MODEL_COUNTRY_qwen := CN
+MODEL_CTX_qwen     := 65536
+MODEL_ARGS_qwen    :=
+MODEL_DRAFT_qwen   :=
 
 MODEL_REPO_inkling    := unsloth/Inkling-2-Mini-GGUF
 MODEL_FILE_inkling    := Inkling-2-Mini-UD-Q4_K_M.gguf
 MODEL_ALIAS_inkling   := inkling-2-mini
 MODEL_PORT_inkling    := 8085
 MODEL_COUNTRY_inkling := US
+MODEL_CTX_inkling     := 65536
+MODEL_ARGS_inkling    :=
+MODEL_DRAFT_inkling   :=
 
 # ---- MODEL_COUNTRIES: the country allowlist that gates pull / vendor / serve TOGETHER ----
 # A comma-separated allowlist of countries.  DEFAULT `US` when unset (safe default: only US-origin
@@ -141,7 +171,9 @@ ACTIVE_MODELS := $(MODELS)
 else
 ACTIVE_MODELS := $(strip $(foreach m,$(MODELS),$(if $(filter $(MODEL_COUNTRY_$(m)),$(_COUNTRIES)),$(m))))
 endif
-ACTIVE_FILES := $(strip $(foreach m,$(ACTIVE_MODELS),$(MODEL_FILE_$(m))))
+# Every GGUF the ACTIVE rows name: each model file and each non-empty drafter.  pull fetches them,
+# and checksums-refresh/-verify pin and check them.
+ACTIVE_FILES := $(strip $(foreach m,$(ACTIVE_MODELS),$(MODEL_FILE_$(m)) $(MODEL_DRAFT_$(m))))
 
 # Guard: an unknown MODEL= names the valid values instead of silently serving nothing.  (Country
 # gating of serve/probe/smoke is enforced PER-RECIPE below, NOT here, so pull/vendor/checksum
@@ -157,6 +189,9 @@ MODEL_REPO    := $(MODEL_REPO_$(MODEL))
 MODEL_FILE    := $(MODEL_FILE_$(MODEL))
 MODEL_ALIAS   := $(MODEL_ALIAS_$(MODEL))
 MODEL_COUNTRY := $(MODEL_COUNTRY_$(MODEL))
+MODEL_CTX     := $(MODEL_CTX_$(MODEL))
+MODEL_ARGS    := $(MODEL_ARGS_$(MODEL))
+MODEL_DRAFT   := $(MODEL_DRAFT_$(MODEL))
 override PORT := $(MODEL_PORT_$(MODEL))
 MODEL_DIR   ?= ./models
 
@@ -188,20 +223,26 @@ MLX_REPO ?= RadixArk/Muse-Glimmer-q4-MLX
 # HOST is not a knob either: llama-server binds loopback only, and the only way in is the SSH
 # tunnel.  `override` ignores a command-line HOST=... and an exported HOST (`?=` would take either).
 override HOST := 127.0.0.1
-CTX  ?= 65536        # KV-cache / context window. Raised 32768 -> 65536 (2026-08-21) so the
-                     # always-loaded conventions + Crush's own ~18k-token system prompt/tools leave
-                     # comfortable room for an actual coding session (the 32k window overflowed —
-                     # request was ~50k tokens). The model supports up to n_ctx_train=131072.
-                     # COST: bigger KV cache RAM. On the 36 GB Mac with Q4 (~16.8 GB weights) 64k
-                     # should fit but may exceed Metal's default wired limit (~24-28 GB) — if the
-                     # serve log warns or it swaps, raise it: `sudo sysctl iogpu.wired_limit_mb=<mb>`.
-                     # Dial back with `make serve CTX=32768`. KEEP IN SYNC with the client's crushrc
-                     # `--context-window` (Crush auto-summarizes at ~80% of it). See
-                     # tasks/archive/2026/08/20/context-window-sizing.md.
+# CTX: the KV-cache / context window, `-c`.  Defaults to the selected row's MODEL_CTX_<m>: 131072
+# (the trained maximum) for Glimmer, 65536 for the others.  64k is the floor for real work: the
+# always-loaded conventions plus Crush's own ~18k-token system prompt and tools overflowed 32k.
+# Glimmer's KV cache is ~1.85 GB at 131072 (~0.97 GB at 65536), so on the 36 GB Mac the whole
+# server is estimated at ~20 GB, under macOS's default GPU working-set limit (the serve log prints
+# it as recommendedMaxWorkingSetSize).  Dial back with `make serve CTX=65536`.  KEEP IN SYNC with
+# that model's crushrc `--context-window` (Crush auto-summarizes at ~80% of it).  Sizing method
+# and budget: tasks/reference/llama-server-memory-and-flags.md.
+CTX  ?= $(MODEL_CTX)
 NGL  ?= 999          # offload all layers to the GPU (Metal)
 NP   ?= 1            # parallel slots. 1 = the whole KV cache serves ONE client (Crush), so
                      # prompt caching works and the context isn't split across slots. Raise
                      # only to serve multiple concurrent clients.
+# DRAFT=1: speculative decoding with the selected row's MODEL_DRAFT_<m> (Glimmer's DFlash drafter;
+# ~1.6 GB more memory).  Off by default until a Mac run shows a real speed-up at the row's
+# sampling temperature.  DRAFT_N_MAX is the draft length per step: DFlash yields at most
+# block_size - 1 = 15 tokens, and llama.cpp's own default (3) would waste most of each block.
+DRAFT       ?= 0
+DRAFT_N_MAX ?= 15
+DRAFT_ARGS  := $(if $(filter 1,$(DRAFT)),-md $(MODEL_DIR)/$(MODEL_DRAFT) -ngld $(NGL) --spec-draft-n-max $(DRAFT_N_MAX))
 
 # Hugging Face CLI. Prefer a system-installed `hf` (the client image bakes python3-huggingface-hub,
 # so `./vendor.sh` runs the download inside that image with no venv); fall back to a local venv for
@@ -266,6 +307,9 @@ pull: $(if $(SYS_HF),,venv) ## download the ACTIVE models' GGUFs (+ opt-in MODEL
 	@# row's repo/file at make time.  After each file, verify its multi-hash checksum (see below).
 	@$(foreach m,$(ACTIVE_MODELS),echo ">> [$m] $(MODEL_REPO_$m)  $(MODEL_FILE_$m)" && \
 	    $(HF_BIN) download $(MODEL_REPO_$m) --include "$(MODEL_FILE_$m)" --local-dir $(MODEL_DIR) || exit 1;)
+	@# The row's drafter, if it has one (MODEL_DRAFT_<m>), so `make serve DRAFT=1` works offline.
+	@$(foreach m,$(ACTIVE_MODELS),$(if $(MODEL_DRAFT_$m),echo ">> [$m drafter] $(MODEL_REPO_$m)  $(MODEL_DRAFT_$m)" && \
+	    $(HF_BIN) download $(MODEL_REPO_$m) --include "$(MODEL_DRAFT_$m)" --local-dir $(MODEL_DIR) || exit 1;)) :
 	@for f in $(MODEL_FILES); do \
 	    echo ">> [$(MODEL) extra] $(MODEL_REPO)  $$f"; \
 	    $(HF_BIN) download $(MODEL_REPO) --include "$$f" --local-dir $(MODEL_DIR) || exit 1; \
@@ -319,9 +363,14 @@ serve: serve-country-guard ## [MAC] verify checksum + run llama-server for MODEL
 	@# On a mismatch (on-disk bit-rot, a bad copy, tampering) this exits nonzero and llama-server is
 	@# never started; a missing or empty models.CHECKSUMS also refuses.  An unpinned ad-hoc quant
 	@# (MODEL_FILE=...) warns and is served.  Fast: it hashes only the one file about to be loaded.
-	@$(PY) $(CHECKSUM_TOOL) verify --warn-unpinned $(CHECKSUMS) $(MODEL_DIR)/$(MODEL_FILE)
+	@# DRAFT=1 also verifies the drafter, and refuses a model that has none.
+	@if [ "$(DRAFT)" = 1 ] && [ -z "$(MODEL_DRAFT)" ]; then \
+	    echo "REFUSING: DRAFT=1, but MODEL=$(MODEL) has no drafter (MODEL_DRAFT_$(MODEL) is empty)."; exit 1; \
+	fi
+	@$(PY) $(CHECKSUM_TOOL) verify --warn-unpinned $(CHECKSUMS) $(MODEL_DIR)/$(MODEL_FILE) \
+	    $(if $(DRAFT_ARGS),$(MODEL_DIR)/$(MODEL_DRAFT))
 	$(SERVER_BIN) -m $(MODEL_DIR)/$(MODEL_FILE) --alias $(MODEL_ALIAS) --host $(HOST) --port $(PORT) \
-		-ngl $(NGL) -c $(CTX) --parallel $(NP)
+		-ngl $(NGL) -c $(CTX) --parallel $(NP) $(MODEL_ARGS) $(DRAFT_ARGS)
 
 .PHONY: serve-mlx
 serve-mlx: serve-country-guard ## [MAC] run the MLX backend instead of llama.cpp (Apple-Silicon-only; Glimmer only)

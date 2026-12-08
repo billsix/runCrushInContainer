@@ -27,7 +27,7 @@ devstral, 8084 qwen, 8085 inkling).
 cd server
 make deps                       # [MAC] Xcode CLT + cmake present
 make llama                      # [MAC] build llama.cpp (reuses the vendored checkout offline)
-make serve                      # [MAC] defaults: Q4_K_M, CTX=65536, NGL=999, NP=1, port 8080
+make serve                      # [MAC] defaults: Q4_K_M, CTX=131072, NGL=999, NP=1, port 8080
 make probe                      # [ANY] in another terminal — alias + n_ctx as expected?
 make smoke                      # [ANY] does it say OK?
 ```
@@ -60,14 +60,18 @@ GPU-accessible memory on Apple Silicon.
    log shows fewer layers offloaded or a Metal allocation failure, the weights do not
    fit: drop to a smaller quant rather than partial offload (CPU layers make a coding
    agent unusably slow).
-3. **`CTX`** (context window) — the lever that trades RAM for room to work. Rule of
-   thumb from the 36 GB Mac Studio: Q4_K_M (16.8 GB) + `CTX=65536` sits at the edge of
-   macOS's default **wired limit** (~24–28 GB); the fix is
-   `sudo sysctl iogpu.wired_limit_mb=<mb>` (leave several GB for the OS), or
-   `make serve CTX=32768`. Bigger box → raise `CTX` (the model trains to 131072);
-   smaller → 32768 is the safe floor for a real session (Crush's own prompt is ~18k
-   tokens). **Whatever you pick, set the client's `--context-window` in
-   `client/entrypoint/crushrc` to the same number** — Crush compacts at ~80% of it.
+3. **`CTX`** (context window) — the lever that trades RAM for room to work. It defaults
+   to the model row's `MODEL_CTX_<m>` (Glimmer 131072, the others 65536). Size it from
+   the GGUF header before serving:
+   `python3 tools/gguf_header.py models/<file>.gguf --ctx <sizes>` prints the KV cost
+   per context (`tasks/reference/llama-server-memory-and-flags.md` §1). On the 36 GB Mac
+   Studio, Glimmer Q4_K_M at 131072 is estimated at ~20 GB in all, under macOS's default
+   GPU working-set limit (the log's `recommendedMaxWorkingSetSize`; raise it with
+   `sudo sysctl iogpu.wired_limit_mb=<mb>`, leaving several GB for the OS). A smaller
+   box → `make serve CTX=65536`; 32768 overflows a real session (Crush's own prompt is
+   ~18k tokens, plus the conventions). **Whatever you pick, set the client's
+   `--context-window` in `client/entrypoint/crushrc` to the same number** — Crush
+   compacts at ~80% of it.
 4. **`NP`** (parallel slots) — stay at `1`: one Crush, one slot, so prompt caching works
    and the context is not split. Raise only for multiple concurrent clients, and divide
    `CTX` by `NP` in your head when you do.
@@ -100,5 +104,6 @@ last.
 
 `server/Makefile` (knob comments on `CTX`/`NGL`/`NP`/`MODEL_FILE`; `probe`, `smoke`);
 `glimmer-models-and-airgap-quant-selection.md` (quant rule);
-`tasks/archive/2026/08/20/context-window-sizing.md` (the wired-limit finding and the
-KEEP IN SYNC rule); `README.md` § Server.
+`tasks/reference/llama-server-memory-and-flags.md` (KV sizing, the memory budget,
+flags); `tasks/archive/2026/08/20/context-window-sizing.md` (the wired-limit finding and
+the KEEP IN SYNC rule); `README.md` § Server.
