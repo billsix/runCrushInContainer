@@ -211,12 +211,16 @@ task-lifecycle, and session-sweep rules into one choreography (William Emerison 
    each beat: **task-add** (scaffold the `proposed` doc; `tasks: add <slug>`) → **open
    questions** (raise them inline AND as a closing numbered list, then **wait** — an
    open question blocks implementation; when I answer, write the decisions into the task
-   doc and commit) → **implement** (commit per meaningful step; a multi-step task is
-   several commits) → **done-record rewrite** (rewrite the task doc into a lean
-   done-record — harvest the commit history and normalize it + any touched reference
-   docs into one past-tense voice; the completion rewrite, done whether or not a squash
-   follows; commit) → **archive** (`git mv` into `tasks/archive/<YYYY>/<MM>/<DD>/`,
-   `git rm` one-shot scripts; its own commit, after the work).
+   doc and commit; **when one message answers several tasks, write all their decisions
+   as the batch's first step and commit them together, one commit per repository, not
+   one per task just before its work** (William Emerison Six <billsix@gmail.com>,
+   2026-12-08); a task added partway through still gets its own task-add commit) →
+   **implement** (commit per meaningful step; a multi-step task is several commits) →
+   **done-record rewrite** (rewrite the task doc into a lean done-record — harvest the
+   commit history and normalize it + any touched reference docs into one past-tense
+   voice; the completion rewrite, done whether or not a squash follows; commit) →
+   **archive** (`git mv` into `tasks/archive/<YYYY>/<MM>/<DD>/`, `git rm` one-shot
+   scripts; its own commit, after the work).
 4. **Repeat** step 3 for every task I asked for.
 5. **Session-end sweep, once** (after all the tasks): reconcile the always-read docs
    (CLAUDE.md, reference docs, README, `CHANGELOG` `[Unreleased]`) against everything
