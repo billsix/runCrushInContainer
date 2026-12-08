@@ -33,6 +33,10 @@ Written for both humans and AI agents: each rule is a statement and a one-line r
 ## (a) Enforced by the toolchain — treat a clean `-Wall -Werror` build as authority
 
 - **Build with `-Wall -Werror`**, under GHC's default language (GHC2021 since GHC 9.2).
+  Plain `ghc` uses it, but a `.cabal` file's `default-language` overrides it for
+  everything that reads the file: cabal, the language server and `ormolu`. So set
+  `default-language: GHC2021` there too. Under `Haskell2010` every do-bind signature
+  (below) is an "Illegal type signature", because `ScopedTypeVariables` is not in it.
   `-Wall` already gives:
   - a signature on every top-level binding (`-Wmissing-signatures`);
   - unused imports, bindings and matches;
@@ -45,6 +49,11 @@ Written for both humans and AI agents: each rule is a statement and a one-line r
 - **`ormolu`** (Fedora `ormolu`; both sandboxes install it) formats. Adopt it per
   project. Running it over an existing code base is a whole-tree reformat, so make it
   its own commit, like any formatter sweep. Where a project runs it, layout is its call.
+  It takes the language from the `.cabal` file, but only for files under its
+  `hs-source-dirs`. Under GHC2021 it writes `import X qualified as Y`
+  (`ImportQualifiedPost`), so changing a project's `default-language` means a reformat
+  commit of every qualified import. Files outside `hs-source-dirs` (a `tools/` program)
+  keep `import qualified X as Y`.
 - GHC does **not** check local bindings for signatures. `-Wmissing-local-signatures`
   covers only polymorphic ones, and nothing checks do-binds. The rule in (b) needs a
   project checker (below).
@@ -157,6 +166,54 @@ program can read those and list each binding of the required kinds that lacks a 
 - **Haddock every top-level binding and type:** `-- |` above it, and `-- ^` after a
   constructor or field. Describe what it does now; history goes in the commit message.
 
+### Records — build by field name; never `{..}` in a pattern
+
+A constructor applied to positional arguments (`Options env True False False False`)
+makes the reader count to find a field, and swapping two fields of the same type still
+compiles. Build a record by field name. Choose the form by how its fields are produced
+(William Emerison Six <billsix@gmail.com>, 2026-12-08):
+
+| Fields | Form |
+| -- | -- |
+| pure values | record syntax: `Options {loadHandler = True, dumpAll = False}`; no extension |
+| results of IO actions (`IORef`s, arrays) | one do-bind per field, named and typed like it, then `pure Spim {..}` (`RecordWildCards`) |
+| some of each | explicit fields beside the wildcard: `Label {labelIdentifier = n, labelName = name, ..}` |
+
+- **Construction is checked.** Under `-Werror`, a field left out of record syntax, or a
+  field `{..}` finds no same-named local for, is a `-Wmissing-fields` error. A top-level
+  or imported binding does not fill a `{..}` field. So a forgotten or misspelled do-bind
+  is a compile error, not an `undefined` field.
+- **The do-binds carry the field types.** Annotate every binding (above) then puts each
+  field's type on the line that creates it. That is what a `Spim <$> … <*> …` chain
+  hides. Build inside a nested `do`, `repl :: Repl <- do { …; pure Repl {..} }`, so the
+  field-named binds stay out of the rest of the function.
+- **Enable `RecordWildCards` per module**, with a pragma in the modules that use it.
+  GHC2021 does not include it. It does include `NamedFieldPuns` (`Opts {verbose}`),
+  which lists each field by name.
+- **Rule 1 of "Locals and helpers" (below) still holds.** A do-bind that feeds `{..}` is
+  a monadic bind, so it stays. Don't give a pure value a `let` just so `{..}` can pick
+  it up. Write `field = expr` in the construction: the field name is the name rule 1's
+  comment would have given it.
+- **Never `{..}` in a pattern; read fields with their accessors** (`upTop segment`). A
+  wildcard pattern binds every field of the record:
+  - Any local or `where` helper named like one fails `-Wname-shadowing`, even a field
+    the function does not use.
+  - A wildcard whose fields go unused fails `-Wunused-record-wildcards`.
+  - A reader can't see where a name comes from.
+- **Shadowing a field selector is silent** once `NamedFieldPuns` or `RecordWildCards` is
+  on, which the do-bind form relies on. Inside the nested `do` the selector is out of
+  reach. Calling it there is a type error, not a wrong value.
+- **Exempt:** a generated table whose rows are one constructor each (an opcode table)
+  stays positional, written by its generator. Named fields would multiply every row's
+  width with no gain in readability.
+- **What the tools report:** `-Wmissing-fields` and the two wildcard warnings above.
+  Nothing reports a positional construction, so this is a review rule. A `.hie`-based
+  annotation checker (below) sees the do-binds that feed `{..}` like any other.
+
+Worked example: github.com/billsix/spimulator
+`tasks/archive/2026/12/08/haskell-port-record-construction-syntax.md` (76-field `Spim`,
+`Repl`, `Label` and the pure records of the Haskell port).
+
 ### Locals and helpers — inline what is used once; a one-caller helper goes in `where`
 
 The Haskell wording of the five naming and scope rules in `python-coding-standard.md`
@@ -252,3 +309,6 @@ single-use binding or a one-caller top-level function, so rules 1 to 4 are revie
 - github.com/billsix/spimulator
   `tasks/archive/2026/11/11/haskell-port-annotate-every-binding.md`: the typing work
   this doc's rules come from, and the checker.
+- github.com/billsix/spimulator
+  `tasks/archive/2026/12/08/haskell-port-record-construction-syntax.md`: the records
+  rules, with the GHC probes behind them.
