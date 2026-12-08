@@ -576,8 +576,9 @@ alternatives (read on demand): `~/.config/crush/reference/llm-overused-phrases.m
   as the tool tier, then the judgment calls: a type on every do-bind and `let`/`where`
   binding (lambda, case, argument-pattern and guard variables exempt), `forall` for
   outer type variables, concrete types for single-use locals, totality, ADTs over
-  strings, explicit/qualified imports, strictness. Read it **before** writing Haskell,
-  including a throwaway `tasks/adhoc/` program or a `tools/` tool:
+  strings, records built by field name (`RecordWildCards` for construction only, never
+  `{..}` in a pattern), explicit/qualified imports, strictness. Read it **before**
+  writing Haskell, including a throwaway `tasks/adhoc/` program or a `tools/` tool:
   `~/.config/crush/reference/haskell-coding-standard.md`.
 - **Emacs Lisp: follow the shared coding standard** — line 1 of every `.el` file the
   user writes (each `.emacs.d` config file included, never `elpa/`) is
