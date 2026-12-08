@@ -146,6 +146,10 @@ results and recommendations are in
 template to a read-on-demand file the same day took the global layer to 30,237 tokens
 (46%).
 
+**Latest run, 2026-12-08:** 32,548 tokens, which is 25% of Glimmer's 131,072 window and
+50% of the 65,536 the other models register. The tool reads every registered window:
+literal `--context-window N` and the last column of each `try_model` line.
+
 ## Where the log goes, and how to read it
 
 `log.Setup(logFile, debug)` (`internal/log/log.go:19`) writes **JSON lines** via a

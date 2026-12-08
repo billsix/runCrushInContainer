@@ -43,7 +43,7 @@ uses learned absolute position embeddings, one row per position, and has no row 
 position 8192 or later. llama.cpp `v1.1.0` builds a starcoder graph by looking each
 token's position up in that table (`ggml_get_rows(model.pos_embd, inp_pos)` in
 `src/models/starcoder.cpp`), so tokens past 8,191 index beyond its end. No RoPE scaling
-can extend this. Crush's preseeded context alone is 30,015 tokens
+can extend this. Crush's preseeded context alone is 32,548 tokens
 (`tools/measure_context.py`, 2026-12-08), so Granite cannot serve even the first Crush
 request correctly at any `-c`; an 8k window would not fit Crush's own prompt either.
 What a run on the Mac would show (garbage output or an error) is not verified. This
