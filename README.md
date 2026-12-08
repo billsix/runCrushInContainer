@@ -84,11 +84,12 @@ pulled/served/offered is gated by **`MODEL_COUNTRIES`** — a country allowlist,
 | `qwen` | [Qwen3-Coder 30B-A3B](https://huggingface.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF), MoE (~3.3B active) | Alibaba / 🇨🇳 CN | Q4_K_M, ~18.6 GB | `8084` |
 | `inkling` | [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini), looped MoE (3.4B active), text+image in | Thinking Machines Lab / 🇺🇸 US | Unsloth UD-Q4_K_M, ~16.6 GB | `8085` |
 
-Any one fits a 36 GB Mac with room for a 64k context; **serve one at a time** (several
-at once won't fit). `MODEL_COUNTRIES=US` (the default) pulls/serves only glimmer, gemma,
-granite, inkling; `US,FR` adds Devstral; `ALL` adds Qwen. DeepSeek-Coder was considered
-and **excluded** — its *weights* carry use restrictions (not OSI). Inkling 2 Mini's
-weights are Apache-2.0; Thinking Machines also publishes a separate
+Any one fits a 36 GB Mac with room for a 64k context (Glimmer serves its full 128k: its
+KV cache is small); **serve one at a time** (several at once won't fit).
+`MODEL_COUNTRIES=US` (the default) pulls/serves only glimmer, gemma, granite, inkling;
+`US,FR` adds Devstral; `ALL` adds Qwen. DeepSeek-Coder was considered and **excluded** —
+its *weights* carry use restrictions (not OSI). Inkling 2 Mini's weights are Apache-2.0;
+Thinking Machines also publishes a separate
 [Model Acceptable Use Policy](https://thinkingmachines.ai/model-acceptable-use-policy/)
 that applies to its use. Its card warns it is less reliable than larger models at
 following detailed instructions and project conventions, and can loop in long reasoning.

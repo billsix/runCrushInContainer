@@ -15,7 +15,7 @@
 
 IBM Granite 34B Code Instruct (`MODEL=granite`, port 8082) has a learned
 position-embedding table of exactly 8,192 positions, and Crush's preloaded context alone
-is 30,015 tokens, so Granite cannot answer a Crush request correctly at any context
+is 32,548 tokens, so Granite cannot answer a Crush request correctly at any context
 size. This task decides what to do with it: remove it, keep it for use outside Crush, or
 replace it. Done means the decision is recorded here and carried out, and
 `tasks/verify-granite-context-window.md` is closed out to match.
@@ -29,7 +29,7 @@ replace it. Done means the decision is recorded here and carried out, and
   (`src/models/starcoder.cpp`), so positions from 8,192 on index past its end. Reproduce
   with `python3 tools/gguf_header.py models/granite-34b-code-instruct.Q4_K_M.gguf` in
   `server/` (the tool and the KV method:
-  `tasks/reference/llama-server-memory-and-flags.md`). The 30,015 figure is from
+  `tasks/reference/llama-server-memory-and-flags.md`). The 32,548 figure is from
   `python3 tools/measure_context.py` (2026-12-08). What a Mac run actually shows
   (garbage output or an error) is not verified; the structural limit does not depend on
   it.

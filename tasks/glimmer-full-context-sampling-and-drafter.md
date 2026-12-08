@@ -78,8 +78,10 @@ the maintainer decides whether `DRAFT=1` becomes Glimmer's default.
   download. It skips models whose `head_count_kv` is per layer (Gemma 4).
 - **`tools/measure_context.py` changed too**: it only read literal `--context-window N`,
   so after this change it would have dropped the 65536 the other models register via
-  `try_model`. It now reads both; it reports the preseeded context as 30,015 tokens, 23%
-  of 131,072 and 46% of 65,536.
+  `try_model`. It now reads both; it reports the preseeded context as 32,548 tokens, 25%
+  of 131,072 and 50% of 65,536 (with the real personal overlay; an empty
+  `~/.ai-coding-conventions.personal.md` in the sandbox first hid it, giving 30,015, so
+  the tool now skips an empty overlay file).
 
 ## Verification done in the sandbox (2026-12-08)
 

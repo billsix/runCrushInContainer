@@ -11,9 +11,12 @@ or `client/entrypoint/crushrc`. Landed 2026-09-20 (archived tasks
 
 Models are a table keyed by `MODEL=`; each row has `MODEL_REPO_<m>` (HF repo),
 `MODEL_FILE_<m>` (exact GGUF filename — an `hf download --include` pattern),
-`MODEL_ALIAS_<m>` (what llama-server reports at `/v1/models`, and the crushrc provider
-id), `MODEL_PORT_<m>` (fixed), and **`MODEL_COUNTRY_<m>`** (ISO-3166 alpha-2). The set
-as of 2026-12-02 — **all Apache-2.0 weights** (see the OSI policy below):
+`MODEL_CTX_<m>` / `MODEL_ARGS_<m>` / `MODEL_DRAFT_<m>` (the serving columns: default
+context, extra llama-server flags, drafter;
+`tasks/reference/llama-server-memory-and-flags.md`), `MODEL_ALIAS_<m>` (what
+llama-server reports at `/v1/models`, and the crushrc provider id), `MODEL_PORT_<m>`
+(fixed), and **`MODEL_COUNTRY_<m>`** (ISO-3166 alpha-2). The set as of 2026-12-02 —
+**all Apache-2.0 weights** (see the OSI policy below):
 
 | MODEL= | HF repo | country | port | weights license |
 | -- | -- | -- | -- | -- |

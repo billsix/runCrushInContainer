@@ -88,10 +88,11 @@ Design that satisfies all four (detail in the task):
   (**`ctrl+l`**, also `ctrl+m`, in v0.89.0 — `internal/ui/model/keys.go:89`; only these
   two appear because the catalog is suppressed). The SSH tunnel forwards both ports.
 - **Running both at once** is the point of two ports, but on the 36 GB Mac Studio
-  Glimmer Q4 + 64K context already sits near Metal's wired limit; Gemma 26B-A4B adds ~14
-  GB of weights plus its own KV cache. Expect to run **one at a time** on that box, or
-  shrink `CTX` for the second. Two ports still pay off: no port juggling, and both can
-  run on a bigger machine.
+  Glimmer Q4 at its 131,072 default is estimated at ~19.6 GB in all
+  (`tasks/reference/llama-server-memory-and-flags.md` §2); Gemma 26B-A4B adds ~14 GB of
+  weights plus its own KV cache, past the ~24–27 GB GPU working-set limit. Expect to run
+  **one at a time** on that box, or shrink `CTX` for the second. Two ports still pay
+  off: no port juggling, and both can run on a bigger machine.
 
 ## 5. Trade-offs and the recommendation
 

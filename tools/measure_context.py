@@ -437,14 +437,15 @@ def default_overlay() -> pathlib.Path:
 
     Returns:
         pathlib.Path: the host overlay (``~/.ai-coding-conventions.personal.md``), the
-        copy a sandbox mounts at ``~/.claude/``, or the baked placeholder.
+        copy a sandbox mounts at ``~/.claude/``, or the baked placeholder. An empty
+        file is skipped, so a blank placeholder never hides the real overlay.
     """
     candidates: list[pathlib.Path] = [
         pathlib.Path.home() / ("." + OVERLAY_NAME),
         pathlib.Path.home() / ".claude" / OVERLAY_NAME,
     ]
     return next(
-        (p for p in candidates if p.is_file()),
+        (p for p in candidates if p.is_file() and p.stat().st_size > 0),
         BAKED_CRUSH_CONFIG / OVERLAY_NAME,
     )
 
