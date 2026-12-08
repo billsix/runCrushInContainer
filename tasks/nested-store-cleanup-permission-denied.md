@@ -32,6 +32,11 @@ session launched after 2026-10-04, left with `exit`).
 — cleared when the log has at least one `==` block; a `== clean` block with no leftover
 dir means done.
 
+**See also:** github.com/billsix/runClaudeInContainer
+`tasks/nested-store-cleanup-fails-when-run-as-root.md`. The same trap fails when the
+client's `make shell-exec` runs as root inside a sandbox (`podman unshare` refuses).
+That is a separate case from this host check (2026-12-08).
+
 **Priority:** 8 (blocked; the fix is in and the shared trap is verified).
 
 **Difficulty:** 1
