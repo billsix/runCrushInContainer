@@ -48,7 +48,8 @@ can extend this. Crush's preseeded context alone is 30,015 tokens
 request correctly at any `-c`; an 8k window would not fit Crush's own prompt either.
 What a run on the Mac would show (garbage output or an error) is not verified. This
 points at removing Granite from the table or keeping it for non-Crush use, rather than
-at choosing a context size; that decision is the maintainer's.
+at choosing a context size; that decision is the maintainer's, tracked in
+`tasks/decide-granite-keep-or-remove.md`.
 
 ## Plan
 
