@@ -142,6 +142,7 @@ copies' in-repo source directory is
 | `javascript-coding-standard.md` | no | yes (copied from runClaudeInContainer) |
 | `reimplementing-third-party-libraries.md` | no | yes (copied from runClaudeInContainer) |
 | `token-and-context-economy.md` | yes | yes (copied from runClaudeInContainer) — **keep in sync** |
+| `command-line-cookbook.md` | no | yes (copied from runClaudeInContainer; added 2026-12-09) — **keep in sync** |
 | `doctests-by-default.md` | yes | yes (copied from runClaudeInContainer; baked 2026-11-15, the baked standards cite it) — **keep in sync** |
 | `code-style-conventions.md` | no | yes (copied from runClaudeInContainer; baked 2026-11-15, the baked C++ standard cites it) |
 

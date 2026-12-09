@@ -442,6 +442,15 @@ commands POSIX-sh-portable — Crush's bash tool runs an embedded POSIX shell, n
 zsh/bash. Command idioms + gotchas:
 `~/.config/crush/reference/bulk-edit-shell-first.md`.
 
+## A lookup with a one-command answer gets that command
+
+Don't reason out a pipeline or read files for a lookup the command line answers in one
+call: the newest task is `ls -ltr tasks/*.md`, the commit that added a string is
+`git log -S '<text>'`, what changed on a branch is `git log --oneline master..HEAD`.
+Read `~/.config/crush/reference/command-line-cookbook.md` (task → command tables: files,
+search, git, processes, podman, JSON, text, network) when a question looks like such a
+lookup.
+
 ## Choosing a script's language — shell for glue, Python for logic
 
 Writing an ad-hoc script or a `tools/` tool (then read the chosen language's coding
