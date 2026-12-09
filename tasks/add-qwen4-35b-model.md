@@ -1,112 +1,101 @@
 # Add Qwen 4 35B-A3B as a seventh served model (CN, port 8086)
 
-**Status:** open — authorized 2026-12-09 (read the article, then implement)
+**Created:** 2026-12-09 (William Emerison Six <billsix@gmail.com>) **Done:** 2026-12-09
 
-**Priority:** 3
+The maintainer asked for three things: read Atomic Chat's guide "How to run Qwen 4 35B
+locally" (https://atomic.chat/blog/guides/how-to-run-qwen-4-35b-locally, 2026-12-04),
+work out how this project could serve Qwen 4 35B-A3B on the Mac Studio, and implement
+it. The server now has a `qwen4` row and the client probes its port. The model was
+pulled, its checksums were pinned, and it was smoke-tested on CPU in the sandbox. The
+Mac run is the open task `tasks/verify-qwen4-on-the-mac.md`.
 
-**Difficulty:** 4
+## What was found
 
-**Created:** 2026-12-09 (William Emerison Six <billsix@gmail.com>)
+- **The model** is `Qwen/Qwen4-35B-A3B`, Apache-2.0, released 2026-12-04 by Alibaba's
+  Qwen lab, so the country is CN.
+  - It is an MoE, 35B in total with 3B active, taking text, image and video.
+  - Its native context is 1M.
+  - The header's architecture is `qwen4exp`: 41 blocks, 30 of them Gated DeltaNet and 11
+    attention blocks with a compression ratio of 4. Block 40 is the MTP layer.
+- **The GGUF.** Qwen publishes none. The article's author, AtomicChat
+  (`AtomicChat/Qwen4-35B-A3B-GGUF`), splits every quant into two shards. Shard 2 holds
+  only the n-gram table (`per_layer_token_embd.weight`), which llama.cpp pages from
+  disk, so only shard 1's weights need GPU memory. unsloth
+  (`unsloth/Qwen4-35B-A3B-GGUF`) splits its quants the same way.
+- **llama.cpp.** The `model: qwen4` support (#33626) is in b12969, and the article asks
+  for b12973 or newer. v1.1.1 (2026-12-04) is the newest non-pre-release. It is 4
+  commits past b12973, and its notes say it adds Qwen4-35B-A3B. The old pin, v1.1.0,
+  predates the support.
+- **Settings.** The guide's sampling for thinking mode is
+  `--jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0`, which matches the GGUF's own
+  `general.sampling.*` keys. Reasoning effort is set per request through
+  `chat_template_kwargs.reasoning_effort` (`low` / `high` / `xhigh`). MTP is optional:
+  `--spec-type draft-mtp --spec-draft-n-max 1`.
 
-## BLUF
+## What was done
 
-The maintainer asked to read Atomic Chat's guide "How to run Qwen 4 35B locally"
-(https://atomic.chat/blog/guides/how-to-run-qwen-4-35b-locally, 2026-12-04). From it,
-update this project so the Mac Studio can serve Qwen 4 35B-A3B, and implement the
-change.
-
-"Done" means four things:
-
-- `make serve MODEL=qwen4 MODEL_COUNTRIES=CN` exists on the server side.
-- The client probes the new port and offers the model.
-- The llama.cpp pin is new enough to load the model.
-- Every port list and doc names the seventh model.
-
-The Mac run is the maintainer's: `make llama`, `make pull`, `make checksums-refresh`,
-`make serve`, `make smoke`.
-
-## Context
-
-- The model is `Qwen/Qwen4-35B-A3B`, released 2026-12-04 under Apache-2.0 (checked on
-  the Hugging Face API, 2026-12-09). Qwen is Alibaba's lab, so the country is CN.
-  - It is an MoE: 35B parameters in total, 3B active per token.
-  - Input is text, image and video. Native context is 1M tokens.
-  - The checkpoint also holds a multi-token-prediction (MTP) layer and a 20B n-gram
-    lookup table. llama.cpp pages that table from disk, so it costs no GPU memory.
-- Qwen publishes no GGUF of its own (`Qwen/Qwen4-35B-A3B-GGUF` does not exist). There
-  are two GGUF publishers:
-  - `AtomicChat/Qwen4-35B-A3B-GGUF`, the article's author. Its quants are split into two
-    shards: shard 1 holds the weights, and shard 2 holds only the n-gram table
-    (`per_layer_token_embd.weight`). Both shards must sit in one folder, and llama.cpp
-    opens shard 1.
-  - `unsloth/Qwen4-35B-A3B-GGUF`. Its quants are split the same way.
-- llama.cpp support:
-  - The `model: qwen4` support (#33626) is in b12969 (2026-12-03), and the article asks
-    for b12973 or newer.
-  - The newest non-pre-release is **v1.1.1** (2026-12-04). It is 4 commits ahead of
-    b12973, and its notes say it "adds Qwen4-35B-A3B" (GitHub API, 2026-12-09).
-  - The current pin, v1.1.0 (2026-11-26), predates the support.
-- The article's settings:
-  - Sampling for thinking mode: `--jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0`.
-  - Reasoning effort is set per request, through `chat_template_kwargs.reasoning_effort`
-    (`low` / `high` / `xhigh`).
-  - MTP speculative decoding is optional: `--spec-type draft-mtp --spec-draft-n-max 1`,
-    at about 1.5 GB more memory.
-  - On a 36 GB Mac the article picks AD-Q4_K_M or AD-Q4-Quality with about 128K of
-    context. Only the "on GPU" size has to fit in the ~27 GB Metal share.
-- The precedent is Inkling 2 Mini, added on 2026-12-02 in commit 510f153. That commit
-  shows every file a new row touches.
-- Related docs:
-  - `tasks/reference/model-registry-country-gate-and-checksums.md`
-  - `tasks/reference/llama-server-memory-and-flags.md`
-  - `tasks/reference/architecture.md`
+- `server/Makefile`:
+  - The `qwen4` row: AtomicChat `AD-Q4-Quality`, shard 1 as `MODEL_FILE_qwen4`; alias
+    `qwen4-35b`; port 8086; CN; `-c 65536`; the guide's sampling.
+  - A new column, `MODEL_SHARDS_<m>`, for a split GGUF's shard 2 onward. It is wired
+    into `ACTIVE_FILES` (so `pull` and the checksum targets cover the shards), into
+    `pull`, and into `serve`'s verification.
+  - `LLAMACPP_TAG` v1.1.0 → v1.1.1, with the header comments updated.
+- `server/models.CHECKSUMS`: both shards pinned (MD5, SHA-256 and BLAKE2b). The SHA-256s
+  match Hugging Face's LFS hashes.
+- The client:
+  - `try_model 8086 qwen4-35b "Qwen 4 35B-A3B" 65536` in the crushrc;
+  - 8086 in the port lists of `shell.sh` and `runCrush-common.sh`;
+  - the ranges and counts in `client/Makefile`, `00-install-minimal.sh` and both
+    launchers.
+- The docs:
+  - `CLAUDE.md`, `README.md` (a model-table row, the shard note, the pin, the tunnel
+    lines) and `FORKING.md`;
+  - the reference docs `architecture.md` (the pin history), `model-registry-...md` (the
+    table row and the `MODEL_SHARDS_<m>` column), `llama-server-memory-and-flags.md` (a
+    "Qwen 4 35B-A3B" sizing subsection), `client-network-modes-and-launchers.md`,
+    `crush-capabilities.md` and `new-hardware-bringup.md`;
+  - the stale "five ports" in `client-network-modes-and-launchers.md`, which predated
+    Inkling, was corrected at the same time.
+- Three idempotent codemods under `tasks/adhoc/add-qwen4-35b-model/` made the edits:
+  `edit_server_makefile.py`, `edit_client_ports.py` and `edit_docs.py`. Each was run
+  twice; the second run changed nothing.
 
 ## Decisions (agent's discretion, as authorized)
 
-- **Add a row; do not replace `qwen` (Qwen3-Coder).** Replacing the coder would drop a
-  model the maintainer chose, and adding one takes nothing away. The new row is `qwen4`,
-  alias `qwen4-35b` (the article's `--alias`), port **8086** (the next free port, as
-  Inkling took 8085), country CN. Because CN is outside the default `US` allowlist, it
-  is opt-in, like Qwen3-Coder.
-- **The quant is AtomicChat `AD-Q4-Quality`, both shards (35.87 GB on disk, 23.57 GB on
-  the GPU).** The article and the AtomicChat model card both name it as the start for a
-  36 GB Mac. It matches BF16's next token on 92.76% of positions, against AD-Q4_K_M's
-  92.59%, with nearly the same GPU footprint. The publisher is not Qwen, but neither is
-  unsloth (the Qwen3-Coder and Inkling precedent), and the repo's licence field is
-  Apache-2.0.
-- **Split GGUFs get a new table column, `MODEL_SHARDS_<m>`.** It lists the other shards
-  of the row's model. `pull` fetches them, `checksums-*` pins and checks them, and
-  `serve` verifies them. `-m` still gets `MODEL_FILE_<m>`, which is shard 1. The column
-  is empty for every other row.
-- **Context: 65536, the repo's floor for real work.** On the 36 GB Mac, the 23.57 GB
-  weights plus the ~1.6 GB KV cache at 64K leave room. The article's 128K (KV ~4 GB)
-  puts the total near the GPU share, so it stays a `make serve CTX=131072` opt-in until
-  a Mac run shows the headroom.
-- **Sampling: the article's thinking-mode values,** in `MODEL_ARGS_qwen4`. MTP is not
-  turned on, the same caution as Glimmer's `DRAFT=1`: it costs memory, and no Mac run
-  has measured it yet.
-- **Bump `LLAMACPP_TAG` from v1.1.0 to v1.1.1.** It is the newest non-pre-release, and
-  it contains the Qwen4 support.
-- **No checksum line yet.** The manifest needs MD5, SHA-256 and BLAKE2b of the
-  downloaded files, and the 36 GB download belongs on the Mac. Until
-  `make checksums-refresh` runs there, `make serve` warns about an unpinned file and
-  serves it, as designed.
+- **Add a row rather than replace `qwen` (Qwen3-Coder).** Adding takes nothing away. The
+  new row takes the next free port, 8086, as Inkling took 8085. CN keeps it opt-in.
+- **The quant is AD-Q4-Quality, not AD-Q4_K_M.** Both the guide and the model card name
+  it as the place to start on a 36 GB Mac. It matches BF16's next token on 92.76% of
+  positions against 92.59%, for nearly the same GPU footprint (23.57 GB).
+- **Context 65536, not the guide's 128K.** At 128K the estimate of about 27.6 GB sits at
+  the edge of the GPU working set, so 128K stays a `CTX=131072` opt-in until the Mac
+  measures it.
+- **MTP off.** It costs memory and has not been measured, the same caution as Glimmer's
+  `DRAFT=1`.
 
-## Plan
+## Verification
 
-1. `server/Makefile`:
-   - the `qwen4` row;
-   - the `MODEL_SHARDS_<m>` column, wired into `ACTIVE_FILES`, `pull` and `serve`;
-   - the pin bump and the header comments.
-2. The client: the crushrc `try_model 8086` line; the port lists in `shell.sh`,
-   `runCrush-common.sh`, `client/Makefile` and `00-install-minimal.sh`; and the
-   launchers' comments.
-3. The docs: `CLAUDE.md`, `README.md`, `FORKING.md`, and the reference docs that list
-   the ports or the models.
-4. Gates:
-   - `make -n` dry runs of `pull`/`serve` for `qwen4`, and one for an unsharded model
-     (to show nothing changed there);
-   - `bash -n` on the edited shell files, and `tools/check_launchers.sh`;
-   - the client format gate (`client/entrypoint/format.sh`);
-   - `make check-repo MODEL=qwen4` (Hugging Face API).
-5. Done-record, archive. Leave the Mac run as a `blocked` follow-up task.
+- `make -n` of `serve`, `pull` and `checksums-verify` for glimmer, gemma, granite and
+  inkling, against the `master` Makefile. The commands were identical apart from comment
+  lines, a no-op `:` and an empty line continuation.
+  `make -n serve MODEL=qwen4 MODEL_COUNTRIES=CN` passes `-m` shard 1, and checks shard 1
+  and shard 2. The country guard refuses `qwen4` under the default `US`.
+- `make pull MODEL_COUNTRIES=CN` downloaded both shards through the new code path.
+  `make checksums-refresh MODEL_COUNTRIES=CN` pinned them.
+- `bash -n` passed on every edited shell file, their `100755` modes were kept, and
+  `tools/check_launchers.sh` reported ALL PASS. The client format gate was clean.
+- **CPU smoke test in the sandbox**, not on the Mac. The server is native macOS, with no
+  `shell-exec`, so this ran outside any project container, as Inkling's did.
+  - llama.cpp v1.1.1 (build 12977) was built for CPU, in `server/llama.cpp/build-cpu`.
+  - `llama-server -m <shard 1>` loaded in 111 s and reached 29 GiB resident.
+  - The smoke request ("Reply with exactly the word: OK") got `OK`, at 10.5 tokens/s of
+    prompt processing and 6.0 tokens/s of generation.
+  - A request with a `bash` tool and `reasoning_effort: low` came back with
+    `finish_reason: tool_calls` and `{"command":"ls -la /tmp"}`.
+- **Not verified, and owed on the Mac** (`tasks/verify-qwen4-on-the-mac.md`):
+  - the Metal build of v1.1.1, and the GPU memory figures;
+  - Crush driving the model, and the crushrc gate (`crush models` against a vendored
+    build, `tasks/reference/crush-capabilities.md`); the crushrc change is one more
+    `try_model` line, checked with `bash -n`;
+  - whether Glimmer, Gemma and Inkling still serve on the new pin.

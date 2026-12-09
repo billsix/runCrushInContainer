@@ -6,9 +6,9 @@ you develop with it): a local coding LLM served on one machine (`server/`) drive
 terminal coding agent in a disposable container (`client/`) over an SSH tunnel, used to
 develop your other projects. It's built to be re-pointed at different **models**,
 **quants**, or an **agent version** — the swappable surface is Makefile variables (the
-six serving ports are fixed on purpose; see step 1), and the maintainer's personal layer
-is kept separate so you can adopt the machinery and pull upstream improvements without
-conflicts.
+seven serving ports are fixed on purpose; see step 1), and the maintainer's personal
+layer is kept separate so you can adopt the machinery and pull upstream improvements
+without conflicts.
 
 ## What's portable vs personal
 
@@ -35,7 +35,7 @@ conflicts.
 
 2. **Swap the agent version** (`client/Makefile`): `CRUSH_TAG` (the Crush release). The
    baked `crushrc` pins each model (`<provider>/$(MODEL_ALIAS_<m>)`) and its
-   `--context-window`, and probes the six ports at load and preselects the first that
+   `--context-window`, and probes the seven ports at load and preselects the first that
    answers — update the provider/model pairs, the probe URLs, and `--context-window` to
    your models + each model's `MODEL_CTX_<m>`. The **`@`-import patch**
    (`client/patches/`) is pinned to a Crush tag — re-verify/regenerate on a `CRUSH_TAG`

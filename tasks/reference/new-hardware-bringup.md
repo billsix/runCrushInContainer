@@ -19,7 +19,7 @@ Run them in this order, every time, on every new box: `probe` first (cheap, catc
 wrong port/alias/tunnel), then `smoke` (catches a model that lists but cannot run — an
 over-committed KV cache fails *here*, not at `probe`). Both take `MODEL=<m>` (default
 `glimmer`; the port follows the model — 8080 glimmer, 8081 gemma, 8082 granite, 8083
-devstral, 8084 qwen, 8085 inkling).
+devstral, 8084 qwen, 8085 inkling, 8086 qwen4).
 
 ## 1. The bring-up sequence
 
@@ -38,7 +38,7 @@ waits for it, and drops you in the container, where
 `curl http://127.0.0.1:<port>/v1/models` is the `probe` through the tunnel
 (`tasks/reference/client-network-modes-and-launchers.md`). By hand, the tunnel is one
 command even for several models —
-`ssh -N -L 8080:127.0.0.1:8080 … -L 8085:127.0.0.1:8085 you@mac-studio` (one `-L` per
+`ssh -N -L 8080:127.0.0.1:8080 … -L 8086:127.0.0.1:8086 you@mac-studio` (one `-L` per
 port; an unserved port's forward is harmless).
 
 Then read the **`llama-server` log** from `make serve` — three lines decide everything

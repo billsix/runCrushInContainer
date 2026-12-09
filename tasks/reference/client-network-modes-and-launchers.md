@@ -12,9 +12,9 @@ H" of the sibling `whitelistnetwork` repo's `tasks/whitelist-only-network-sandbo
 ## The two network modes
 
 Both land the model on `127.0.0.1:808x` *inside* the container, so Crush's baked crushrc
-(which probes the five fixed ports at startup — 8080 glimmer, 8081 gemma, 8082 granite,
-8083 devstral, 8084 qwen, 8085 inkling) is identical either way. **Zero Crush changes**
-is the design constraint both satisfy.
+(which probes the seven fixed ports at startup — 8080 glimmer, 8081 gemma, 8082 granite,
+8083 devstral, 8084 qwen, 8085 inkling, 8086 qwen4) is identical either way. **Zero
+Crush changes** is the design constraint both satisfy.
 
 |  | with internet (`make shell`, the bare default) | no internet (`make shell LOCALHOST_ONLY=1`) |
 | -- | -- | -- |
@@ -67,16 +67,16 @@ Lifecycle (`runcrush_main` in `runCrush-common.sh`):
 2. **`make -C client image`** — idempotent; layer-cached after the first build (the ~22
    GB toolchain takes a while the first time, seconds after).
 3. **`tmp=$(mktemp -d)`** — one private dir per invocation. It holds the SSH control
-   socket and, in no-internet mode, the five forwarded `.sock` files (it is passed as
+   socket and, in no-internet mode, the seven forwarded `.sock` files (it is passed as
    `MUSE_SOCK_DIR="$tmp"`, an override the Makefile already honoured — no Makefile
    change was needed).
 4. **ssh, blocking** —
    `ssh -f -N -o ExitOnForwardFailure=yes -o ControlMaster=yes -o ControlPath="$tmp/ctl" -L … ×5 "$target"`.
-   All five ports are forwarded regardless of which the Mac serves (an `-L` to a port
+   All seven ports are forwarded regardless of which the Mac serves (an `-L` to a port
    nothing listens on still binds locally — it fails per-connection only — and
    `shell.sh` bridges only the sockets that exist). On failure the launcher prints a
    hint and exits 1.
-5. **Poll** — up to 30 s for the forwards to be observable: all five `.sock` files
+5. **Poll** — up to 30 s for the forwards to be observable: all seven `.sock` files
    (no-internet) or a TCP accept on the first port via bash's `/dev/tcp` (with-internet;
    this proves ssh is listening, nothing about the model — the forward is lazy).
 6. **`make -C client shell PROJECT="$PWD" EXTRA_PODMAN_FLAGS="$2" LOCALHOST_ONLY=<0|1> MUSE_SOCK_DIR="$tmp"`**

@@ -4,9 +4,8 @@
 #
 # AUTODISCOVERS the local models served by llama.cpp on the Mac, reached through the host's SSH
 # tunnel. Each model has a FIXED port in server/Makefile (MODEL_PORT_<m>): Muse Glimmer 8080,
-# Gemma 4 8081, IBM Granite Code 8082, Devstral 8083, Qwen3-Coder 8084, Inkling 2 Mini 8085. At load
-# this file PROBES
-# each port and registers a provider ONLY for the ones that answer, then preselects the first live
+# Gemma 4 8081, IBM Granite Code 8082, Devstral 8083, Qwen3-Coder 8084, Inkling 2 Mini 8085,
+# Qwen 4 35B-A3B 8086. At load this file PROBES each port and registers a provider ONLY for the ones that answer, then preselects the first live
 # one; switch any time with Crush's model dialog (ctrl+l). The built-in provider catalog is
 # suppressed (see `option default-providers` below).
 #
@@ -19,7 +18,8 @@
 # container are the host's forwarded ports. On the host, keep the tunnel open for whichever ports
 # you serve (forwarding a port nothing serves is harmless):
 #     ssh -N -L 8080:127.0.0.1:8080 -L 8081:127.0.0.1:8081 -L 8082:127.0.0.1:8082 \
-#            -L 8083:127.0.0.1:8083 -L 8084:127.0.0.1:8084 -L 8085:127.0.0.1:8085 you@mac-studio
+#            -L 8083:127.0.0.1:8083 -L 8084:127.0.0.1:8084 -L 8085:127.0.0.1:8085 \
+#            -L 8086:127.0.0.1:8086 you@mac-studio
 # KEEP THE PORT/ALIAS TABLE BELOW IN SYNC with server/Makefile (MODEL_PORT_<m> / MODEL_ALIAS_<m>)
 # and client/entrypoint/shell.sh (the LOCALHOST_ONLY socket-bridge port list).
 #
@@ -53,7 +53,7 @@ option default-providers false
 # This file is a real shell script (internal/shellconfig/load.go — same interpreter as the bash
 # tool: functions, $(cmd) and external commands work, bounded by a 30 s load timeout). For each
 # model in the server's table, PROBE its port and register a provider ONLY if it answers. A refused
-# loopback connect returns instantly, so probing six closed ports costs nothing. This replaces the
+# loopback connect returns instantly, so probing seven closed ports costs nothing. This replaces the
 # old "pin exactly two providers" scheme: Crush now offers whichever active ports are live, and the
 # server's MODEL_COUNTRIES flag decides which those are (a disallowed model is never served, so its
 # port never answers). The model ID registered (`<alias>/<alias>`) must match what the server
@@ -88,6 +88,7 @@ try_model 8082 granite-code "IBM Granite 34B Code"    65536
 try_model 8083 devstral     "Devstral Small 2 (24B)"  65536
 try_model 8084 qwen3-coder  "Qwen3-Coder 30B-A3B"     65536
 try_model 8085 inkling-2-mini "Inkling 2 Mini"        65536
+try_model 8086 qwen4-35b    "Qwen 4 35B-A3B"          65536
 
 # --- Preselect whichever model is actually being served ---
 # Crush shows no onboarding picker as long as >=1 provider is enabled (onboarding runs only with

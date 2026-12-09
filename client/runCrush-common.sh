@@ -38,10 +38,10 @@
 set -eu
 
 # One port per model (server/Makefile MODEL_PORT_<m>): 8080 glimmer, 8081 gemma, 8082 granite,
-# 8083 devstral, 8084 qwen, 8085 inkling. All six are forwarded regardless of which the Mac serves: an -L to a
+# 8083 devstral, 8084 qwen, 8085 inkling, 8086 qwen4. All seven are forwarded regardless of which the Mac serves: an -L to a
 # port nothing listens on still binds locally (it only fails per-connection), and shell.sh
 # bridges only the sockets that exist.
-MODEL_PORTS="8080 8081 8082 8083 8084 8085"
+MODEL_PORTS="8080 8081 8082 8083 8084 8085 8086"
 CONNECT_TIMEOUT=30
 
 client_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -81,7 +81,7 @@ cleanup() {
     exit "$status"
 }
 
-# Fills the global array `fwd` with the six -L flags in the mode's form.
+# Fills the global array `fwd` with the seven -L flags in the mode's form.
 build_forward_flags() {
     local port
     fwd=()
