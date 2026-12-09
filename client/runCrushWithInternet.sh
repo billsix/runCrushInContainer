@@ -12,7 +12,7 @@
 #   $2  extra `podman run` flags (bind mounts -v, env -e), one string, "" for none — REQUIRED,
 #       e.g. "-v /host/data:/data:z" (use ":z" or no label, never ":Z")
 #
-# Does everything as one unit: builds the image if needed; SSH-forwards the six model ports to
+# Does everything as one unit: builds the image if needed; SSH-forwards the seven model ports to
 # 127.0.0.1:808x on this host, blocking until the forward is up (and prompting for your
 # password/passphrase if ssh needs one) — "Address already in use" here means another ssh -L
 # already holds one of those ports, close it first; runs `make shell` (--network=host) with this

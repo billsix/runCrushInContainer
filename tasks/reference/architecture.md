@@ -12,9 +12,9 @@ fork-friendly sibling of `github.com/billsix/runClaudeInContainer` (swap the mod
 via Makefile vars). Two machines, one SSH tunnel:
 
 ```
-[MAC]  llama.cpp (Metal) → llama-server for ONE model on its fixed port 127.0.0.1:8080–8085, OpenAI /v1
-          ▲  ssh -N -L 8080:127.0.0.1:8080 … -L 8085:127.0.0.1:8085 you@mac   (run ON the Linux host)
-[LINUX HOST]  localhost:8080–8085
+[MAC]  llama.cpp (Metal) → llama-server for ONE model on its fixed port 127.0.0.1:8080–8086, OpenAI /v1
+          ▲  ssh -N -L 8080:127.0.0.1:8080 … -L 8086:127.0.0.1:8086 you@mac   (run ON the Linux host)
+[LINUX HOST]  localhost:8080–8086
 [CONTAINER]  crush → http://127.0.0.1:808x for each port that answers  (podman run --network=host)
 ```
 
@@ -39,7 +39,10 @@ purpose.
   the first semver release; llama.cpp's bNNNN builds are now pre-releases) on 2026-12-02
   for Inkling 2 Mini, whose `inkling2_loop` architecture needs b12611 or later
   (`tasks/archive/2026/12/02/add-inkling-2-mini-model.md`); it built and served Inkling
-  on CPU in the sandbox, and its Mac Metal build is pending. Build is
+  on CPU in the sandbox, and its Mac Metal build is pending. **Bumped `v1.1.0` →
+  `v1.1.1`** (2026-12-04, the newest non-pre-release) on 2026-12-09 for Qwen 4 35B-A3B,
+  whose `model: qwen4` support (#33626) first shipped in b12969; Atomic Chat's guide
+  asks for b12973 or newer (`tasks/archive/2026/12/09/add-qwen4-35b-model.md`). Build is
   `cmake -DGGML_METAL=ON` — Metal. `make llama` moves an existing checkout to
   `LLAMACPP_TAG` (local checkout, else fetch+checkout; prints the tag) — before
   2026-09-10 a tag bump was silently ignored by a pre-existing clone. A stale
@@ -52,7 +55,7 @@ purpose.
   `MODEL_PORT_<m>`, `MODEL_COUNTRY_<m>`). `MODEL=<m>` selects the row for
   `serve`/`probe`/`smoke`/`check-repo`; `pull`/`vendor` walk the **country-allowed**
   rows (`MODEL_COUNTRIES`, default `US`). The port is `override`-fixed per row — **each
-  model on its own fixed port (8080–8085), not configurable** — and the client crushrc
+  model on its own fixed port (8080–8086), not configurable** — and the client crushrc
   now **autodiscovers** the live ports (rather than hardcoding two); the maintainer
   wanted "one way to run a server, different models on different fixed ports,
   non-configurable" so nothing downstream ever has to be told which model is where. An
@@ -151,15 +154,16 @@ purpose.
   RHEL 9 venv variant: `crush-lsp-integration.md` §4 and § RHEL 9.
 - **Crush config is `crushrc`, NOT `crush.json`** (`client/entrypoint/crushrc`; global
   path `~/.config/crush/crushrc`). `crush.json` is deprecated. At load the crushrc
-  **probes all six model ports with `curl`** (8080 muse-glimmer, 8081 gemma-4, 8082
-  granite-code, 8083 devstral, 8084 qwen3-coder, 8085 inkling-2-mini), registers a
-  **`llamacpp`**-type provider for each port that answers, and **preselects the first
-  live one** in the `large`/`small` slots; if none answers (tunnel not up yet) it pins
-  Muse Glimmer on 8080 so Crush never falls into onboarding. Crush never probes a pinned
-  provider itself (mechanism and precedence in `crush-capabilities.md` § "Provider &
-  model selection"). The other live models are one `ctrl+l` away. **`base_url` is the
-  bare root** (`http://127.0.0.1:8080`, no `/v1`) — Crush appends `/v1/models` itself
-  (`internal/discover/llamacpp.go`). A trailing `/v1` would double-path.
+  **probes all seven model ports with `curl`** (8080 muse-glimmer, 8081 gemma-4, 8082
+  granite-code, 8083 devstral, 8084 qwen3-coder, 8085 inkling-2-mini, 8086 qwen4-35b),
+  registers a **`llamacpp`**-type provider for each port that answers, and **preselects
+  the first live one** in the `large`/`small` slots; if none answers (tunnel not up yet)
+  it pins Muse Glimmer on 8080 so Crush never falls into onboarding. Crush never probes
+  a pinned provider itself (mechanism and precedence in `crush-capabilities.md` §
+  "Provider & model selection"). The other live models are one `ctrl+l` away.
+  **`base_url` is the bare root** (`http://127.0.0.1:8080`, no `/v1`) — Crush appends
+  `/v1/models` itself (`internal/discover/llamacpp.go`). A trailing `/v1` would
+  double-path.
 - **Provider config: `disable_default_providers` + explicit pinned model (2026-08-20).**
   The crushrc sets `option default-providers false` (so Crush offers ONLY these
   providers, never its built-in ~15-20-model Catwalk catalog) and pins each model

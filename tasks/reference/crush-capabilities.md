@@ -180,7 +180,7 @@ sets `disable_default_providers`, `options.go:191`) **plus** an explicit
 `model add <provider>/<id>` per provider so each survives without discovery.
 runCrushInContainer's baked `crushrc` does exactly this for its local providers (since
 2026-09-20 it **autodiscovers** the live ones across the fixed model ports
-`8080`–`8085`, registering only those answering — default the US set; the models dialog
+`8080`–`8086`, registering only those answering — default the US set; the models dialog
 `ctrl+l` — also `ctrl+m`, `keys.go:89` — switches). Verified `crush models` drops from
 **1532** to just the local ones. Full history:
 `tasks/archive/2026/08/20/suppress-embedded-provider-catalog.md`; the model set + gate:
@@ -195,7 +195,7 @@ Four facts a two-pinned-provider setup runs into (all read from the vendored tag
   providers (`config.go:720`, `ui.go:491`). With providers configured Crush silently
   starts on whatever `models.large` resolves to, and a wrong choice surfaces only as
   `connection refused` on the first message. That is why the baked crushrc probes
-  `127.0.0.1:8080`–`8085` itself at load (`curl -sf -m 2 …/v1/models`), registers each
+  `127.0.0.1:8080`–`8086` itself at load (`curl -sf -m 2 …/v1/models`), registers each
   one that answers and preselects the first — legal because the crushrc runs through the
   same shell interpreter as the bash tool (`internal/shellconfig/load.go`: `$(cmd)` and
   external commands work, 30 s `loadTimeout`).

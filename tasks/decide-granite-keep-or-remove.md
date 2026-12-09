@@ -41,7 +41,7 @@ replace it. Done means the decision is recorded here and carried out, and
   reviews and `server/llama.cpp`, 2026-12-08): `server/Makefile` (the row, the model
   comment, the `MODEL_COUNTRIES` examples), `server/models.CHECKSUMS`,
   `client/entrypoint/crushrc` (`try_model 8082 …`), `client/entrypoint/shell.sh` and
-  `client/runCrush-common.sh` (port lists 8080–8085 and their comments), `vendor.sh`,
+  `client/runCrush-common.sh` (port lists 8080–8086 and their comments), `vendor.sh`,
   `README.md` (14 lines), `CLAUDE.md` (the "SIX models" paragraph and the `MODEL=`
   list), `tasks/reference/architecture.md`,
   `tasks/reference/model-registry-country-gate-and-checksums.md`,

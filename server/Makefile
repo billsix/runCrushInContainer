@@ -7,9 +7,9 @@
 #  NOT in a container.  Builds llama.cpp for Metal, pulls the model GGUFs from
 #  Hugging Face, and serves an OpenAI-compatible endpoint on loopback.
 #
-#  SIX models, ONE way to run each: `MODEL=<m>` where <m> is glimmer (default),
-#  gemma, granite, devstral, qwen or inkling.  Each has a FIXED, non-configurable port
-#  (8080..8085) so the client discovers whichever is live -- see the table below.
+#  SEVEN models, ONE way to run each: `MODEL=<m>` where <m> is glimmer (default),
+#  gemma, granite, devstral, qwen, inkling or qwen4.  Each has a FIXED, non-configurable
+#  port (8080..8086) so the client discovers whichever is live -- see the table below.
 #
 #  Which models are pulled/served/offered is gated by MODEL_COUNTRIES, a country
 #  allowlist (default `US`; override `US,FR` or `ALL`).  See the MODEL_COUNTRIES block.
@@ -44,7 +44,11 @@
 # releases beside its bNNNN builds) on 2026-12-02 for Inkling 2 Mini: its `inkling2_loop`
 # architecture needs b12611 or later (older builds load it but give wrong output), and v1.1.0's
 # notes list the Inkling 2 family.  Not yet built or smoked on the Mac.
-LLAMACPP_TAG  ?= v1.1.0
+# Bumped v1.1.0 -> v1.1.1 (2026-12-04, the newest non-pre-release) on 2026-12-09 for Qwen 4
+# 35B-A3B: its `model: qwen4` support (#33626) first shipped in b12969, the Atomic Chat guide
+# asks for b12973 or newer, and v1.1.1 is 4 commits past b12973 with notes that say it adds
+# Qwen4-35B-A3B (tasks/archive/2026/12/09/add-qwen4-35b-model.md).  Not yet built on the Mac.
+LLAMACPP_TAG  ?= v1.1.1
 LLAMACPP_REPO ?= https://github.com/ggml-org/llama.cpp
 LLAMACPP_DIR  ?= ./llama.cpp
 SERVER_BIN    ?= $(LLAMACPP_DIR)/build/bin/llama-server
@@ -65,6 +69,9 @@ SERVER_BIN    ?= $(LLAMACPP_DIR)/build/bin/llama-server
 #   MODEL_ARGS_<m>   extra llama-server arguments for that model (its recommended sampling, etc.).
 #   MODEL_DRAFT_<m>  a speculative-decoding drafter GGUF from the same repo, or empty.  `pull`
 #                    fetches it and the checksum targets pin it; `make serve DRAFT=1` uses it.
+#   MODEL_SHARDS_<m> the other files of a split GGUF (shard 2 onward), or empty.  `-m` gets
+#                    MODEL_FILE_<m> (shard 1) and llama.cpp finds the rest beside it; `pull`
+#                    fetches them and the checksum targets and `serve` pin and check them.
 # KV-cache sizing and what each llama-server flag does at LLAMACPP_TAG:
 # tasks/reference/llama-server-memory-and-flags.md.
 #
@@ -89,7 +96,12 @@ SERVER_BIN    ?= $(LLAMACPP_DIR)/build/bin/llama-server
 # inkling:  Thinking Machines Lab's Inkling 2 Mini (looped MoE, 26.4B, 3.4B active), Unsloth Dynamic
 #           UD-Q4_K_M (~16.6 GB; no plain Q4_K_M exists), Apache-2.0 weights with a separate Model
 #           Acceptable Use Policy beside it.  US (San Francisco).  Needs llama.cpp >= b12611.
-MODELS := glimmer gemma granite devstral qwen inkling
+# qwen4:    Alibaba's Qwen 4 35B-A3B (MoE, 3B active; text, image and video in), AtomicChat's
+#           AD-Q4-Quality in two shards (35.87 GB on disk; 23.57 GB on the GPU, since llama.cpp
+#           pages shard 2, the n-gram table, from disk), Apache-2.0.  CN.  Qwen publishes no
+#           GGUF.  Sampling is Qwen's thinking-mode set, from the Atomic Chat guide.  Needs
+#           llama.cpp >= b12973.  CTX=131072 is the guide's 36 GB figure; 65536 until a Mac run.
+MODELS := glimmer gemma granite devstral qwen inkling qwen4
 MODEL  ?= glimmer
 
 MODEL_REPO_glimmer    := meta-models/Muse-Glimmer-30B-GGUF
@@ -146,6 +158,16 @@ MODEL_CTX_inkling     := 65536
 MODEL_ARGS_inkling    :=
 MODEL_DRAFT_inkling   :=
 
+MODEL_REPO_qwen4    := AtomicChat/Qwen4-35B-A3B-GGUF
+MODEL_FILE_qwen4    := Qwen4-35B-A3B-AD-Q4-Quality-00001-of-00002.gguf
+MODEL_SHARDS_qwen4  := Qwen4-35B-A3B-AD-Q4-Quality-00002-of-00002.gguf
+MODEL_ALIAS_qwen4   := qwen4-35b
+MODEL_PORT_qwen4    := 8086
+MODEL_COUNTRY_qwen4 := CN
+MODEL_CTX_qwen4     := 65536
+MODEL_ARGS_qwen4    := --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0
+MODEL_DRAFT_qwen4   :=
+
 # ---- MODEL_COUNTRIES: the country allowlist that gates pull / vendor / serve TOGETHER ----
 # A comma-separated allowlist of countries.  DEFAULT `US` when unset (safe default: only US-origin
 # models are pulled/served/offered -- opt into others explicitly).  Special value `ALL` = every
@@ -153,7 +175,8 @@ MODEL_DRAFT_inkling   :=
 # China->CN (canonical US/FR/CN pass through).  Examples:
 #   make pull                       -> US only (glimmer, gemma, granite, inkling)
 #   make pull MODEL_COUNTRIES=US,FR -> adds Devstral (FR)
-#   make pull MODEL_COUNTRIES=ALL   -> all six
+#   make pull MODEL_COUNTRIES=CN    -> Qwen3-Coder and Qwen 4 (CN)
+#   make pull MODEL_COUNTRIES=ALL   -> all seven
 MODEL_COUNTRIES ?= US
 
 comma := ,
@@ -171,9 +194,9 @@ ACTIVE_MODELS := $(MODELS)
 else
 ACTIVE_MODELS := $(strip $(foreach m,$(MODELS),$(if $(filter $(MODEL_COUNTRY_$(m)),$(_COUNTRIES)),$(m))))
 endif
-# Every GGUF the ACTIVE rows name: each model file and each non-empty drafter.  pull fetches them,
-# and checksums-refresh/-verify pin and check them.
-ACTIVE_FILES := $(strip $(foreach m,$(ACTIVE_MODELS),$(MODEL_FILE_$(m)) $(MODEL_DRAFT_$(m))))
+# Every GGUF the ACTIVE rows name: each model file, its other shards and each non-empty drafter.
+# pull fetches them, and checksums-refresh/-verify pin and check them.
+ACTIVE_FILES := $(strip $(foreach m,$(ACTIVE_MODELS),$(MODEL_FILE_$(m)) $(MODEL_SHARDS_$(m)) $(MODEL_DRAFT_$(m))))
 
 # Guard: an unknown MODEL= names the valid values instead of silently serving nothing.  (Country
 # gating of serve/probe/smoke is enforced PER-RECIPE below, NOT here, so pull/vendor/checksum
@@ -192,6 +215,7 @@ MODEL_COUNTRY := $(MODEL_COUNTRY_$(MODEL))
 MODEL_CTX     := $(MODEL_CTX_$(MODEL))
 MODEL_ARGS    := $(MODEL_ARGS_$(MODEL))
 MODEL_DRAFT   := $(MODEL_DRAFT_$(MODEL))
+MODEL_SHARDS  := $(MODEL_SHARDS_$(MODEL))
 override PORT := $(MODEL_PORT_$(MODEL))
 MODEL_DIR   ?= ./models
 
@@ -307,6 +331,9 @@ pull: $(if $(SYS_HF),,venv) ## download the ACTIVE models' GGUFs (+ opt-in MODEL
 	@# row's repo/file at make time.  After each file, verify its multi-hash checksum (see below).
 	@$(foreach m,$(ACTIVE_MODELS),echo ">> [$m] $(MODEL_REPO_$m)  $(MODEL_FILE_$m)" && \
 	    $(HF_BIN) download $(MODEL_REPO_$m) --include "$(MODEL_FILE_$m)" --local-dir $(MODEL_DIR) || exit 1;)
+	@# The row's other shards, if its GGUF is split (MODEL_SHARDS_<m>), into the same folder.
+	@$(foreach m,$(ACTIVE_MODELS),$(foreach s,$(MODEL_SHARDS_$m),echo ">> [$m shard] $(MODEL_REPO_$m)  $s" && \
+	    $(HF_BIN) download $(MODEL_REPO_$m) --include "$s" --local-dir $(MODEL_DIR) || exit 1;)) :
 	@# The row's drafter, if it has one (MODEL_DRAFT_<m>), so `make serve DRAFT=1` works offline.
 	@$(foreach m,$(ACTIVE_MODELS),$(if $(MODEL_DRAFT_$m),echo ">> [$m drafter] $(MODEL_REPO_$m)  $(MODEL_DRAFT_$m)" && \
 	    $(HF_BIN) download $(MODEL_REPO_$m) --include "$(MODEL_DRAFT_$m)" --local-dir $(MODEL_DIR) || exit 1;)) :
@@ -358,16 +385,18 @@ serve-country-guard:
 	esac
 
 .PHONY: serve
-serve: serve-country-guard ## [MAC] verify checksum + run llama-server for MODEL=<glimmer|gemma|granite|devstral|qwen|inkling> on its port (OpenAI /v1)
+serve: serve-country-guard ## [MAC] verify checksum + run llama-server for MODEL=<glimmer|gemma|granite|devstral|qwen|inkling|qwen4> on its port (OpenAI /v1)
 	@# Integrity gate: re-verify the selected model's file against models.CHECKSUMS BEFORE launching.
 	@# On a mismatch (on-disk bit-rot, a bad copy, tampering) this exits nonzero and llama-server is
 	@# never started; a missing or empty models.CHECKSUMS also refuses.  An unpinned ad-hoc quant
 	@# (MODEL_FILE=...) warns and is served.  Fast: it hashes only the one file about to be loaded.
-	@# DRAFT=1 also verifies the drafter, and refuses a model that has none.
+	@# DRAFT=1 also verifies the drafter, and refuses a model that has none.  A split GGUF's other
+	@# shards (MODEL_SHARDS) are verified with shard 1.
 	@if [ "$(DRAFT)" = 1 ] && [ -z "$(MODEL_DRAFT)" ]; then \
 	    echo "REFUSING: DRAFT=1, but MODEL=$(MODEL) has no drafter (MODEL_DRAFT_$(MODEL) is empty)."; exit 1; \
 	fi
 	@$(PY) $(CHECKSUM_TOOL) verify --warn-unpinned $(CHECKSUMS) $(MODEL_DIR)/$(MODEL_FILE) \
+	    $(foreach s,$(MODEL_SHARDS),$(MODEL_DIR)/$(s)) \
 	    $(if $(DRAFT_ARGS),$(MODEL_DIR)/$(MODEL_DRAFT))
 	$(SERVER_BIN) -m $(MODEL_DIR)/$(MODEL_FILE) --alias $(MODEL_ALIAS) --host $(HOST) --port $(PORT) \
 		-ngl $(NGL) -c $(CTX) --parallel $(NP) $(MODEL_ARGS) $(DRAFT_ARGS)

@@ -66,6 +66,23 @@ Glimmer's DFlash drafter (`dflash-Muse-Glimmer-30B-Q4_K_M.gguf`, architecture `d
 has 5 layers, 8 KV heads of 128, all windowed at 2048: about 0.05 GB of KV at any
 context. Its header also carries `dflash.block_size = 16`.
 
+### Qwen 4 35B-A3B (`MODEL=qwen4`)
+
+`server/tools/gguf_header.py` misreads this architecture (`qwen4exp`). It counts all 41
+blocks as full-attention layers and prints 5.50 GB at `-c 65536`. The header says
+otherwise. `attention.recurrent_layers` marks 30 blocks as Gated DeltaNet, which keep a
+fixed-size state rather than a per-token cache. The 11 attention blocks carry
+`attention.compress_ratios = 4`, and block 40 is the MTP layer, unused unless
+speculative decoding is on. Atomic Chat's guide gives the measured total, KV cache plus
+compute buffer: about 1.45 GB at 32K, 4.03 GB at 128K and 31.2 GB at 1M (about 25 KiB a
+token). Its weights split the same way: 23.57 GB has to sit in GPU memory. The other 12
+GB of the 35.87 GB download is shard 2's n-gram table, which llama.cpp pages from disk.
+So at `-c 65536`, roughly 23.6 + 2.5 GB is the GPU estimate. That fits the 24–27 GB
+working set on the 36 GB Mac without the sysctl, though narrowly. It has not been
+measured on the Mac (`tasks/archive/2026/12/09/add-qwen4-35b-model.md`). The CPU run in
+the sandbox loaded the model in 111 s and peaked at 29 GiB resident. That figure is not
+a GPU number, because the CPU backend pages in every tensor it touches.
+
 ## 2. The memory budget on the 36 GB Mac Studio
 
 Everything shares one unified pool: weights, KV cache, compute buffers, macOS and
