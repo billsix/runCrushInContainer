@@ -43,7 +43,18 @@ Steps:
       missing)? Update as appropriate.
     - Surface what you extracted/updated, concisely. If the task is purely mechanical
       with nothing durable to harvest and nothing to reconcile, say so and skip.
-08. **Rewrite the task into a lean done-record** (the done-record rewrite — per the
+08. **Reconcile the project's other open tasks** (per "Reconcile the other open tasks"
+    in github.com/billsix/runClaudeInContainer
+    `tasks/reference/task-doc-conventions.md`). `git grep` `tasks/*.md` (not
+    `tasks/archive/`) for the slug, the files and symbols the task changed, and its
+    subject words; read each hit's relevant section. Where the finished work meets a
+    prerequisite, makes a claim false, or did planned work, update the open task: an
+    `**Update (<date>):**` note or a corrected line, citing the archived record by its
+    `tasks/archive/…` path. Never change another task's status, priority or decisions;
+    say in the report what you would change. Name, but do not edit, a dependent task in
+    another mounted repo. These edits ship with the work (commit 2). Report each changed
+    task in one line, or say none needed changing.
+09. **Rewrite the task into a lean done-record** (the done-record rewrite — per the
     archiving convention in `~/.config/crush/CLAUDE.md`; done at archive whether or not
     a squash follows, so a scaffolded doc never reaches the archive). Normalize the
     whole doc into **one consistent past-tense voice** and fold the forward-looking
@@ -54,14 +65,14 @@ Steps:
     rot). A purely mechanical task with no scaffolding to normalize just gets its
     `Status`/`Completed` set. **Stage the rewrite with the work** (it ships in the work
     commit, commit 2 of the task's three), then check whether that work commit exists.
-09. **Move the file — only once the work commit exists.** The archive move is its own
+10. **Move the file — only once the work commit exists.** The archive move is its own
     commit (commit 3), after the work commit, never bundled into it. If `git log` does
     not yet show the work commit (the maintainer makes it by default), **stop here**:
     say the move is owed, record it in the task's `Status` (the stack is in-session
-    only), and do steps 9–10 later. Once it exists, `git mv` the file — never a plain
+    only), and do steps 10–11 later. Once it exists, `git mv` the file — never a plain
     `mv`, which leaves the old path tracked-deleted and the new one untracked. Outside a
     git repo, `mv` is fine.
-10. **Triage the task's ad-hoc scripts — promote or remove** (per the "Ad-hoc scripts"
+11. **Triage the task's ad-hoc scripts — promote or remove** (per the "Ad-hoc scripts"
     convention in `~/.config/crush/CLAUDE.md`). If `tasks/adhoc/$SLUG/` exists, go
     through each script and decide:
     - **Reusable** — a checker / linter / report / proof-harness you would run again
@@ -89,8 +100,8 @@ Steps:
       **spot-check**: **if anything is left over, it's a file you didn't account for —
       flag it to me, don't silently delete it.** If the dir didn't exist, skip silently.
       Report what you promoted (with any gate-wiring proposals) and what you removed.
-11. Confirm the destination path (any reference-doc created/updated in step 7; any tool
-    promoted / reference-doc updated / gate-wiring proposed in step 10; and any
-    `tasks/adhoc/` removal). Then **stage by path** (`git add <paths>`, never
-    `git add -A`) what steps 7–10 changed. Do not commit unless I authorized committing
-    this session; say which step is owed, if any.
+12. Confirm the destination path (any reference-doc created/updated in step 7; any open
+    task updated in step 8; any tool promoted / reference-doc updated / gate-wiring
+    proposed in step 11; and any `tasks/adhoc/` removal). Then **stage by path**
+    (`git add <paths>`, never `git add -A`) what steps 7–11 changed. Do not commit
+    unless I authorized committing this session; say which step is owed, if any.
