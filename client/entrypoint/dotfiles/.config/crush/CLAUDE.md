@@ -218,9 +218,10 @@ task-lifecycle, and session-sweep rules into one choreography (William Emerison 
    **implement** (commit per meaningful step; a multi-step task is several commits) →
    **done-record rewrite** (rewrite the task doc into a lean done-record — harvest the
    commit history and normalize it + any touched reference docs into one past-tense
-   voice; the completion rewrite, done whether or not a squash follows; commit) →
-   **archive** (`git mv` into `tasks/archive/<YYYY>/<MM>/<DD>/`, `git rm` one-shot
-   scripts; its own commit, after the work).
+   voice; the completion rewrite, done whether or not a squash follows; update the other
+   open tasks the work changed; commit) → **archive** (`git mv` into
+   `tasks/archive/<YYYY>/<MM>/<DD>/`, `git rm` one-shot scripts; its own commit, after
+   the work).
 4. **Repeat** step 3 for every task I asked for.
 5. **Session-end sweep, once** (after all the tasks): reconcile the always-read docs
    (CLAUDE.md, reference docs, README, `CHANGELOG` `[Unreleased]`) against everything
@@ -304,30 +305,33 @@ automatically. Update as work progresses. When complete, **move** to
 `tasks/archive/<YYYY>/<MM>/<DD>/<slug>.md` — **yours to do proactively at the moment of
 completion, no go/no-go question (2026-08-31; timing corrected 2026-09-07)**: done-state
 met + gates green = the archive is *owed* (harvest durable knowledge to reference docs,
-**rewrite the task doc into a lean done-record**, fix inbound pointers, `git mv`,
-`git rm` one-shot adhoc scripts) — never ask whether to archive or present a done task
-as a *candidate*; ask only when the done-state itself is ambiguous. **BUT the archive is
-its own commit AFTER the work commit — never bundled into the work's staged handoff.**
-Lifecycle = **three commits**: (1) task-add, (2) work + adhoc scripts + the done-record
-rewrite of the task doc (one past-tense voice, the forward-looking scaffolding dropped —
-**not** contingent on a squash), (3) archive-move + one-shot `git rm`, together, a
-*separate* commit after the work commit. **Stage the work and STOP — do NOT move to
-archive yet. Once the work commit exists (I make it by default), THEN `git mv` the
-archive (+ `git rm` one-shot scripts) and stop again** — the rename sits **staged** for
-its own commit (commit 3, after the work's commit 2); never move the archive before the
-work is committed. **And always `git mv`, never a plain `mv` that leaves the new file
-untracked** (a plain `mv`, then a `git add -u`/`git commit -a` of the work, orphans the
-doc: the deletion is committed, the new file stays untracked — the doc lands in HEAD
-nowhere; incident gacalc 2026-10-08). "Separate commit" means a separate *commit*, NOT
-*unstaged*: keep it out of the work's commit by committing the work paths first, then
-the archive paths — not by moving it before the work commit. The archive is an owed,
-tracked action I do after the work commit (note it in `Status` or the stack), never a
-question. When I've authorized you to commit this session (per-project), *you* commit
-the work, then commit the archive-move + one-shot `git rm` as a **separate** commit —
-same two boundaries, never one combined "work + archive" commit. "Pending review"
-applies to the *work*, not the lifecycle move. Don't make a task doc for one-off
-questions. If a task's Open questions are non-empty, surface them as a numbered list
-when you report making it.
+**rewrite the task doc into a lean done-record**, reconcile the project's other open
+tasks (`git grep` `tasks/*.md` for the finished task's slug, files, symbols and subject,
+read the hits, update the facts the work changed: a prerequisite met, a stale claim,
+planned work that now exists; never another task's status, priority or decisions, which
+you report instead), fix inbound pointers, `git mv`, `git rm` one-shot adhoc scripts) —
+never ask whether to archive or present a done task as a *candidate*; ask only when the
+done-state itself is ambiguous. **BUT the archive is its own commit AFTER the work
+commit — never bundled into the work's staged handoff.** Lifecycle = **three commits**:
+(1) task-add, (2) work + adhoc scripts + the done-record rewrite of the task doc (one
+past-tense voice, the forward-looking scaffolding dropped — **not** contingent on a
+squash), (3) archive-move + one-shot `git rm`, together, a *separate* commit after the
+work commit. **Stage the work and STOP — do NOT move to archive yet. Once the work
+commit exists (I make it by default), THEN `git mv` the archive (+ `git rm` one-shot
+scripts) and stop again** — the rename sits **staged** for its own commit (commit 3,
+after the work's commit 2); never move the archive before the work is committed. **And
+always `git mv`, never a plain `mv` that leaves the new file untracked** (a plain `mv`,
+then a `git add -u`/`git commit -a` of the work, orphans the doc: the deletion is
+committed, the new file stays untracked — the doc lands in HEAD nowhere; incident gacalc
+2026-10-08). "Separate commit" means a separate *commit*, NOT *unstaged*: keep it out of
+the work's commit by committing the work paths first, then the archive paths — not by
+moving it before the work commit. The archive is an owed, tracked action I do after the
+work commit (note it in `Status` or the stack), never a question. When I've authorized
+you to commit this session (per-project), *you* commit the work, then commit the
+archive-move + one-shot `git rm` as a **separate** commit — same two boundaries, never
+one combined "work + archive" commit. "Pending review" applies to the *work*, not the
+lifecycle move. Don't make a task doc for one-off questions. If a task's Open questions
+are non-empty, surface them as a numbered list when you report making it.
 
 ## Step tasks — an umbrella task with sequenced children
 
@@ -833,14 +837,15 @@ a large nested build. Detail: `~/.config/crush/reference/nested-podman-design.md
 ## Ending a session — sweep the always-read docs
 
 When I signal end-of-session, reconcile the always-read docs (`CLAUDE.md`, `README.md`,
-every `tasks/reference/*`) for each project touched against what actually changed — flag
-stale/missing/ misplaced, then apply the updates (keep this file lean; push detail to
-reference docs), reconcile any touched repo's `CHANGELOG.md` `[Unreleased]` against
-everything since its last tag, and stage everything. **This sweep is a verification net
-(2026-08-31):** each finished unit already ships its own doc deltas at staging time (see
-"Git: I commit…"), so expect to find nothing from properly finished units — it exists
-for conversation-only decisions, cross-repo drift, and mid-session redesigns. Finding a
-finished unit's updates here means the staging-time rule was missed.
+every `tasks/reference/*`) for each project touched against what actually changed, and
+search its open tasks (`tasks/*.md`) for what the session finished — flag stale/missing/
+misplaced, then apply the updates (keep this file lean; push detail to reference docs),
+reconcile any touched repo's `CHANGELOG.md` `[Unreleased]` against everything since its
+last tag, and stage everything. **This sweep is a verification net (2026-08-31):** each
+finished unit already ships its own doc deltas at staging time (see "Git: I commit…"),
+so expect to find nothing from properly finished units — it exists for conversation-only
+decisions, cross-repo drift, and mid-session redesigns. Finding a finished unit's
+updates here means the staging-time rule was missed.
 
 **Also review the session for generalizable token waste.** If the session burned tokens
 in a way that would recur — an unneeded fork or parallel fan-out (each re-ingests the
