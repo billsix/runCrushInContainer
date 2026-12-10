@@ -1,6 +1,7 @@
 # Archiving a task reconciles the project's other open tasks (Crush client)
 
-**Status:** proposed — needs go-ahead (open questions below)
+**Status:** in progress — open question answered (William Emerison Six
+<billsix@gmail.com>, 2026-12-10)
 
 **Priority:** 4
 
@@ -8,8 +9,8 @@
 
 **Created:** 2026-12-10 (William Emerison Six <billsix@gmail.com>). **Canonical:**
 github.com/billsix/runClaudeInContainer `tasks/archive-reconciles-open-tasks.md` holds
-the rule, its rationale and the incident; this task mirrors the wording that lands
-there into the Crush client.
+the rule, its rationale and the incident; this task mirrors the wording that lands there
+into the Crush client.
 
 ## BLUF
 
@@ -53,3 +54,6 @@ the `$SLUG` placeholder and the `~/.config/crush/` paths.
    found, what may be edited without asking), with no Crush-specific changes? (Recommend
    yes: the Crush client follows the same conventions, and nothing about Crush changes
    the answer.)
+
+**Decision (William Emerison Six <billsix@gmail.com>, 2026-12-10):** yes, on the
+recommendation: the Crush client takes runClaude's answers unchanged.
