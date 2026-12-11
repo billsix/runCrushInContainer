@@ -297,10 +297,10 @@ reference docs, the 7 commands, the updated crushrc), and **`[MAC] make serve`**
 - [ ] **A command with an arg runs:** `/new-task` → the dialog prompts for `$SLUG` → it
   scaffolds `tasks/<slug>.md`. Try `/stack-push` (prompts `$DIVERSION`) and `/stack` (no
   prompt, prints the stack).
-- [ ] **Stack is in-session only:** push something with `/stack-push`, exit the
-  container, `make     shell` again, `/stack` — the stack is empty (superseded
-  2026-09-03: the stack lives on the `--rm` overlay and is not mounted;
-  `tasks/archive/2026/09/03/stack-in-session-only-harvest-at-sweep.md`).
+- [ ] **Stack persists across sessions:** push something with `/stack-push`, exit the
+  container, `make shell` again, and ask what is on the diversion stack without naming a
+  file — the answer names the pushed entry (host-mounted and `@`-imported since
+  2026-12-11; `tasks/archive/2026/12/11/port-host-persisted-diversion-stack.md`).
 - [ ] **Personal overlay:** put a line in host `~/.ai-coding-conventions.personal.md`,
   `make shell`, and confirm the agent knows it (it's `@`-imported into the conventions).
 - [ ] **Makefile polish:** `make format` runs shfmt clean; `make image-export` writes a

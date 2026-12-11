@@ -421,9 +421,11 @@ The full working-method machinery is **ported and in use** (Phases 0–4, 2026-0
 - **cross-project conventions** — a lean, always-loaded `CLAUDE.md` baked at
   `~/.config/crush/CLAUDE.md` and registered as a `global-context-path` in `crushrc`
   (the reference docs + personal overlay pulled in via the `@`-import patch);
-- **diversion stack** — in-session only at `~/.config/crush/stack.md` (on the `--rm`
-  overlay; the session-end sweep folds still-open items into the task docs — decided
-  2026-09-03);
+- **diversion stack** — the host's `~/.config/crush/stack.md` (the client's own, not
+  runClaudeInContainer's), seeded if absent, mounted at the same container path and
+  `@`-imported by the baked `CLAUDE.md`, so it survives the `--rm` container and is in
+  context every session (decided 2026-12-11, reversing the 2026-09-03 in-session-only
+  design; `tasks/archive/2026/12/11/port-host-persisted-diversion-stack.md`);
 - **personal-overlay layering** — the everyday per-user customization path: the baked
   always-loaded `CLAUDE.md` (`~/.config/crush/CLAUDE.md`) `@`-imports
   `~/.config/crush/ai-coding-conventions.personal.md` (blank tracked default), over
