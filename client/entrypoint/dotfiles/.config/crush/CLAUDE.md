@@ -511,12 +511,13 @@ alternatives (read on demand): `~/.config/crush/reference/llm-overused-phrases.m
 
 ## Code conventions
 
-- **Python: follow the shared coding standard** — ruff-enforced tiers plus the judgment
-  calls ruff can't check (naming, expression/mutation rules, annotate-every-binding,
-  idioms). Read it **before** writing Python, including a throwaway `tasks/adhoc/`
-  script or a `tools/` tool: `~/.config/crush/reference/python-coding-standard.md`. A
-  project keeps only its own repo-specific Python invariants inline in its `CLAUDE.md`;
-  everything general lives in that shared doc.
+- **Python: follow the shared coding standard** — ruff-enforced tiers (shadowing a
+  builtin is an error: `A001`/`A002`/`A005`) plus the judgment calls ruff can't check
+  (naming, expression/mutation rules, annotate-every-binding, idioms). Read it
+  **before** writing Python, including a throwaway `tasks/adhoc/` script or a `tools/`
+  tool: `~/.config/crush/reference/python-coding-standard.md`. A project keeps only its
+  own repo-specific Python invariants inline in its `CLAUDE.md`; everything general
+  lives in that shared doc.
 - **Python deps in a container image: the venv copy wins, and lock everything.** In a
   container image, `pip install --force-reinstall` **every** Python package into
   `/venv`, even ones Fedora also ships as `python3-*`, and pin the whole resolved set
@@ -572,7 +573,8 @@ alternatives (read on demand): `~/.config/crush/reference/llm-overused-phrases.m
   (fixed-width types and `size_t`, manual one-owner memory and the free-once discipline,
   `snprintf`-over-`strncpy` buffers with Annex K `_s` and stack VLAs ruled out,
   undefined behavior and strict aliasing, prefer the language to the macro, the C23
-  `nullptr`/`[[...]]`/`_Generic` niceties). Read on demand:
+  `nullptr`/`[[...]]`/`_Generic` niceties, and an `#ifdef` that selects an
+  implementation inside each function's body). Read on demand:
   `~/.config/crush/reference/c-coding-standard.md`. Same split: repo-specific invariants
   stay inline. When modernizing an *existing* C tree (not writing new), also read
   `~/.config/crush/reference/c-modernization-sweep.md` — the preservation hazards (where

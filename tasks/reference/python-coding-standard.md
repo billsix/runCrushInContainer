@@ -130,6 +130,42 @@ controls: the package, tests, notebooks, `tools/` and the `tasks/adhoc/` scripts
 (William Emerison Six <billsix@gmail.com>, 2026-12-04; first applied in
 github.com/billsix/geometricalgebra, 433 commas in 91 files.)
 
+## Shadowing a builtin is an error (`A001`, `A002`, `A005`, `PLR1704`, `PLW2901`, `F402`)
+
+A name that hides a Python builtin (`list`, `id`, `type`, `input`, `format`) or rebinds
+a name the code still means is an error in every project of the maintainer's (William
+Emerison Six <billsix@gmail.com>, 2026-12-11). Add the rules to `extend-select` (or to
+`select` where the project lists every rule), next to the rest:
+
+```toml
+[tool.ruff.lint]
+extend-select = [
+  "A001",    # a variable shadows a builtin
+  "A002",    # a parameter shadows a builtin
+  "A005",    # a module is named like a standard-library module
+  "PLR1704", # a local rebinds a parameter
+  "PLW2901", # a loop variable is rebound in the loop body
+  "F402",    # a loop variable shadows an import
+]
+```
+
+- **Fix by renaming the local** (`list` → `values`, `id` → `identifier`, `input` →
+  `text`). The exceptions keep their name and carry a narrow `noqa` with the reason at
+  the site: a **public parameter** (renaming a keyword argument breaks callers; `A002`),
+  a name **dictated from outside** (a protocol method's parameter, a CLI flag mapped to
+  a parameter; see "An externally-defined name overrides the naming rules" below), and
+  an **existing public module** that `A005` flags (renaming it breaks importers; a
+  per-file ignore in `[tool.ruff.lint.per-file-ignores]` with a comment).
+- **Not checked, on purpose: a nested helper reusing its caller's names.** Ruff has no
+  rule for a name that hides an enclosing function's local or a module global (pylint's
+  `W0621` is not in ruff 0.17), and the house rule wants that shadowing where it is
+  deliberate ("When nesting, shadow deliberately, and verify the shadowing", under
+  "Inline a value used once" below). The maintainer kept that rule when this one was
+  added (2026-12-11).
+- `A003` (a class attribute or method named like a builtin, e.g. a dataclass field `id`)
+  and `A004` (an import shadowing a builtin) are not in the list: `A003` flags field
+  names that are part of a data model's interface.
+
 ## (b) Judgment calls — prose, because ruff can't check them
 
 ### Naming grammar (`N` enforces the *casing*; these are the parts it can't)

@@ -545,18 +545,55 @@ Worked example: github.com/billsix/spimulator
   `modernize-use-designated-initializers` reports nothing for C (clang-tidy 23), so it
   is no substitute. (Found 2026-11-14 in github.com/billsix/spimulator: three C23 passes
   had left 1082 positional table rows, because no tool listed them.)
+
 - **Zero-initialize with `{ }`** (C23; `{ 0 }` before C23) rather than
   `memset(&s, 0, sizeof s)` — it's checked by the type system and can't get the size
   wrong. (Note `memset`-zero is not guaranteed to produce a null pointer or a floating
   0.0 on exotic targets; `{ 0 }` is.)
+
 - **Reach for a real construct before a function-like macro** (SEI PRE00-C): an `enum`
   or a `const` for a constant, a `static inline` function for a small routine
   (type-checked, debuggable, no double-evaluation). When a macro is genuinely needed,
   parenthesize every parameter and the whole body, and never use an argument twice.
+
+- **When a macro selects between implementations, put the `#ifdef` inside each
+  function's body** (William Emerison Six <billsix@gmail.com>, 2026-12-11). Write the
+  function once, with its signature and comment, and let the conditional choose only the
+  body; do not wrap a run of whole functions in one `#ifdef … #else … #endif`. The two
+  versions of each operation then sit together, the signature cannot drift between them,
+  and a reader comparing them does not scroll between two places:
+
+  ```c
+  /* Wrong by default: each function written twice, in two blocks. */
+  #ifdef SOFTWARE_ALU
+  uint32_t arithmetic_and(uint32_t a, uint32_t b) { return alu_and(a, b); }
+  uint32_t arithmetic_or(uint32_t a, uint32_t b) { return alu_or(a, b); }
+  #else
+  uint32_t arithmetic_and(uint32_t a, uint32_t b) { return a & b; }
+  uint32_t arithmetic_or(uint32_t a, uint32_t b) { return a | b; }
+  #endif
+
+  /* Right: one definition each, the choice inside. */
+  uint32_t arithmetic_and(uint32_t a, uint32_t b) {
+  #ifdef SOFTWARE_ALU
+    return alu_and(a, b);
+  #else
+    return a & b;
+  #endif
+  }
+  ```
+
+  This is the default, not an absolute: context can call for the block form. Use it when
+  the configurations differ by whole platform files or modules (better still, one `.c`
+  per platform chosen by the build), when a function exists in only one configuration,
+  when the signatures or types differ between configurations, or for a run of
+  declarations that depend on one header being present.
+
 - **Use `_Generic` for type-generic interfaces** (C11) when you truly need to dispatch
   on argument type (the `tgmath.h` pattern):
   `#define absval(X) _Generic((X), int: abs, double: fabs)(X)`. It is the type-safe
   replacement for a macro that assumes one type.
+
 - **Assert invariants at compile time with `static_assert`** (C11; a keyword in C23,
   `_Static_assert` the older spelling):
   `static_assert(sizeof(void *) == 8, "64-bit only");`,
