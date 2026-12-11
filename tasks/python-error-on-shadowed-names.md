@@ -1,6 +1,7 @@
 # Python projects error when a name shadows another (Crush client)
 
-**Status:** proposed — waits on the runClaude task's answers
+**Status:** proposed — the runClaude task's questions are answered; waits on its rule
+landing
 
 **Priority:** 5
 

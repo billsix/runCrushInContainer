@@ -15,8 +15,8 @@ Mirror runClaude's new C rule (when a macro selects between implementations, put
 `#ifdef` inside each function's body by default, not around a run of whole functions)
 into the Crush client's baked `c-coding-standard.md`
 (`client/entrypoint/dotfiles/.config/crush/reference/`), and into the baked
-`cpp-coding-standard.md` too if the runClaude task's question 1 says yes. Done = the
-baked copies match runClaude's wording.
+`cpp-coding-standard.md` too (the runClaude task's decision 1). Done = the baked copies
+match runClaude's wording.
 
 ## Plan
 
