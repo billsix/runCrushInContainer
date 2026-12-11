@@ -59,6 +59,17 @@ mdformat without `--number` renumbers every ordered list to `1.`, and without
 - **One config file**: `.mdformat.toml` at the repo root (`wrap = 88`, `number = true`,
   and `[plugin.tables] compact_tables = true`), so `make format` and a hand run agree,
   as the line-length rule in the conventions requires.
+- **Every project carries its own copy, because mdformat has no global configuration.**
+  For each file, mdformat 0.7.22 reads the first `.mdformat.toml` in that file's
+  directory or a parent (`mdformat/_conf.py`, `read_toml_opts`); there is no `~/.config`
+  or system-wide file. Without one it uses its defaults, `wrap = "keep"` and
+  `number = false`, so long lines stay as written and every ordered list is renumbered
+  to `1.`, with no warning. A project mounted at `/work` (the Crush client) or `/<name>`
+  has no parent directory holding one. Passing `--wrap 88 --number` on the command line
+  instead would put the setting in every invocation (`make format`, a hand run, an
+  editor) rather than one file. As of 2026-12-11 every project of the maintainer's that
+  runs mdformat has the file
+  (`tasks/archive/2026/12/11/mdformat-config-per-project.md`).
 - Its quirk, zero-padded numbers in long ordered lists, is cosmetic and renders the
   same.
 
