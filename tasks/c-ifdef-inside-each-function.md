@@ -1,28 +1,22 @@
 # C: an `#ifdef` goes inside each function's body by default (Crush client)
 
-**Status:** proposed — waits on the runClaude task
+**Created and completed:** 2026-12-11 (William Emerison Six <billsix@gmail.com>).
+**Canonical:** github.com/billsix/runClaudeInContainer
+`tasks/archive/2026/12/11/c-ifdef-inside-each-function.md`.
 
-**Priority:** 4
+## What this did
 
-**Difficulty:** 1
+Mirrored runClaude's new rule (when a macro selects between implementations, the
+`#ifdef` goes inside each function's body by default, not around a run of whole
+functions):
 
-**Created:** 2026-12-11 (William Emerison Six <billsix@gmail.com>). **Canonical:**
-github.com/billsix/runClaudeInContainer `tasks/c-ifdef-inside-each-function.md`.
+- `c-coding-standard.md` and `cpp-coding-standard.md` copied from runClaude, byte for
+  byte, into both `tasks/reference/` and the baked
+  `client/entrypoint/dotfiles/.config/crush/reference/` (all four were identical to
+  runClaude's `master` before the copy).
+- `client/entrypoint/dotfiles/.config/crush/CLAUDE.md`: the C bullet names the rule.
 
-## BLUF
+## Verification
 
-Mirror runClaude's new C rule (when a macro selects between implementations, put the
-`#ifdef` inside each function's body by default, not around a run of whole functions)
-into the Crush client's baked `c-coding-standard.md`
-(`client/entrypoint/dotfiles/.config/crush/reference/`), and into the baked
-`cpp-coding-standard.md` too (the runClaude task's decision 1). Done = the baked copies
-match runClaude's wording.
-
-## Plan
-
-1. After the runClaude task lands, copy its wording.
-2. Run `client/entrypoint/format.sh` in the `crushcontainer` image; stage.
-
-## Open questions
-
-None of its own: it takes the runClaude answers.
+`client/entrypoint/format.sh` passed in the `crushcontainer` image; the four copies
+match runClaude's (`cmp`).

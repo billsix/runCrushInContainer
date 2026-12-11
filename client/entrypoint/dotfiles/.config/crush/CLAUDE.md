@@ -572,7 +572,8 @@ alternatives (read on demand): `~/.config/crush/reference/llm-overused-phrases.m
   (fixed-width types and `size_t`, manual one-owner memory and the free-once discipline,
   `snprintf`-over-`strncpy` buffers with Annex K `_s` and stack VLAs ruled out,
   undefined behavior and strict aliasing, prefer the language to the macro, the C23
-  `nullptr`/`[[...]]`/`_Generic` niceties). Read on demand:
+  `nullptr`/`[[...]]`/`_Generic` niceties, and an `#ifdef` that selects an
+  implementation inside each function's body). Read on demand:
   `~/.config/crush/reference/c-coding-standard.md`. Same split: repo-specific invariants
   stay inline. When modernizing an *existing* C tree (not writing new), also read
   `~/.config/crush/reference/c-modernization-sweep.md` — the preservation hazards (where

@@ -573,6 +573,11 @@ errors, not input validation; an invariant violation is a bug, a bad input is an
   `constexpr` function is still callable at run time, so there is no cost to adding it.
   Replaces `#define` for every numeric or string constant (EC++ Item 2) — the one
   `#define` that stays is a token used in preprocessor string concatenation.
+- **When a macro selects between implementations, put the `#ifdef` inside each
+  function's body**, not around a run of whole functions: the rule, its example and its
+  exceptions are the C standard's (`c-coding-standard.md`, "Structs, constants, and the
+  preprocessor"), and they apply unchanged to C++ (William Emerison Six
+  <billsix@gmail.com>, 2026-12-11).
 - **`noexcept` when a function will never throw** (EMC++ 14, `F.6`): move operations,
   swap, destructors (implicitly), leaf functions over trivially-copyable data. It is
   part of the interface — callers and `std::vector` optimise on it — so don't add it to
