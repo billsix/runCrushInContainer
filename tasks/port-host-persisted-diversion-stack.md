@@ -1,6 +1,6 @@
 # Port the diversion stack as runClaudeInContainer runs it: on the host, loaded every session
 
-**Status:** proposed — needs go-ahead (four open questions)
+**Status:** in progress (decisions recorded 2026-12-11)
 
 **Priority:** 3
 
@@ -11,7 +11,7 @@ Crush session the other day there was no stack file from the host, while the
 runClaudeInContainer sandbox has one).
 
 **Supersedes:** `tasks/force-read-diversion-stack-on-session-load.md` (its force-read is
-step 3 here; open question 4 decides whether to archive it).
+step 3 here; decision 4 archives it with this one).
 
 **Reverses:** `tasks/archive/2026/09/03/stack-in-session-only-harvest-at-sweep.md`, the
 maintainer's 2026-09-03 decision that the stack is in-session only. This task records
@@ -66,8 +66,8 @@ Facts that shape the port:
 ## Plan
 
 01. **`client/Makefile`:** replace the "Diversion stack" comment with a `STACK_MOUNT`
-    that, at parse time, creates the host file per open question 1 if absent, seeds it
-    with runClaude's starter (`# Work stack`, the read-bottom-up line, the three section
+    that, at parse time, creates the host file per decision 1 if absent, seeds it with
+    runClaude's starter (`# Work stack`, the read-bottom-up line, the three section
     headers), and mounts it at `/root/.config/crush/stack.md` (`:z`, like
     `PERSONAL_MOUNT`); add `$(STACK_MOUNT)` to the `shell` run flags next to
     `$(PERSONAL_MOUNT)`, and to `shell-exec` if it carries the personal mount. Update
@@ -75,8 +75,8 @@ Facts that shape the port:
 02. **Bake a blank default** `client/entrypoint/dotfiles/.config/crush/stack.md` (the
     starter text), as the personal overlay has, so a bare `podman run` without the mount
     still resolves the import.
-03. **Load it every session** per open question 2: an `@~/.config/crush/stack.md` line
-    next to the personal-overlay import at the end of the baked `CLAUDE.md`, or a second
+03. **Load it every session** per decision 2: an `@~/.config/crush/stack.md` line next
+    to the personal-overlay import at the end of the baked `CLAUDE.md`, or a second
     `option global-context-path` in `client/entrypoint/crushrc`.
 04. **Baked `CLAUDE.md`:** rewrite "The diversion stack" section: persisted on the host,
     loaded every session, reconcile it at session start before other work, sections as
@@ -100,25 +100,17 @@ Facts that shape the port:
 09. **Verify:** `make -n shell` shows the mount; `make -C client image`; in a session,
     `/stack-push` something, exit, `make shell` again, and ask "what is on the diversion
     stack?" without opening a file. The answer must name the pushed entry.
-10. Done-record, and archive this task and (per question 4) the superseded one.
+10. Done-record, and archive this task and (decision 4) the superseded one.
 
-## Open questions
+## Decisions
 
-1. **Which host file?** (a) a Crush-only stack at host `~/.config/crush/stack.md`, or
-   (b) the same host file runClaudeInContainer uses, `~/.claude/stack.md`, mounted into
-   this client too, so both agents share one trail? Recommended: (a). With (b), two
-   agents on one host could write the same file at once, and the Claude stack is about
-   4k tokens that every 64k Crush session would carry.
-2. **How to load it:** (a) an `@~/.config/crush/stack.md` line in the baked `CLAUDE.md`,
-   the same mechanism runClaude uses and the one this client already uses for the
-   personal overlay, or (b) a second `option global-context-path` in `crushrc`, which
-   the superseded task recommended because it needs no patch? Recommended: (a), since
-   the overlay already depends on the patch and one mechanism keeps the always-loaded
-   list in one file.
-3. **Context cap:** if `measure_context.py` shows the stack pushing the preseeded set
-   past a set fraction of the 64k window, should the session-start step warn and ask for
-   a trim? Recommended: no cap; rely on the "keep it small" rule and record the measured
-   size here.
-4. **The superseded task:** archive
-   `tasks/force-read-diversion-stack-on-session-load.md` as superseded by this one when
-   this one is done? Recommended: yes.
+William Emerison Six <billsix@gmail.com>, 2026-12-11, answering the four questions:
+
+1. **Host file: the client gets its own**, host `~/.config/crush/stack.md`, not the
+   runClaudeInContainer one. Two agents on one host never write the same file, and the
+   Claude stack does not load into every Crush session.
+2. **Loading: an `@~/.config/crush/stack.md` line in the baked `CLAUDE.md`**, the
+   mechanism runClaude and this client's personal overlay already use.
+3. **No context cap.** The "keep it small" rule governs; the measured size is recorded
+   here.
+4. **The superseded task is archived** with this one.
