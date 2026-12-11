@@ -3,8 +3,8 @@
 How the maintainer's projects keep lines to a soft maximum (about 88 columns)
 automatically, per file type, and where the exceptions are. States what was measured on
 2026-12-02; mirrored byte-identically in github.com/billsix/runCrushInContainer.
-Produced by `tasks/soft-line-length-limit-automation.md` (archived on completion); the
-rollout is `tasks/soft-line-length-rollout.md`.
+Produced by `tasks/archive/2026/12/02/soft-line-length-limit-automation.md`; the rollout
+is `tasks/archive/2026/12/03/soft-line-length-rollout.md`.
 
 ## L0
 
