@@ -61,9 +61,10 @@ Before writing or reviewing Python here, read ~/.claude/reference/python-coding-
 ```
 
 Line-length and formatting rules can ride the same files
-(`tasks/soft-line-length-limit-automation.md` compares this with formatter-based
-enforcement: a rule tells the agent what to write; only a formatter or hook rewrites a
-file). Crush has no path-scoped rules; runCrush keeps the prose triggers.
+(`tasks/archive/2026/12/02/soft-line-length-limit-automation.md` compares this with
+formatter-based enforcement: a rule tells the agent what to write; only a formatter or
+hook rewrites a file). Crush has no path-scoped rules; runCrush keeps the prose
+triggers.
 
 ## Deny rules (adopt)
 
