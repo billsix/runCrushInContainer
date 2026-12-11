@@ -8,7 +8,8 @@ runClaudeInContainer sandbox had one; the agent did it on branch
 **Reversed:** `tasks/archive/2026/09/03/stack-in-session-only-harvest-at-sweep.md`, the
 maintainer's 2026-09-03 decision that the stack is in-session only.
 
-**Superseded:** `tasks/force-read-diversion-stack-on-session-load.md`, archived with
+**Superseded:**
+`tasks/archive/2026/12/11/force-read-diversion-stack-on-session-load.md`, archived with
 this one; its force-read became step 3 below.
 
 ## Where the two repositories differed

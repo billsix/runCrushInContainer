@@ -1,6 +1,10 @@
 # Force the diversion stack to load at session start (mirror the runClaude fix)
 
-**Status:** proposed — needs go-ahead (do NOT implement yet; maintainer, 2026-09-04)
+**Status:** superseded 2026-12-11 by
+`tasks/archive/2026/12/11/port-host-persisted-diversion-stack.md`, which did its
+force-read (an `@`-import in the baked `CLAUDE.md`, the maintainer's choice over this
+task's `global-context-path` recommendation) and the host mount its 2026-09-10 note said
+was missing. Kept as written below.
 
 **Priority:** 4
 
