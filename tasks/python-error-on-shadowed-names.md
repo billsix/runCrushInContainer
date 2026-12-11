@@ -1,29 +1,26 @@
-# Python projects error when a name shadows another (Crush client)
+# Python projects error when a name shadows a builtin (Crush client)
 
-**Status:** proposed — the runClaude task's questions are answered; waits on its rule
-landing
+**Created and completed:** 2026-12-11 (William Emerison Six <billsix@gmail.com>).
+**Canonical:** github.com/billsix/runClaudeInContainer
+`tasks/archive/2026/12/11/python-error-on-shadowed-names.md` (the decisions, what ruff
+can check, and the project sweep).
 
-**Priority:** 5
+## What this did
 
-**Difficulty:** 2
+Mirrored runClaude's new Python rule (`A001`, `A002`, `A005`, `PLR1704`, `PLW2901`,
+`F402` in each project's ruff `extend-select`; a nested helper reusing its caller's
+names stays allowed):
 
-**Created:** 2026-12-11 (William Emerison Six <billsix@gmail.com>). **Canonical:**
-github.com/billsix/runClaudeInContainer `tasks/python-error-on-shadowed-names.md` holds
-the rule's open questions, what ruff can and cannot check, and the project sweep.
+- `python-coding-standard.md` copied from runClaude, byte for byte, into
+  `tasks/reference/` and the baked
+  `client/entrypoint/dotfiles/.config/crush/reference/`.
+- `client/entrypoint/dotfiles/.config/crush/CLAUDE.md`: the Python bullet names the
+  rule.
 
-## BLUF
+No house checker was added (the maintainer chose ruff alone), so there was no tool to
+mirror.
 
-Mirror the runClaude rule into the Crush client's baked Python standard,
-`client/entrypoint/dotfiles/.config/crush/reference/python-coding-standard.md`, and into
-`tasks/reference/` if a repo copy exists, plus any house checker the runClaude task adds
-(mirrored byte-identically, like `check_local_annotations.py`). Done = the baked
-standard matches runClaude's wording and any new tool is mirrored.
+## Verification
 
-## Plan
-
-1. After the runClaude task settles its four open questions and lands, copy its rule.
-2. Run `client/entrypoint/format.sh` in the `crushcontainer` image; stage.
-
-## Open questions
-
-None of its own: this task takes the runClaude answers unchanged.
+`client/entrypoint/format.sh` passed in the `crushcontainer` image; both copies match
+runClaude's (`cmp`).
