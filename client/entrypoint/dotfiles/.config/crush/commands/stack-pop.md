@@ -12,7 +12,8 @@ Steps:
    (`/archive-task`): the done-record rewrite is staged with the work now, recording
    *why* it is complete, not just flipping a status line. The move into `tasks/archive/`
    waits for the work commit; until that exists, the move is owed, so record it in the
-   task's `Status` (the stack itself does not survive the session).
+   task's `Status` and in the stack's "Owed to the maintainer" section rather than
+   losing it with this entry.
 
 3. **Remove the TOP entry** from `~/.config/crush/stack.md`.
 

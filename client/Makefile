@@ -12,7 +12,7 @@
 #    make shell PROJECT=/path/app  mount a specific project at /work instead of CWD
 #
 #  The conventions machinery (baked CLAUDE.md + reference docs, slash commands, personal
-#  overlay mount, in-session diversion stack) is ported and baked — see ../CLAUDE.md "What's
+#  overlay mount, host-mounted diversion stack) is ported and baked — see ../CLAUDE.md "What's
 #  in use". No auth plumbing, on purpose: the endpoint is a local, keyless llama-server
 #  behind SSH.
 # ============================================================================
@@ -224,11 +224,16 @@ PERSONAL_MOUNT := $(shell touch $(PERSONAL_FILE) 2>/dev/null; echo "-v $(PERSONA
 PERSONAL_TEMPLATE_FILE := $(HOME)/.ai-coding-conventions.personal.template.md
 PERSONAL_MOUNT += $(shell touch $(PERSONAL_TEMPLATE_FILE) 2>/dev/null; echo "-v $(PERSONAL_TEMPLATE_FILE):/root/.config/crush/ai-coding-conventions.personal.template.md:z")
 
-# Diversion stack: intentionally NOT mounted or created on the host. It is IN-SESSION only
-# (a within-session depth gauge), so it lives on the ephemeral --rm overlay at
-# /root/.config/crush/stack.md and dies with the container. Its cross-session value — what
-# work is still in flight and why — is harvested into the task / reference docs by the
-# session-end sweep (see .config/crush/CLAUDE.md), which is the part that persists.
+# Diversion stack (UNCONDITIONAL): the host's ~/.config/crush/stack.md, mounted over the baked
+# starter. The baked conventions CLAUDE.md `@`-imports it, so it is in context from the first
+# message and survives the --rm container. The client's own file, not runClaudeInContainer's
+# ~/.claude/stack.md: two agents never write one file, and the Claude stack never fills a 64k
+# window (tasks/archive/2026/12/11/port-host-persisted-diversion-stack.md). Created and seeded
+# at parse time if absent, like PERSONAL_MOUNT, because a missing @-import target stays literal
+# text. \043 is printf's octal for '#', which would start a make comment here.
+STACK_DIR := $(HOME)/.config/crush
+STACK_FILE := $(STACK_DIR)/stack.md
+STACK_MOUNT := $(shell mkdir -p $(STACK_DIR) && { [ -f $(STACK_FILE) ] || printf '\043 Work stack\n\nRead BOTTOM-up: the bottom of each descent names its root purpose. Empty for now.\n' > $(STACK_FILE); }; echo "-v $(STACK_FILE):/root/.config/crush/stack.md:z")
 
 # Nested podman (opt-in: `make shell NESTED_PODMAN=1`): run podman INSIDE the client so Crush can
 # build/run a project's own containers nested (make image/run/shell for container-per-project repos).
@@ -375,6 +380,7 @@ SHELL_RUN_FLAGS = \
 		$(GITCONFIG_MOUNT) \
 		$(VIMRC_MOUNT) \
 		$(PERSONAL_MOUNT) \
+		$(STACK_MOUNT) \
 		$(NESTED_PODMAN_FLAGS) \
 		$(KVM_FLAGS) \
 		$(EXTRA_PODMAN_FLAGS) \

@@ -1,9 +1,12 @@
 We are about to divert from what we're working on. Push the CURRENT work onto the stack
 so it isn't lost, then start on `$DIVERSION`.
 
-The stack file is `~/.config/crush/stack.md`. Create it if missing, with the header
-`# Work stack` and one section, `## Active diversion chain` (the stack lives for this
-session only, so it holds no cross-session handoff sections).
+The stack file is `~/.config/crush/stack.md` (the host file, mounted by the client
+Makefile, so it outlives this session). Create it if missing, with the header
+`# Work stack`, and add any of these sections it lacks: `## Active diversion chain`,
+`## Owed to the maintainer — branch merges / git state` and
+`## Waiting on the maintainer — passive, easy to forget`. Entries go in **Active
+diversion chain**; the other two sections are not touched by this command.
 
 Steps:
 

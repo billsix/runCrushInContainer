@@ -19,7 +19,7 @@ Token counts are Crush's own estimate, ``skills.ApproxTokenCount`` =
 
 Usage (from anywhere; paths are resolved from this file)::
 
-    python3 tools/measure_context.py [PROJECT_DIR ...] [--overlay FILE]
+    python3 tools/measure_context.py [PROJECT_DIR ...] [--overlay FILE] [--stack FILE]
         [--window TOKENS ...] [--tokenize-url URL] [--sections N]
 
 With no PROJECT_DIR it reports only the global layer, which every session pays.
@@ -45,6 +45,7 @@ BAKED_CRUSH_CONFIG: pathlib.Path = (
     CLIENT_DIR / "entrypoint" / "dotfiles" / ".config" / "crush"
 )
 OVERLAY_NAME: str = "ai-coding-conventions.personal.md"
+STACK_NAME: str = "stack.md"
 
 CONTAINER_HOME: pathlib.PurePosixPath = pathlib.PurePosixPath("/root")
 CONTAINER_CRUSH_CONFIG: pathlib.PurePosixPath = CONTAINER_HOME / ".config" / "crush"
@@ -450,6 +451,17 @@ def default_overlay() -> pathlib.Path:
     )
 
 
+def default_stack() -> pathlib.Path:
+    """The diversion stack ``make shell`` mounts, as seen from where this runs.
+
+    Returns:
+        pathlib.Path: the host stack (``~/.config/crush/stack.md``, which the client
+        Makefile creates on its first run), or the baked starter.
+    """
+    host: pathlib.Path = pathlib.Path.home() / ".config" / "crush" / STACK_NAME
+    return host if host.is_file() else BAKED_CRUSH_CONFIG / STACK_NAME
+
+
 def main(argv: Sequence[str]) -> int:
     """Print the preseeded-context report.
 
@@ -464,6 +476,7 @@ def main(argv: Sequence[str]) -> int:
     )
     parser.add_argument("projects", nargs="*", type=pathlib.Path)
     parser.add_argument("--overlay", type=pathlib.Path, default=default_overlay())
+    parser.add_argument("--stack", type=pathlib.Path, default=default_stack())
     parser.add_argument("--window", type=int, action="append", default=[])
     parser.add_argument("--tokenize-url")
     parser.add_argument("--sections", type=int, default=12)
@@ -480,6 +493,7 @@ def main(argv: Sequence[str]) -> int:
     )
     base_mounts: tuple[tuple[pathlib.PurePosixPath, pathlib.Path], ...] = (
         (CONTAINER_CRUSH_CONFIG / OVERLAY_NAME, args.overlay),
+        (CONTAINER_CRUSH_CONFIG / STACK_NAME, args.stack),
         (CONTAINER_CRUSH_CONFIG, BAKED_CRUSH_CONFIG),
     )
     template: str = (
@@ -507,7 +521,8 @@ def main(argv: Sequence[str]) -> int:
 
     method: str = "llama-server /tokenize" if args.tokenize_url else "(bytes + 3) / 4"
     print(f"Crush preseeded context, before the first prompt. Tokens: {method}.")
-    print(f"Overlay: {args.overlay}\n")
+    print(f"Overlay: {args.overlay}")
+    print(f"Stack: {args.stack}\n")
     print("Every session (global layer):")
     print_table(global_rows)
     print(f"  = {global_tokens:,} tokens   {percent_line(global_tokens, windows)}\n")

@@ -107,7 +107,8 @@ with no container, network or Crush build, so the numbers can be re-checked afte
 edit to a conventions file:
 
 ```sh
-python3 tools/measure_context.py [PROJECT_DIR ...] [--overlay FILE] [--window TOKENS ...] \
+python3 tools/measure_context.py [PROJECT_DIR ...] [--overlay FILE] [--stack FILE] \
+    [--window TOKENS ...] \
     [--tokenize-url http://127.0.0.1:8080] [--sections N]
 ```
 
@@ -125,7 +126,11 @@ What it models, and where each rule comes from:
 - **Container paths:** `/root/.config/crush/` maps to the baked
   `client/entrypoint/dotfiles/.config/crush/`, except the personal overlay, which maps
   to `--overlay`. The default is the host file `make shell` mounts
-  (`~/.ai-coding-conventions.personal.md`), or a sandbox's copy at `~/.claude/`.
+  (`~/.ai-coding-conventions.personal.md`), or a sandbox's copy at `~/.claude/`; and the
+  diversion stack, which maps to `--stack`, by default the host's
+  `~/.config/crush/stack.md` when it exists, else the baked starter (24 tokens). A 9.4
+  KB stack, the size runClaudeInContainer's reached on 2026-12-11, costs about 2,350
+  tokens, 4% of a 64k window.
 - **Fixed parts:** the base template is read from the vendored `coder.md.tpl`. Tool
   schemas (8,000), skills XML (304) and git status (650) exist only at run time, so they
   come from the 2026-09-13 CTXDBG run above. Re-measure them with the patch after a

@@ -112,13 +112,13 @@ Three environments are in play; label instructions so it's unambiguous:
 ## What's ported / in use
 
 The full runClaudeInContainer working-method machinery is ported and in use
-(task/reference-doc systems, always-loaded conventions + personal overlay, in-session
-diversion stack, 14 slash commands, `make shell-exec`, nested podman, seventeen local
-Crush patches, no-telemetry/no-phone-home). The full inventory with per-item detail, and
-what was deliberately NOT ported, is in `tasks/reference/architecture.md` § "Conventions
-machinery — ported" / "Ported machinery inventory". The egress patch/flag system and the
-213-Go-dep dependency network audit are in `tasks/reference/architecture.md` and
-`tasks/reference/dependency-network-audit.md`.
+(task/reference-doc systems, always-loaded conventions + personal overlay, a
+host-mounted diversion stack loaded every session, 14 slash commands, `make shell-exec`,
+nested podman, seventeen local Crush patches, no-telemetry/no-phone-home). The full
+inventory with per-item detail, and what was deliberately NOT ported, is in
+`tasks/reference/architecture.md` § "Conventions machinery — ported" / "Ported machinery
+inventory". The egress patch/flag system and the 213-Go-dep dependency network audit are
+in `tasks/reference/architecture.md` and `tasks/reference/dependency-network-audit.md`.
 
 `tasks/reference/` also carries **mirrored copies of runClaude's SHARED, VENDORED tool
 scripts** (not just docs) — `check_local_annotations.py` (the Python

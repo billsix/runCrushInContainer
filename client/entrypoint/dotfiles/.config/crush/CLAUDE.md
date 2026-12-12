@@ -481,15 +481,21 @@ yourself** (don't wait to be asked): push the current work before chasing someth
 discovered mid-task, pop when done, surface drift unprompted ("we're 4 diversions deep;
 the root purpose was X"). Two things must survive a push: the concrete next action, and
 every unanswered question verbatim. When a deep-in-the-weeds choice comes up, check it
-against the root purpose and say so if the tangent has grown out of proportion.
+against the root purpose and say so if the tangent has grown out of proportion. Drop an
+entry only with my say-so, recording why.
 
-**The stack is IN-SESSION only.** It lives on the ephemeral `--rm` overlay at
-`~/.config/crush/stack.md` and is **discarded when the container exits** — nothing
-mounts or persists it (that's deliberate; its purpose is the within-session depth
-gauge). What needs to survive a session is not the raw stack but *what work is still in
-flight and why*, and that gets folded into the task / reference docs by the
-**session-end sweep** (see "Ending a session"). So don't rely on the stack across
-sessions — rely on the task docs it fed.
+**The stack persists across sessions and is loaded into every one.** It is the host's
+`~/.config/crush/stack.md`, mounted by the client Makefile, and `@`-imported at the end
+of this file, so its contents are in front of you from the first message. **At session
+start, check it against reality and reconcile it before other work:** if the live thread
+it names is not what we are doing, push the real thread, move the stale one to a task
+doc (paused or deferred work lives in `tasks/`, not the stack), and say so in one line.
+It has three sections: **Active diversion chain** (the trail), **Owed to the maintainer
+— branch merges / git state**, and **Waiting on the maintainer — passive, easy to
+forget**. Keep it small: it is paid in every session's context window, so it points at
+task docs and never holds a task log. Slash commands (`/stack-push`, `/stack`,
+`/stack-pop`, `/stack-drop`) are manual overrides. Full rationale and mechanics:
+`~/.config/crush/reference/diversion-stack-and-scope.md`.
 
 ## Keep the original goal in sight
 
@@ -868,19 +874,14 @@ tests silently — so run the actual format/type-check gate, the same `make` tar
 workflows invoke, not just the tests. Auto-fixes (`ruff --fix`/format) mutate files;
 stage them. Say so explicitly if a gate can't run here rather than skipping it silently.
 
-**Consult the diversion stack as part of the sweep.** The stack is in-session only (it
-dies with the `--rm` container), so the sweep is where its content is preserved: read
-`~/.config/crush/stack.md`, and for **any still-open diversion**, fold what work remains
-and why into the relevant task doc (or a reference doc, for durable knowledge) — the
-concrete next action and any unanswered questions verbatim. That is how the in-flight
-state survives the session; the stack file itself does not. **Keep the stack lean as you
-go — it is a depth gauge + handoff, never a task log:** completed-work narration belongs
-in git + `tasks/archive/`, and open/blocked/proposed work is a task doc found by
-scanning each repo's `tasks/`, not a stack entry. (Same principle as
-runClaudeInContainer's sweep, adapted to the two stacks' lifetimes: there the stack
-persists on the host and the sweep trims it to pointers — harvesting durable detail into
-task/reference docs and deleting done narration — whereas here it is in-session, so the
-sweep harvests it before the `--rm` container discards it.)
+**Trim the diversion stack (`~/.config/crush/stack.md`) back to pointers** — it is
+`@`-imported every session, so a bloated stack is paid every turn. It is a depth gauge
+and cross-session handoff, never a task log: harvest any durable detail into the
+relevant task or reference doc, then delete completed-work narration (that record lives
+in git and `tasks/archive/`). Keep only the active diversion chain, owed git-state
+handoffs not captured in a task doc (branch merges), and passive maintainer-waits; open,
+proposed, blocked or deferred work is a task doc found by scanning each repo's `tasks/`,
+not a stack entry.
 
 ## Repo audits
 
@@ -941,6 +942,12 @@ resolved, **remove** it (the history lives in git and archived tasks), don't lea
 struck-through.
 
 ______________________________________________________________________
+
+The diversion stack below is in context from the first message (see "The diversion
+stack"). The baked default is a starter; the client Makefile mounts the host's
+`~/.config/crush/stack.md` over it.
+
+@~/.config/crush/stack.md
 
 The personal overlay below is the per-user layer (identity, project→URL map, standing
 authorizations). The baked default is blank; the client Makefile mounts the host's

@@ -68,10 +68,10 @@ Steps:
 10. **Move the file — only once the work commit exists.** The archive move is its own
     commit (commit 3), after the work commit, never bundled into it. If `git log` does
     not yet show the work commit (the maintainer makes it by default), **stop here**:
-    say the move is owed, record it in the task's `Status` (the stack is in-session
-    only), and do steps 10–11 later. Once it exists, `git mv` the file — never a plain
-    `mv`, which leaves the old path tracked-deleted and the new one untracked. Outside a
-    git repo, `mv` is fine.
+    say the move is owed, record it in the task's `Status` (or the stack), and do steps
+    10–11 later. Once it exists, `git mv` the file — never a plain `mv`, which leaves
+    the old path tracked-deleted and the new one untracked. Outside a git repo, `mv` is
+    fine.
 11. **Triage the task's ad-hoc scripts — promote or remove** (per the "Ad-hoc scripts"
     convention in `~/.config/crush/CLAUDE.md`). If `tasks/adhoc/$SLUG/` exists, go
     through each script and decide:

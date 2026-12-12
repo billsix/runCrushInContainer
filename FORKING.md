@@ -51,7 +51,9 @@ without conflicts.
    added. Long material the overlay only needs now and then can go in
    `~/.ai-coding-conventions.personal.template.md`, mounted beside it at
    `~/.config/crush/ai-coding-conventions.personal.template.md` and not `@`-imported, so
-   it costs no context until the overlay says to read it.
+   it costs no context until the overlay says to read it. The diversion stack needs no
+   setup: the first `make shell` creates `~/.config/crush/stack.md` on your host with a
+   starter, and every session loads it.
 
 4. **Your dotfiles.** Replace `client/entrypoint/dotfiles/.extrabashrc` (prompt/aliases)
    with your own.
