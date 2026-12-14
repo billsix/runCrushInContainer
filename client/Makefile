@@ -148,6 +148,16 @@ EXTRA_PODMAN_FLAGS ?=
 # EXTRA_MOUNTS is the old name, still accepted (it is appended after EXTRA_PODMAN_FLAGS).
 EXTRA_MOUNTS ?=
 
+# Push credentials never enter the container: the maintainer pushes from the host, an agent
+# never does (github.com/billsix/runClaudeInContainer tasks/reference/git-workflow-conventions.md,
+# "Pushing is mine"). The first recipe line of shell and shell-exec: refuse
+# EXTRA_PODMAN_FLAGS/EXTRA_MOUNTS that name an ssh-agent socket (by name, by the usual socket
+# paths, or by the host's own $SSH_AUTH_SOCK value, since the shell expands $SSH_AUTH_SOCK before
+# make sees it) or anything under ~/.ssh. entrypoint/shell.sh refuses the same inside. The
+# launchers' tunnel ssh runs on the host and is not affected.
+PUSH_CREDENTIAL_PATTERNS := SSH_AUTH_SOCK ssh-agent /agent. S.gpg-agent.ssh keyring/ssh .ssh $(SSH_AUTH_SOCK)
+NO_PUSH_CREDENTIALS = $(if $(strip $(foreach p,$(PUSH_CREDENTIAL_PATTERNS),$(findstring $(p),$(EXTRA_PODMAN_FLAGS) $(EXTRA_MOUNTS)))),$(error refusing: EXTRA_PODMAN_FLAGS/EXTRA_MOUNTS name an ssh-agent socket or ~/.ssh. No push credential enters a container; push from the host (tasks/reference/container-file-layout.md, "What is never mounted")))
+
 # --network=host (Linux) so 127.0.0.1:8080 in the container is the host's SSH-forwarded
 # port. This is why the client is Linux-only for now.
 NET_FLAGS ?= --network=host
@@ -412,6 +422,7 @@ SHELL_EXEC_ARGS = -c 'cd $(REPO_MOUNT) && $(if $(CMD),$(CMD),exec bash $(SCRIPT)
 # task nested-store-cleanup-permission-denied.md.
 .PHONY: shell
 shell: ## run Crush in an ephemeral container; mounts PROJECT at /work (NESTED_PODMAN=1 for podman-in-podman; NESTED_PODMAN_STORE=tmpfs for the RAM store vs the default ephemeral disk dir). Run 'make image' first.
+	$(NO_PUSH_CREDENTIALS)
 	@STORE=""; \
 	if [ "$(NESTED_PODMAN)" = "1" ] && [ "$(NESTED_PODMAN_STORE)" = "dir" ]; then \
 	  mkdir -p "$(NESTED_PODMAN_STORE_BASE)"; \
@@ -432,6 +443,7 @@ REQUIRE_IMAGE = @$(CONTAINER_CMD) image exists $(CONTAINER_NAME) || \
 
 shell-exec: ## run a script/command in the container env (no TTY): make shell-exec SCRIPT=path | CMD='...' (run 'make image' first)
 	$(if $(strip $(SCRIPT)$(CMD)),,$(error usage: make shell-exec SCRIPT=<path under PROJECT> | CMD="..."))
+	$(NO_PUSH_CREDENTIALS)
 	$(REQUIRE_IMAGE)
 	@STORE=""; \
 	if [ "$(NESTED_PODMAN)" = "1" ] && [ "$(NESTED_PODMAN_STORE)" = "dir" ]; then \

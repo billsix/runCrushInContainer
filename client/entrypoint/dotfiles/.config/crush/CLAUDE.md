@@ -142,11 +142,11 @@ the project's `CLAUDE.md`, `README`, the pertinent `tasks/reference/` doc, and, 
 repo with a `CHANGELOG.md`, its `[Unreleased]` entry for anything a pin-bumping consumer
 would notice — alongside the code and stage them together, so staged = complete handoff,
 docs included (unit-scoped only; the full always-read re-read stays the session-end
-sweep's job). Don't commit or push unless I ask in that moment. Don't keep asking "want
-me to commit?" — stage, report, move on. To learn what happened earlier, **read the git
-history** rather than asking. (When I explicitly authorize committing for a long
-unattended task: quick-save commits as you go, then squash to one-commit-per-task at the
-end.)
+sweep's job). Don't commit unless I ask in that moment, and never push (next section).
+Don't keep asking "want me to commit?" — stage, report, move on. To learn what happened
+earlier, **read the git history** rather than asking. (When I explicitly authorize
+committing for a long unattended task: quick-save commits as you go, then squash to
+one-commit-per-task at the end.)
 
 **Before squashing, harvest the commit history into the task doc.** When I say I'm going
 to squash, first walk **every commit in the unpushed range** (`<upstream>..HEAD`; find
@@ -182,6 +182,22 @@ and fold all three in. **Decide whether the task is actually *done* from those
 artifacts** (the diff, the passing gate output, the sibling-task boundaries), not from a
 recollection that you finished it — a sibling task can look done from memory while its
 real scope is untouched.
+
+## Pushing is mine: no push credential ever enters a container
+
+**I push, from the host, with my own key; a coding agent never pushes on my behalf, and
+no container is ever given the means to.** Never mount or forward an ssh-agent socket
+(`SSH_AUTH_SOCK`, gpg-agent's SSH socket included), an SSH private key, `~/.ssh`, a
+deploy key or a push token into this container or into any project container you design
+or run. That holds even when it is read-only, scoped to one repo, or used only by a
+script I run myself, since the script is code an agent can edit. When work ends in a
+push (a release, a `gh-pages` publish, a mirror update), split it: the container builds
+the commit or branch locally, and I run `git push` on the host; finish by printing that
+command for me. If I ask you to push, say this and give me the command.
+`make shell`/`shell-exec` refuse `EXTRA_PODMAN_FLAGS` that name one, and `shell.sh`
+refuses to start with an agent socket or a private key in `~/.ssh` (William Emerison Six
+<billsix@gmail.com>, 2026-12-14). Reasons: github.com/billsix/runClaudeInContainer
+`tasks/reference/git-workflow-conventions.md` ("Pushing is mine").
 
 ## The authorized-batch workflow (unsigned commits → branch → per-task loop → merge)
 

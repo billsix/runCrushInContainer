@@ -115,6 +115,14 @@ Lifecycle (`runcrush_main` in `runCrush-common.sh`):
   unmounted path is worse than a usage error. Making it optional later is a one-line
   change to the `[ "$#" -eq 2 ]` check.
 
+**The tunnel's ssh never reaches the container.** The launchers run `ssh` on the Linux
+host, with the maintainer's own agent or key, and pass the container only the forwarded
+TCP ports or unix sockets. They use no `-A`: the Mac needs no agent. No ssh-agent
+socket, key or `~/.ssh` is mounted into the container, and `client/Makefile`'s
+`NO_PUSH_CREDENTIALS` and `client/entrypoint/shell.sh` refuse one
+(`tasks/reference/container-file-layout.md`, "What is never mounted"), because the
+maintainer pushes and an agent never does (2026-12-14).
+
 ## Gotchas
 
 - **ctrl-C during the session mostly goes to the container, not the launcher.**

@@ -82,6 +82,12 @@ Three environments are in play; label instructions so it's unambiguous:
   (`01-install-base.sh`, sorted, maximal — don't prune) and bakes Crush-from-source
   (patched when `CRUSH_AT_IMPORT=1`), the `crushrc`, and dotfiles. The Makefile
   conditionally mounts host `~/.tmux.conf` / `~/.vimrc` / `~/.gitconfig` / `~/.gnupg`.
+- **Never mount a push credential.** No ssh-agent socket, SSH key or `~/.ssh` enters the
+  client container; the maintainer pushes from the host. `NO_PUSH_CREDENTIALS`
+  (`client/Makefile`) and the check at the top of `client/entrypoint/shell.sh` enforce
+  it; keep both when changing the mounts (`tasks/reference/container-file-layout.md`,
+  "What is never mounted"). The launchers' tunnel `ssh` runs on the host and needs no
+  change.
 - **The crushrc is executed Bash; treat edits as code, and each `lsp add` flag takes ONE
   value.** A broken crushrc means Crush refuses to start. Use
   `--filetypes a --filetypes b`, never `--filetypes a b`. The cheap pre-`make image`

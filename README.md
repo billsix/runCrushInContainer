@@ -361,6 +361,11 @@ make shell LOCALHOST_ONLY=1 PROJECT=... MUSE_SOCK_DIR=/dir  # if you forwarded t
 make shell PROJECT=... EXTRA_PODMAN_FLAGS="-v /host/data:/data:z" # extra bind mounts (":z" or no label — never ":Z")
 ```
 
+> **No push credentials.** `make shell` refuses `EXTRA_PODMAN_FLAGS` that mount an
+> ssh-agent socket or `~/.ssh`, and the container refuses to start with one: you push
+> from the host, a coding agent never does (`tasks/reference/container-file-layout.md`,
+> "What is never mounted"). The tunnel's `ssh` runs on the host and is unaffected.
+
 Inside, the banner repeats the matching `ssh` command for the mode you're in; then
 `crush`.
 
