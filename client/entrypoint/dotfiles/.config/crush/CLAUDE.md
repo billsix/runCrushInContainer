@@ -218,7 +218,8 @@ task-lifecycle, and session-sweep rules into one choreography (William Emerison 
    take `--no-gpg-sign` too; for anything else that creates a commit,
    `git -c commit.gpgsign=false <command>`. This holds for every commit an agent makes,
    in a batch or not. Check with `git log --format='%h %G? %s' <base>..HEAD`: your
-   commits show `N`.
+   commits show `N`. So no signing key enters a container either: never mount `~/.gnupg`
+   or a gpg-agent socket; the client refuses both (2026-12-14).
 2. **One branch for the batch**, off the branch I was on, named for the work (the task
    slug is fine): `git checkout -b <slug>`. All the batch's commits land here; I merge
    it when I'm back (step 6). If I was already on a non-default working branch, branch

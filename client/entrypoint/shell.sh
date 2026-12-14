@@ -28,6 +28,14 @@ if [ -n "${SSH_AUTH_SOCK:-}" ] || grep -rqs -- 'PRIVATE KEY' "$HOME/.ssh"; then
     exit 1
 fi
 
+# Signing keys never enter this container either: refuse to start with GPG private keys under
+# ~/.gnupg (a signature means the maintainer made the commit; agents commit unsigned).
+if [ -n "$(ls -A "$HOME/.gnupg/private-keys-v1.d" 2>/dev/null)" ] || [ -s "$HOME/.gnupg/secring.gpg" ]; then
+    printf '\033[31m[signing keys]\033[0m refusing to start: this container has GPG private keys under ~/.gnupg.\n' >&2
+    printf '  No signing key enters a container; agents commit unsigned.\n' >&2
+    exit 1
+fi
+
 cd /work 2>/dev/null || cd /
 
 # Localhost-only mode (make LOCALHOST_ONLY=1): the container runs --network=none, so it has

@@ -158,6 +158,12 @@ EXTRA_MOUNTS ?=
 PUSH_CREDENTIAL_PATTERNS := SSH_AUTH_SOCK ssh-agent /agent. S.gpg-agent.ssh keyring/ssh .ssh $(SSH_AUTH_SOCK)
 NO_PUSH_CREDENTIALS = $(if $(strip $(foreach p,$(PUSH_CREDENTIAL_PATTERNS),$(findstring $(p),$(EXTRA_PODMAN_FLAGS) $(EXTRA_MOUNTS)))),$(error refusing: EXTRA_PODMAN_FLAGS/EXTRA_MOUNTS name an ssh-agent socket or ~/.ssh. No push credential enters a container; push from the host (tasks/reference/container-file-layout.md, "What is never mounted")))
 
+# Signing keys never enter the container either: a signature means the maintainer made the
+# commit, and agents commit unsigned. Refuse EXTRA_PODMAN_FLAGS/EXTRA_MOUNTS that name ~/.gnupg
+# or a gpg-agent socket. The host ~/.gnupg is not mounted.
+SIGNING_KEY_PATTERNS := .gnupg S.gpg-agent
+NO_SIGNING_KEYS = $(if $(strip $(foreach p,$(SIGNING_KEY_PATTERNS),$(findstring $(p),$(EXTRA_PODMAN_FLAGS) $(EXTRA_MOUNTS)))),$(error refusing: EXTRA_PODMAN_FLAGS/EXTRA_MOUNTS name ~/.gnupg or a gpg-agent socket. No signing key enters a container; agents commit unsigned))
+
 # --network=host (Linux) so 127.0.0.1:8080 in the container is the host's SSH-forwarded
 # port. This is why the client is Linux-only for now.
 NET_FLAGS ?= --network=host
@@ -201,8 +207,8 @@ PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),--cgroups=disabled)
 # confined instead, override with an empty value: `make shell SELINUX_OPT=`.
 SELINUX_OPT ?= --security-opt label=disable
 
-# Conditional host-config mounts (matching runClaudeInContainer): mount the user's tmux, git,
-# and gnupg config into the container only when the host file/dir exists. `readlink -f` resolves
+# Conditional host-config mounts (matching runClaudeInContainer): mount the user's tmux, git
+# and vim config into the container only when the host file exists (never ~/.gnupg or ~/.ssh). `readlink -f` resolves
 # symlinks; the `[ -f ]` / `[ -d ]` test skips a missing file so the run still works without it.
 TMUX_FILE := $(HOME)/.tmux.conf
 TMUX_REAL_PATH := $(shell readlink -f $(TMUX_FILE))
@@ -211,10 +217,6 @@ TMUX_MOUNT := $(shell if [ -f $(TMUX_REAL_PATH) ]; then echo "-v $(TMUX_REAL_PAT
 GITCONFIG_FILE := $(HOME)/.gitconfig
 GITCONFIG_REAL_PATH := $(shell readlink -f $(GITCONFIG_FILE))
 GITCONFIG_MOUNT := $(shell if [ -f $(GITCONFIG_REAL_PATH) ]; then echo "-v $(GITCONFIG_REAL_PATH):/root/.gitconfig:z" ; fi)
-
-GNUPG_FILE := $(HOME)/.gnupg
-GNUPG_REAL_PATH := $(shell readlink -f $(GNUPG_FILE))
-GNUPG_MOUNT := $(shell if [ -d $(GNUPG_REAL_PATH) ]; then echo "-v $(GNUPG_REAL_PATH):/root/.gnupg:z" ; fi)
 
 # Host ~/.vimrc shadows the baked entrypoint/dotfiles/.vimrc when present (2026-09-10); conditional
 # like tmux/gitconfig — a vim user without a dotfile gets the baked defaults, nothing breaks.
@@ -386,7 +388,6 @@ SHELL_RUN_FLAGS = \
 		$(LOCALHOST_ONLY_MOUNT) \
 		-v $(PROJECT):/work \
 		$(TMUX_MOUNT) \
-		$(GNUPG_MOUNT) \
 		$(GITCONFIG_MOUNT) \
 		$(VIMRC_MOUNT) \
 		$(PERSONAL_MOUNT) \
@@ -423,6 +424,7 @@ SHELL_EXEC_ARGS = -c 'cd $(REPO_MOUNT) && $(if $(CMD),$(CMD),exec bash $(SCRIPT)
 .PHONY: shell
 shell: ## run Crush in an ephemeral container; mounts PROJECT at /work (NESTED_PODMAN=1 for podman-in-podman; NESTED_PODMAN_STORE=tmpfs for the RAM store vs the default ephemeral disk dir). Run 'make image' first.
 	$(NO_PUSH_CREDENTIALS)
+	$(NO_SIGNING_KEYS)
 	@STORE=""; \
 	if [ "$(NESTED_PODMAN)" = "1" ] && [ "$(NESTED_PODMAN_STORE)" = "dir" ]; then \
 	  mkdir -p "$(NESTED_PODMAN_STORE_BASE)"; \
@@ -444,6 +446,7 @@ REQUIRE_IMAGE = @$(CONTAINER_CMD) image exists $(CONTAINER_NAME) || \
 shell-exec: ## run a script/command in the container env (no TTY): make shell-exec SCRIPT=path | CMD='...' (run 'make image' first)
 	$(if $(strip $(SCRIPT)$(CMD)),,$(error usage: make shell-exec SCRIPT=<path under PROJECT> | CMD="..."))
 	$(NO_PUSH_CREDENTIALS)
+	$(NO_SIGNING_KEYS)
 	$(REQUIRE_IMAGE)
 	@STORE=""; \
 	if [ "$(NESTED_PODMAN)" = "1" ] && [ "$(NESTED_PODMAN_STORE)" = "dir" ]; then \

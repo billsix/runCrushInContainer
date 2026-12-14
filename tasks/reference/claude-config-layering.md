@@ -110,7 +110,7 @@ disuse lapses the mounted refresh token (a single browser login renews it).
 
 ## Why the host mount is `mkdir -p`, not an existence check
 
-The other host mounts (`~/.tmux.conf`, `~/.gitconfig`, `~/.gnupg`) are *conditional* —
+The other host mounts (`~/.tmux.conf`, `~/.gitconfig`, `~/.vimrc`) are *conditional* —
 skipped if absent, correctly, because they're optional conveniences. `~/.claude` is
 different: **if the mount silently no-ops, the whole private layer is written to the
 container's overlay and dies with the container.** That actually happened (diagnosed

@@ -74,7 +74,6 @@ toolchain installed it);
 | `client/entrypoint/shell.sh` | `/shell.sh` | always — **overrides the baked copy**, so a `shell.sh` edit is live with no `make image` |
 | `$(PROJECT)` (default: dir `make` ran from) | `/work` | always (no `:Z` on purpose — see the SELinux note in `architecture.md`) |
 | `~/.tmux.conf` | `/root/.tmux.conf` | only if it exists on the host |
-| `~/.gnupg` | `/root/.gnupg` | only if it exists on the host |
 | `~/.gitconfig` | `/root/.gitconfig` | only if it exists on the host |
 | `~/.vimrc` | `/root/.vimrc` | only if it exists on the host — shadows the baked `entrypoint/dotfiles/.vimrc` (2026-09-10) |
 | `~/.ai-coding-conventions.personal.md` | `/root/.config/crush/ai-coding-conventions.personal.md` | always (`touch`ed blank if absent) — **overrides the baked blank**; note the dotted host name → un-dotted container name |
@@ -112,6 +111,10 @@ The launchers' own `ssh` (the model tunnel) runs on the Linux host and never rea
 container (the repo's `tasks/reference/client-network-modes-and-launchers.md`). The rule
 and its reasons: github.com/billsix/runClaudeInContainer
 `tasks/reference/git-workflow-conventions.md` ("Pushing is mine").
+
+**Nor are signing keys:** the host `~/.gnupg` is not mounted (it was until 2026-12-14).
+`NO_SIGNING_KEYS` and `shell.sh` refuse `~/.gnupg`, a gpg-agent socket or GPG private
+keys under `~/.gnupg`, because agents commit unsigned.
 
 ## Reference-doc mapping (repo ↔ baked)
 

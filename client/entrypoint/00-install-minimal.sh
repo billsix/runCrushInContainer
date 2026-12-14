@@ -32,7 +32,7 @@ fi
 #   git              - clone Crush at CRUSH_TAG; git apply the patches
 #   git-lfs          - Crush's go deps / some repos use LFS; harmless and cheap
 #   golang           - the Go toolchain that builds Crush (the whole point)
-#   gnupg2           - git commit signing if the user mounts ~/.gnupg (parity with full image)
+#   gnupg2           - verifying signatures (parity with full image); no keys are mounted
 #   less             - pager; Crush and interactive shell expect one present
 #   ripgrep          - Crush's grep tool shells out to `rg` (exec.LookPath("rg"),
 #                      internal/agent/tools/rg.go); it degrades to a slower Go path if absent,
