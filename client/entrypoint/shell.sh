@@ -10,6 +10,32 @@
 # (SHELL_RUN_FLAGS), so an edit here is live on the next launch — no `make image` needed.
 # Full baked-vs-mounted map: tasks/reference/container-file-layout.md.
 set -e
+
+# Push credentials never enter this container: the maintainer pushes from the host, an agent
+# never does (~/.config/crush/reference/container-file-layout.md, "What is never mounted").
+# Refuse to start, before any setup, with a forwarded ssh-agent socket or a private key under
+# ~/.ssh. client/Makefile refuses EXTRA_PODMAN_FLAGS that name one; this catches whatever got
+# past it.
+if [ -n "${SSH_AUTH_SOCK:-}" ] || grep -rqs -- 'PRIVATE KEY' "$HOME/.ssh"; then
+    if [ -n "${SSH_AUTH_SOCK:-}" ]; then
+        found="an ssh-agent socket (SSH_AUTH_SOCK=$SSH_AUTH_SOCK)"
+    else
+        found="a private key under ~/.ssh"
+    fi
+    printf '\033[31m[push credentials]\033[0m refusing to start: this container has %s.\n' "$found" >&2
+    printf '  No push credential enters a container; push from the host. See\n' >&2
+    printf '  ~/.config/crush/reference/container-file-layout.md ("What is never mounted").\n' >&2
+    exit 1
+fi
+
+# Signing keys never enter this container either: refuse to start with GPG private keys under
+# ~/.gnupg (a signature means the maintainer made the commit; agents commit unsigned).
+if [ -n "$(ls -A "$HOME/.gnupg/private-keys-v1.d" 2>/dev/null)" ] || [ -s "$HOME/.gnupg/secring.gpg" ]; then
+    printf '\033[31m[signing keys]\033[0m refusing to start: this container has GPG private keys under ~/.gnupg.\n' >&2
+    printf '  No signing key enters a container; agents commit unsigned.\n' >&2
+    exit 1
+fi
+
 cd /work 2>/dev/null || cd /
 
 # Localhost-only mode (make LOCALHOST_ONLY=1): the container runs --network=none, so it has

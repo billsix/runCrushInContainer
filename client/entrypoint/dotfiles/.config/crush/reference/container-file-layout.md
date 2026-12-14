@@ -74,7 +74,6 @@ toolchain installed it);
 | `client/entrypoint/shell.sh` | `/shell.sh` | always — **overrides the baked copy**, so a `shell.sh` edit is live with no `make image` |
 | `$(PROJECT)` (default: dir `make` ran from) | `/work` | always (no `:Z` on purpose — see the SELinux note in `architecture.md`) |
 | `~/.tmux.conf` | `/root/.tmux.conf` | only if it exists on the host |
-| `~/.gnupg` | `/root/.gnupg` | only if it exists on the host |
 | `~/.gitconfig` | `/root/.gitconfig` | only if it exists on the host |
 | `~/.vimrc` | `/root/.vimrc` | only if it exists on the host — shadows the baked `entrypoint/dotfiles/.vimrc` (2026-09-10) |
 | `~/.ai-coding-conventions.personal.md` | `/root/.config/crush/ai-coding-conventions.personal.md` | always (`touch`ed blank if absent) — **overrides the baked blank**; note the dotted host name → un-dotted container name |
@@ -91,6 +90,31 @@ Non-mount run flags that also shape the environment: `--network=host` (`NET_FLAG
 `/var/lib/containers` (a per-session host disk dir by default, a tmpfs under
 `NESTED_PODMAN_STORE=tmpfs`) and the host image store read-only at
 `/var/lib/shared-images` — see `nested-podman-design.md`.
+
+## What is never mounted: push credentials
+
+No push credential reaches the client container: no ssh-agent socket (`SSH_AUTH_SOCK`,
+gpg-agent's `S.gpg-agent.ssh` included), no SSH private key, no `~/.ssh`, no deploy key
+or push token. The maintainer pushes from the host; an agent never does (William
+Emerison Six <billsix@gmail.com>, 2026-12-14). None of the mounts above carries one, and
+two guards stop one arriving through the `EXTRA_PODMAN_FLAGS`/`EXTRA_MOUNTS`
+passthrough:
+
+- `client/Makefile`'s `NO_PUSH_CREDENTIALS`, the first recipe line of `shell` and
+  `shell-exec`, refuses flags that name an ssh-agent socket (`SSH_AUTH_SOCK`,
+  `ssh-agent`, `/agent.`, `S.gpg-agent.ssh`, `keyring/ssh`, or the host's own
+  `$SSH_AUTH_SOCK` value) or anything under `.ssh`;
+- `client/entrypoint/shell.sh` exits 1 before any setup when `SSH_AUTH_SOCK` is set or a
+  file under `~/.ssh` holds a private key.
+
+The launchers' own `ssh` (the model tunnel) runs on the Linux host and never reaches the
+container (the repo's `tasks/reference/client-network-modes-and-launchers.md`). The rule
+and its reasons: github.com/billsix/runClaudeInContainer
+`tasks/reference/git-workflow-conventions.md` ("Pushing is mine").
+
+**Nor are signing keys:** the host `~/.gnupg` is not mounted (it was until 2026-12-14).
+`NO_SIGNING_KEYS` and `shell.sh` refuse `~/.gnupg`, a gpg-agent socket or GPG private
+keys under `~/.gnupg`, because agents commit unsigned.
 
 ## Reference-doc mapping (repo ↔ baked)
 

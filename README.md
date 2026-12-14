@@ -361,6 +361,12 @@ make shell LOCALHOST_ONLY=1 PROJECT=... MUSE_SOCK_DIR=/dir  # if you forwarded t
 make shell PROJECT=... EXTRA_PODMAN_FLAGS="-v /host/data:/data:z" # extra bind mounts (":z" or no label — never ":Z")
 ```
 
+> **No push credentials.** `make shell` refuses `EXTRA_PODMAN_FLAGS` that mount an
+> ssh-agent socket, `~/.ssh` or `~/.gnupg`, and the container refuses to start with one:
+> you push from the host and sign your own commits, a coding agent never does
+> (`tasks/reference/container-file-layout.md`, "What is never mounted"). The tunnel's
+> `ssh` runs on the host and is unaffected.
+
 Inside, the banner repeats the matching `ssh` command for the mode you're in; then
 `crush`.
 
@@ -515,8 +521,9 @@ The first cut was just "get it running"; the client has since grown a few things
   fixed port (8080–8086) and registers a provider only for the ones answering, and sets
   `option default-providers false` to suppress Crush's built-in provider catalog. Which
   models are live is gated on the server by `MODEL_COUNTRIES`.
-- **Host config mounts** — `~/.tmux.conf` / `~/.gitconfig` / `~/.gnupg` / `~/.vimrc` are
-  mounted in when present, plus a baked `.extrabashrc` (prompt, aliases).
+- **Host config mounts** — `~/.tmux.conf` / `~/.gitconfig` / `~/.vimrc` are mounted in
+  when present (never `~/.ssh` or `~/.gnupg`), plus a baked `.extrabashrc` (prompt,
+  aliases).
 
 The runClaudeInContainer working-method machinery is now **ported** — the cross-project
 conventions (a lean, always-loaded `CLAUDE.md`), the task-doc and reference-doc systems,

@@ -175,7 +175,7 @@ RUN --mount=type=bind,source=entrypoint/02-install-vendor-tools.sh,target=/usr/l
 
 
 # Baked dotfiles (prompt, ls alias, GPG_TTY): /root/.extrabashrc, sourced from ~/.bashrc.
-# Host ~/.tmux.conf / ~/.gitconfig / ~/.gnupg are mounted conditionally by the Makefile.
+# Host ~/.tmux.conf / ~/.gitconfig / ~/.vimrc are mounted conditionally by the Makefile.
 COPY entrypoint/dotfiles/ /root/
 RUN echo "source ~/.extrabashrc" >> ~/.bashrc
 
