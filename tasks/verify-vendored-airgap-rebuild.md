@@ -21,8 +21,9 @@ reports the pinned tag, and `server/llama.cpp` builds offline.
 Prove on a real airgapped box that the vendored sources suffice: the client image
 rebuilds with no network from `client/vendor/`, and the vendored `server/llama.cpp` +
 GGUF are present and build offline. "Done" = the "Done when" bullets below hold, or any
-network reach is captured as a vendoring gap. Whether `tasks/bump-crush-to-v1.0.0.md`
-waits on this is that task's Open question 1.
+network reach is captured as a vendoring gap. `tasks/bump-crush-to-v1.0.0.md` no longer
+waits on this; it runs this verification once, on the v1.0.0 pin (the maintainer's
+decision, William Emerison Six <billsix@gmail.com>, 2026-12-15).
 
 ## Context
 
@@ -88,5 +89,5 @@ novelty is the OFFLINE/vendored path with no network.)
 - `tasks/archive/2026/08/22/vendor-build-sources-for-airgap-rebuild.md` — the
   implementation this verifies.
 - `tasks/reference/architecture.md` — "Offline / airgap rebuild — vendoring".
-- `tasks/bump-crush-to-v1.0.0.md` — the bump to v1.0.0 (Go 1.27.4 floor); its Open
-  question 1 asks whether it still waits on this verification.
+- `tasks/bump-crush-to-v1.0.0.md` — the bump to v1.0.0 (Go 1.27.4 floor); it runs this
+  verification once, on the new pin.

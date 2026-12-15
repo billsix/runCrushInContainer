@@ -1,8 +1,7 @@
 # Bump Crush v0.89.0 → v1.0.0, port the patches, audit the new egress, build on UBI 9
 
-**Status:** proposed — the maintainer decided to bump to the newest release (William
-Emerison Six <billsix@gmail.com>, 2026-12-15); research done, Open questions below block
-implementation
+**Status:** ready — the maintainer decided to bump to the newest release and took every
+recommendation in Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-15)
 
 **Priority:** 3
 
@@ -39,7 +38,7 @@ is re-done for v1.0.0, and the version-pinned reference docs are re-verified.
   `tools/triage_dependency_egress.py`.
 - **The previous gate:** this task was blocked on
   `tasks/verify-vendored-airgap-rebuild.md` (the offline rebuild verified on the airgap
-  box) and on the airgap box's Go. Whether that gate still holds is Open question 1.
+  box) and on the airgap box's Go. The maintainer dropped that gate (Decision 1).
 - **RHEL 9 notes so far:** the commented-out RHEL 9 block in `client/Dockerfile` (the
   `ty` wheel in a python3.11 `/venv`) and `tasks/verify-language-servers-on-rhel9.md`.
 - **Scratch reproduction** (not committed): a bare clone of
@@ -90,7 +89,7 @@ is re-done for v1.0.0, and the version-pinned reference docs are re-verified.
 
   - EPEL 9 fills part of the gap; `tasks/verify-language-servers-on-rhel9.md` lists the
     language servers that are missing.
-  - What "run on RHEL 9 UBI" should cover is Open question 2.
+  - "Run on RHEL 9 UBI" means the whole client image (Decision 2).
 
 ### The patches on v1.0.0
 
@@ -193,55 +192,56 @@ reading the release notes from v0.90.0 to v1.0.0.
 
 ## Plan
 
-1. Pin v1.0.0 in `client/Makefile` and `client/Dockerfile`, and change the `CRUSH_TAG`
-   examples in `03-build-crush.sh`'s comments.
-2. Remove `crush-lsp-router-notif.patch`, its `apply_patch` line and its
-   `CRUSH_LSP_ROUTER_VERIFY` check. Keep the async patch and its check.
-3. Regenerate the seven drifted patches and rewrite the three broken ones from edits of
-   a `go mod vendor`ed v1.0.0 tree. Keep the authoring rules: zero-context hunks where
-   patches share a file, and a marker comment in place of every deleted line.
-4. Add the new egress patches the maintainer chooses (Open question 3), each with its
-   `PATCH_OUT_<X>` flag in the Makefile, the Dockerfile and `03-build-crush.sh`.
-5. Run `tools/sweep_egress_patch_combos.sh` and the patches' Go tests. Run
-   `tools/triage_dependency_egress.py` and re-do
-   `tasks/reference/dependency-network-audit.md` §3–§6 for v1.0.0, with D13 onward for
-   the new decisions.
-6. Add the RHEL 9 UBI build as the maintainer scopes it (Open question 2), with a Go
-   provisioning step that uses the distro's `golang` when it meets the `go.mod` floor
-   and otherwise falls back to the vendored path the maintainer picks (Open question 4).
-7. Re-vendor with `make vendor`, then `make image` on Fedora and on UBI 9. In
-   `make shell`, check `crush --version`, an `@path` import, `lsp_symbols` on a Python
-   file, and the model answering.
-8. Re-verify the version-pinned docs against v1.0.0:
-   `tasks/reference/crush-capabilities.md`, `tasks/reference/crush-prompt-history.md`,
-   `tasks/reference/crush-lsp-integration.md`, `tasks/reference/architecture.md`,
-   `tasks/reference/crush-context-assembly.md`, and the pins line in `CLAUDE.md`.
-9. Re-run the runtime egress watch in `tasks/disable-crush-telemetry.md` on the new
-   binary.
+01. Pin v1.0.0 in `client/Makefile` and `client/Dockerfile`, and change the `CRUSH_TAG`
+    examples in `03-build-crush.sh`'s comments.
+02. Remove `crush-lsp-router-notif.patch`, its `apply_patch` line and its
+    `CRUSH_LSP_ROUTER_VERIFY` check. Keep the async patch and its check.
+03. Regenerate the seven drifted patches and rewrite the three broken ones from edits of
+    a `go mod vendor`ed v1.0.0 tree. Keep the authoring rules: zero-context hunks where
+    patches share a file, and a marker comment in place of every deleted line.
+04. Add four new egress patches, each defaulting to `1` with its `PATCH_OUT_<X>` flag in
+    the Makefile, the Dockerfile and `03-build-crush.sh` (Decision 3): ChatGPT sign-in,
+    Grok sign-in, generic plugin OAuth with the quota fetch, and
+    `crush plugin install|update`.
+05. Run `tools/sweep_egress_patch_combos.sh` and the patches' Go tests. Run
+    `tools/triage_dependency_egress.py` and re-do
+    `tasks/reference/dependency-network-audit.md` §3–§6 for v1.0.0, with D13 onward for
+    the new decisions.
+06. Add a `BASE` build argument (Fedora 45 by default, UBI 9 as the other value) that
+    builds the whole client on UBI 9 with EPEL, starting from the commented RHEL 9 block
+    in `client/Dockerfile` and accepting the language servers RHEL lacks (Decision 2).
+    Its Go step uses the distro's `golang` when it meets the `go.mod` floor, and
+    otherwise a vendored official go.dev tarball checked against its SHA-256 (Decision
+    4).
+07. In the crushrc, set `option coreutils` so the agent runs the image's GNU tools
+    instead of Turtle (Decision 5), and turn off the integrated pinentry
+    (`pinentry_integrated false`) and the ssh askpass (Decision 6). Check the option
+    names against v1.0.0's `internal/config/config.go` and docs before writing them.
+08. Re-vendor with `make vendor`, then `make image` on Fedora and on UBI 9. In
+    `make shell`, check `crush --version`, an `@path` import, `lsp_symbols` on a Python
+    file, and the model answering. Then run `tasks/verify-vendored-airgap-rebuild.md`
+    once, on the new pin (Decision 1).
+09. Re-verify the version-pinned docs against v1.0.0:
+    `tasks/reference/crush-capabilities.md`, `tasks/reference/crush-prompt-history.md`,
+    `tasks/reference/crush-lsp-integration.md`, `tasks/reference/architecture.md`,
+    `tasks/reference/crush-context-assembly.md`, and the pins line in `CLAUDE.md`.
+10. Re-run the runtime egress watch in `tasks/disable-crush-telemetry.md` on the new
+    binary.
 
-## Open questions
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-15; the maintainer took every recommendation)
 
-1. Does `tasks/verify-vendored-airgap-rebuild.md` still have to pass on v0.89.0 before
-   this bump, as the 2026-08-22 decision said? Recommended: no. Re-vendor at v1.0.0 and
-   run that verification once, on the new pin.
-2. What does "run on RHEL 9 UBI" cover? (a) A second Containerfile, or a `BASE` build
-   argument, that builds the whole client on UBI 9 with EPEL and accepts the language
-   servers RHEL lacks; or (b) only Crush itself, built on UBI 9, with the Fedora image
-   staying the full toolchain. Recommended: (a), behind a `BASE` argument, starting from
-   the existing commented RHEL 9 block.
-3. Which new network features get a `PATCH_OUT_<X>` patch defaulting to `1`? The
-   candidates, each its own decision: ChatGPT sign-in, Grok sign-in, generic plugin
-   OAuth and the quota fetch, and `crush plugin install|update`. Recommended: all four
-   patched out by default, the same reasoning as D8 and D12. MCP channels need no patch.
-4. When a future Crush needs a Go newer than UBI's: (a) vendor the official go.dev
-   tarball and check its SHA-256, or (b) build Go from source with UBI's Go as the
-   bootstrap? Recommended: (a).
-5. Keep Turtle coreutils (v1.0.0's default), or set `option coreutils` in the crushrc so
-   the agent runs the image's GNU tools? Recommended: GNU, so a command behaves the same
-   for the agent as in `make shell`.
-6. Set `pinentry_integrated false` and turn off the ssh askpass in the crushrc? No keys
-   are mounted, so they cannot unlock anything. Recommended: yes, so a prompt never
-   suggests otherwise.
+1. **The airgap check no longer gates the bump.** Re-vendor at v1.0.0 and run
+   `tasks/verify-vendored-airgap-rebuild.md` once, on the new pin.
+2. **"Run on RHEL 9 UBI" means the whole client image,** chosen by a `BASE` build
+   argument, on UBI 9 with EPEL, starting from the commented RHEL 9 block; the language
+   servers RHEL lacks are accepted as missing there.
+3. **Four new patches, each defaulting to `1`:** ChatGPT sign-in, Grok sign-in, generic
+   plugin OAuth with the quota fetch, and `crush plugin install|update` (the reasoning
+   of D8 and D12). MCP channels get no patch.
+4. **A Go newer than UBI's comes from a vendored official go.dev tarball,** checked
+   against its SHA-256, not a from-source build.
+5. **The agent runs GNU coreutils,** not Turtle: the crushrc sets `option coreutils`.
+6. **The integrated pinentry and the ssh askpass are turned off** in the crushrc.
 
 ## Sources
 
