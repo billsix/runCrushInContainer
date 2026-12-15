@@ -22,8 +22,9 @@ the documentSymbol request each time:
 What the four modes establish: ty is fast whenever its configuration request gets a valid reply,
 and blocks without one; no crushrc `--timeout` helps (that covers only the 30s init). The probe does
 not exercise powernap itself. The fix that matters is on the Crush/powernap side:
-`crush-lsp-router-notif.patch` (powernap routed ty's id-0 configuration request as a notification,
-so it got a null reply), with `crush-lsp-async.patch` (AsyncHandler) as a defensive second fix; see
+powernap routed ty's id-0 configuration request as a notification, so it got a null reply (fixed
+upstream in powernap v0.1.7, checked at build time), with `crush-lsp-async.patch` (AsyncHandler) as a
+defensive second fix; see
 `client/entrypoint/03-build-crush.sh` and `tasks/reference/crush-lsp-integration.md`.
 
 Usage:  ty_lsp_probe.py <PROJECT_ROOT> <PYTHON_FILE>   # PYTHON_FILE absolute or relative to root

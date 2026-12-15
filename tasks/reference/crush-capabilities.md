@@ -8,14 +8,16 @@ updated 2026-08-19 by William Emerison Six <billsix@gmail.com>.
 
 ## Version banner + re-sync check
 
-Pinned to **Crush `v0.89.0`** (commit `ba531a4`, 2026-08-12) — the tag the client image
-builds (`client/Makefile` `CRUSH_TAG`). Every `file:line` below is from that tag's
-source, cloned and read directly (not from docs alone). Crush is young and moving fast,
-so a version bump can be a structural refactor, not line drift.
+Pinned to **Crush `v1.0.0`** (commit `4ffa23c`, 2026-12-10) — the tag the client image
+builds (`client/Makefile` `CRUSH_TAG`). The doc was written from v0.89.0's source
+(commit `ba531a4`, 2026-08-12) and re-checked at v1.0.0 on 2026-12-15: the claims below
+hold there except where "v1.0.0:" says otherwise. Every `file:line` is v0.89.0's; search
+by symbol at v1.0.0. Crush is young and moving fast, so a version bump can be a
+structural refactor, not line drift.
 
-**Re-sync:** if `client/Makefile`'s `CRUSH_TAG` no longer reads `v0.89.0`, re-clone that
+**Re-sync:** if `client/Makefile`'s `CRUSH_TAG` no longer reads `v1.0.0`, re-clone that
 tag and re-verify the claims here before trusting them — treat "ABSENT" verdicts as
-v0.89.0-specific (several absent features are on Crush's in-repo `docs/*/FUTURE.md`
+version-specific (several absent features are on Crush's in-repo `docs/*/FUTURE.md`
 roadmap).
 
 ## The three findings that shape the whole port
@@ -43,7 +45,7 @@ roadmap).
    **Update (2026-08-27, revised 2026-08-29):** a second local patch,
    `client/patches/crush-no-update-check.patch`, removes the unconditional startup
    update check (`go app.checkForUpdates(ctx)`, `internal/app/app.go` → GET
-   `api.github.com/.../releases/latest`). It is one of **seventeen** build-time patches,
+   `api.github.com/.../releases/latest`). It is one of **twenty** build-time patches,
    each behind a defaulted flag (`PATCH_OUT_UPDATE_CHECK ?= 1` for this one) — see the
    egress patch/flag system in `architecture.md` and the decisions in
    `dependency-network-audit.md`. Every build clones (or copies the vendored tree) +
@@ -114,11 +116,12 @@ roadmap).
 
 ## Other features (relevant to the port)
 
-- **Hooks — SUPPORTED, Claude-Code-compatible, but only `PreToolUse` fires in v0.89.0**
-  (more events are FUTURE-roadmap). `hook add PreToolUse --matcher … --command …` in
-  crushrc; exit-code + JSON-envelope contract; `docs/hooks/README.md`, `internal/hooks`,
-  `internal/agent/hooked_tool.go`. Only top-level agent tool calls are hooked, not
-  sub-agents'.
+- **Hooks — SUPPORTED, Claude-Code-compatible.** Only `PreToolUse` fired in v0.89.0;
+  **v1.0.0:** `PreToolUse`, `PostToolUse`, `PostToolUseFailure` and `SessionStart`
+  (startup and resume, `internal/app/hooks.go`).
+  `hook add PreToolUse --matcher … --command …` in crushrc; exit-code + JSON-envelope
+  contract; `docs/hooks/README.md`, `internal/hooks`, `internal/agent/hooked_tool.go`.
+  Only top-level agent tool calls are hooked, not sub-agents'.
 - **Skills — SUPPORTED, interoperates with Claude Code.** Project skills auto-discovered
   from `.agents/skills`, `.crush/skills`, `.claude/skills`, `.cursor/skills` (cwd + git
   root); global from `~/.config/crush/skills`, `~/.claude/skills`, etc.
@@ -220,17 +223,25 @@ Four facts a two-pinned-provider setup runs into (all read from the vendored tag
 - **User-defined named sub-agents** — only two hardcoded agents (`coder`, `task`); no
   `.claude/agents/*.md` analogue (`config.go:847-871`; `Agents` map is `json:"-"`).
   Sub-agent *delegation* exists (the `agent` tool); custom named agents don't.
+  **v1.0.0:** still only `coder` and `task`, but delegation grew `agent_dispatch`,
+  `agent_send`, `agent_status` and `agent_stop` (background sub-agents).
 - **Cross-session "memory"** — no auto-memory / persistent-notes feature (only an
   in-session TODO tool + session resume). runClaudeInContainer's `~/.claude/.../memory/`
-  has no analogue — and it was never wanted for Crush anyway.
-- **Themes / output styles** — placeholder only (`config.go:262` "add themes later");
-  just `option ui` layout toggles.
+  has no analogue — and it was never wanted for Crush anyway. **v1.0.0:** an opt-in
+  per-session memory, `option compaction observe-memory true` (default off), distills
+  each turn into a ledger kept beside checkpoints so decisions survive compaction. Still
+  per-session, not cross-session.
+- **Output styles** — none. Themes were a placeholder in v0.89.0; **v1.0.0** has real
+  themes (a theme picker and editor, `internal/ui/dialog/theme*.go`), but nothing like
+  Claude Code's output styles.
 - **Instruction-file hierarchy walk** — cwd-only; a conventions file must sit at the
   working dir Crush is launched in (or be registered as a global context path).
 
 ## Confidence
 
-Every verdict above is code-verified against v0.89.0. Findings 1–3 and the
+Every verdict above was code-verified against v0.89.0 and re-checked at v1.0.0
+(2026-12-15: context-file names and cwd-only discovery, `processFile`, command dirs,
+hook events, agents, memory, themes, the `ctrl+l` binding). Findings 1–3 and the
 global-context-path mechanism were independently re-checked at the source
 (`config.go:28`, `prompt.go:99`, `commands.go:174`, `load.go:548`) before this doc was
 written, because the whole port plan rests on them. Not done: a diff against `main`

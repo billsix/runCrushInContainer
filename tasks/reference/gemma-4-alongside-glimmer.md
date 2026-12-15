@@ -85,8 +85,9 @@ Design that satisfies all four (detail in the task):
   `provider add gemma-4 --type llamacpp --base-url http://127.0.0.1:8081`, a second
   `model add gemma-4/gemma-4 …`, `option default-providers false` unchanged. Glimmer
   stays the preselected `large`/`small`. Switching = Crush's models dialog
-  (**`ctrl+l`**, also `ctrl+m`, in v0.89.0 — `internal/ui/model/keys.go:89`; only these
-  two appear because the catalog is suppressed). The SSH tunnel forwards both ports.
+  (**`ctrl+l`**, also `ctrl+m`, in v0.89.0 and v1.0.0 — `internal/ui/model/keys.go`;
+  only these two appear because the catalog is suppressed). The SSH tunnel forwards both
+  ports.
 - **Running both at once** is the point of two ports, but on the 36 GB Mac Studio
   Glimmer Q4 at its 131,072 default is estimated at ~19.6 GB in all
   (`tasks/reference/llama-server-memory-and-flags.md` §2); Gemma 26B-A4B adds ~14 GB of

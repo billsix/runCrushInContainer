@@ -1,0 +1,60 @@
+Remove Grok/xAI sign-in (PATCH_OUT_GROK_OAUTH, default 1).
+
+internal/oauth/grok/ runs browser (PKCE) and device sign-in against auth.x.ai /
+accounts.x.ai and lists models at api.x.ai. Guards requestToken (token exchange,
+refresh and device polling), RequestDeviceCode and Models with explicit errors.
+An API-key xAI provider is untouched. See
+tasks/reference/dependency-network-audit.md D14.
+
+diff --git a/internal/oauth/grok/device.go b/internal/oauth/grok/device.go
+index 22538a4..8f9a40f 100644
+--- a/internal/oauth/grok/device.go
++++ b/internal/oauth/grok/device.go
+@@ -33,6 +33,7 @@ type DeviceCode struct {
+ // callback — or when the user declines the browser permission and enters
+ // a code on accounts.x.ai instead.
+ func RequestDeviceCode(ctx context.Context) (*DeviceCode, error) {
++	return nil, errors.New("Grok sign-in removed by no-grok-oauth.patch (rebuild with PATCH_OUT_GROK_OAUTH=0 to restore)")
+ 	vals := url.Values{
+ 		"client_id": {ClientID},
+ 		"scope":     {Scope},
+diff --git a/internal/oauth/grok/models.go b/internal/oauth/grok/models.go
+index 150cdc8..a82b44f 100644
+--- a/internal/oauth/grok/models.go
++++ b/internal/oauth/grok/models.go
+@@ -3,6 +3,7 @@ package grok
+ import (
+ 	"context"
+ 	"encoding/json"
++	"errors"
+ 	"fmt"
+ 	"io"
+ 	"net/http"
+@@ -51,6 +52,7 @@ type modelsResponse struct {
+ // Only text-generating entries are returned: the listing also carries
+ // image and video generation models, which are not chat models.
+ func Models(ctx context.Context, token *oauth.Token) ([]catwalk.Model, error) {
++	return nil, errors.New("Grok sign-in removed by no-grok-oauth.patch (rebuild with PATCH_OUT_GROK_OAUTH=0 to restore)")
+ 	if token == nil {
+ 		return nil, fmt.Errorf("an OAuth token is required to list Grok models")
+ 	}
+diff --git a/internal/oauth/grok/oauth.go b/internal/oauth/grok/oauth.go
+index 33d7c71..96410d5 100644
+--- a/internal/oauth/grok/oauth.go
++++ b/internal/oauth/grok/oauth.go
+@@ -15,6 +15,7 @@ import (
+ 	"crypto/sha256"
+ 	"encoding/base64"
+ 	"encoding/json"
++	"errors"
+ 	"fmt"
+ 	"io"
+ 	"net/http"
+@@ -153,6 +154,7 @@ func RefreshToken(ctx context.Context, refreshToken string) (*oauth.Token, error
+ }
+ 
+ func requestToken(ctx context.Context, vals url.Values) (*oauth.Token, error) {
++	return nil, errors.New("Grok sign-in removed by no-grok-oauth.patch (rebuild with PATCH_OUT_GROK_OAUTH=0 to restore)")
+ 	req, err := http.NewRequestWithContext(
+ 		ctx,
+ 		http.MethodPost,

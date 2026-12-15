@@ -236,6 +236,12 @@ cd /path/to/your/project
 NESTED_PODMAN=0 /path/to/runCrushInContainer/client/runCrushNoInternet.sh you@mac-studio.local ""      # no podman inside the container
 ```
 
+> **Gemini 4 Carbon (Google-hosted, paid API key):** put the key in
+> `~/.config/runcrush/gemini-api-key` (`chmod 600`; `GEMINI_API_KEY_FILE` in
+> `client/Makefile` moves it). The with-internet launcher then mounts it read-only and
+> Crush lists Gemini 4 Carbon; pick it with `ctrl+l`. The no-internet launcher never
+> mounts it.
+
 #### Podman inside the container
 
 Both launchers start the client with `NESTED_PODMAN=1`. Crush can then run `podman`
@@ -290,6 +296,11 @@ debug a step in isolation. All three are `[LINUX]`.
 cd client
 make image     # full toolchain + Crush compiled from source (pinned CRUSH_TAG); ~22 GB
 ```
+
+> On RHEL 9 UBI (or any EL9 base) instead of Fedora:
+> `make image BASE=registry.access.redhat.com/ubi9/ubi`. It installs whatever of the
+> package list the base and EPEL 9 provide and prints the rest (plain UBI lacks emacs
+> and tmux, among others). Details: `tasks/reference/architecture.md`, "EL9 base".
 
 > **Where the ~22 GB image lives (and how to reclaim disk).** `make image` writes the
 > `crushcontainer` image to your **host** rootless store,
@@ -473,11 +484,12 @@ cd client && make image CRUSH_VENDORED=1
 > airgap build installs no `hf` (it's gated behind `VENDOR_TOOLS`, online-only), so the
 > airgap dnf mirror needs nothing beyond the base packages.
 
-> **RHEL 9 base?** RHEL 9 packages no Python language server, so Crush's `lsp_*` tools
-> would have nothing for `.py`. `client/Dockerfile` carries a commented-out block that
-> installs the vendored `ty` wheel (`./vendor.sh` fetches it; `TY_VERSION` in
-> `client/Makefile`) into a python3.11 `/venv` — uncomment it there. Details:
-> `tasks/reference/crush-lsp-integration.md` › "RHEL 9".
+> **RHEL 9 base?** `make image CRUSH_VENDORED=1 BASE=<your EL9 image>`. RHEL 9 packages
+> no Python language server, so on an EL9 base the image installs the vendored `ty`
+> wheel (`make vendor` fetches it; `TY_VERSION` in `client/Makefile`) into a python3.11
+> `/venv`. `make vendor` also fetches the pinned Go tarball, used only if the base's Go
+> is older than Crush needs. Details: `tasks/reference/crush-lsp-integration.md` › "RHEL
+> 9".
 
 The **server** side you build and run to suit your hardware from the vendored
 `server/llama.cpp` source (e.g. `cmake -DGGML_CUDA=ON` for NVIDIA) and the vendored

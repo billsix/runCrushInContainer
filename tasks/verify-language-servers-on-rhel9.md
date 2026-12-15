@@ -19,6 +19,14 @@ paths = step A's install half is done; `[RHEL 9 CONTAINER]` `ty --version` print
 `ty 0.0.80` from `/venv/bin/ty` = step B's install half is done. Both, plus a Python
 `lsp_symbols` that answers on the airgap project, = cleared; tick the boxes and archive.
 
+**Sandbox results at Crush v1.0.0 (2026-12-15):** both install halves now hold in images
+built in the dev sandbox. The Fedora 45 image has all six servers on `PATH`; the RHEL 9
+UBI image (`make image BASE=registry.access.redhat.com/ubi9/ubi`, which replaced the
+commented-out block) has `ty 0.0.80` at `/venv/bin/ty`, plus `gopls` and `clangd`.
+`tools/ty_lsp_probe.py` got documentSymbol answers from `ty server` in both images (on
+UBI with a throwaway python3.12, since the probe needs 3.12). Still open: Crush's own
+`lsp_*` tools answering, driven by a model, on the real Linux host and the RHEL 9 box.
+
 ## BLUF
 
 The language-server work is implemented and committed: six dnf servers declared in the

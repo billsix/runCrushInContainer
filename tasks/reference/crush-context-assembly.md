@@ -10,10 +10,18 @@ place.
 
 ## Version banner + re-sync check
 
-Pinned to **Crush `v0.89.0`** (the tag `client/Makefile` `CRUSH_TAG` builds). Every
-`file:line` below is from that tag. **Re-sync:** if `CRUSH_TAG` no longer reads
-`v0.89.0`, re-clone the tag and re-verify — Crush moves fast and the prompt-assembly
-code can be refactored, not just line-shifted.
+Pinned to **Crush `v1.0.0`** (the tag `client/Makefile` `CRUSH_TAG` builds). Written
+from v0.89.0 and re-checked at v1.0.0 (2026-12-15): the assembly steps are the same
+(`loadContextFiles` for context and global context paths, `skills.ToPromptXML`,
+`getGitStatus`, all in `internal/agent/prompt/prompt.go`), and
+`crush-context-debug.patch` and `crush-at-import.patch` apply to it. Two inputs grew:
+the coder template (`coder.md.tpl`, 21.5 KB → 22.7 KB) and the tool list
+(`allToolNames`, 29 → 35 tools: the `agent_*` background sub-agent tools and others), so
+the first request's fixed part is larger than the v0.89.0 numbers below. Those
+measurements were not redone at v1.0.0. Every `file:line` below is v0.89.0's; search by
+symbol. **Re-sync:** if `CRUSH_TAG` no longer reads `v1.0.0`, re-clone the tag and
+re-verify — Crush moves fast and the prompt-assembly code can be refactored, not just
+line-shifted.
 
 ## L0 — the capsule
 

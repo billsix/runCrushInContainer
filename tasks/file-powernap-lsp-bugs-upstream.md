@@ -8,8 +8,14 @@
 
 ## BLUF
 
+**Update 2026-12-15:** the primary bug (id-0 request misrouted) is fixed upstream in
+powernap v0.1.7, which Crush v1.0.0 vendors, so `crush-lsp-router-notif.patch` was
+removed in the v1.0.0 bump (`tasks/archive/2026/12/15/bump-crush-to-v1.0.0.md`). Only
+the AsyncHandler part is still a local patch (`client/patches/crush-lsp-async.patch`
+applies unchanged to v1.0.0), so file just that part. The text below predates the fix.
+
 While fixing "ty LSP times out in Crush" we found and locally patched **two bugs in
-`github.com/charmbracelet/x/powernap`** (`client/patches/crush-lsp-router-notif.patch`,
+`github.com/charmbracelet/x/powernap`** (the router fix and
 `client/patches/crush-lsp-async.patch`). Filing them upstream means the fixes can land
 in powernap and we can drop our local patches on a future `CRUSH_TAG` bump. This task
 holds the ready-to-paste issue text. The primary bug (id-0 request misrouted) is the

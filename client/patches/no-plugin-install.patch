@@ -1,0 +1,36 @@
+Remove `crush plugin install|update` downloads (PATCH_OUT_PLUGIN_INSTALL, default 1).
+
+internal/plugins/github.go resolves refs and downloads release tarballs from
+api.github.com. Guards GitHub.getJSON and GitHub.Tarball with explicit errors,
+so the commands fail before any request. Plugins copied by hand into
+~/.config/crush/plugins/ or .crush/plugins/ still load. See
+tasks/reference/dependency-network-audit.md D16.
+
+diff --git a/internal/plugins/github.go b/internal/plugins/github.go
+index a23e5c8..dde5c39 100644
+--- a/internal/plugins/github.go
++++ b/internal/plugins/github.go
+@@ -4,6 +4,7 @@ import (
+ 	"cmp"
+ 	"context"
+ 	"encoding/json"
++	"errors"
+ 	"fmt"
+ 	"io"
+ 	"net/http"
+@@ -91,6 +92,7 @@ func (g GitHub) ResolveRef(ctx context.Context, src Source, ref string) (Commit,
+ 
+ // Tarball streams the repository archive for one commit. The caller closes it.
+ func (g GitHub) Tarball(ctx context.Context, src Source, sha string) (io.ReadCloser, error) {
++	return nil, errors.New("plugin install from GitHub removed by no-plugin-install.patch (rebuild with PATCH_OUT_PLUGIN_INSTALL=0 to restore)")
+ 	if !src.Valid() {
+ 		return nil, fmt.Errorf("invalid repository %q", src)
+ 	}
+@@ -116,6 +118,7 @@ func (g GitHub) Tarball(ctx context.Context, src Source, sha string) (io.ReadClo
+ }
+ 
+ func (g GitHub) getJSON(ctx context.Context, src Source, url string, out any) error {
++	return errors.New("plugin install from GitHub removed by no-plugin-install.patch (rebuild with PATCH_OUT_PLUGIN_INSTALL=0 to restore)")
+ 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+ 	if err != nil {
+ 		return err

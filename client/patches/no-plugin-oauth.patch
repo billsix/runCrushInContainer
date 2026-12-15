@@ -1,0 +1,56 @@
+Remove plugin-declared OAuth and usage fetch (PATCH_OUT_PLUGIN_OAUTH, default 1).
+
+A plugin can declare an OAuth issuer and a quota URL. internal/oauth/generic/
+then discovers the issuer's metadata and posts token and device-code forms to
+any host the plugin names, and internal/usage/ fetches quota from any URL it
+names. Guards discover, postForm and usage.Fetch with explicit errors. Plugins
+themselves still load. See tasks/reference/dependency-network-audit.md D15.
+
+diff --git a/internal/oauth/generic/generic.go b/internal/oauth/generic/generic.go
+index 6698e77..e665830 100644
+--- a/internal/oauth/generic/generic.go
++++ b/internal/oauth/generic/generic.go
+@@ -8,6 +8,7 @@ import (
+ 	"cmp"
+ 	"context"
+ 	"encoding/json"
++	"errors"
+ 	"fmt"
+ 	"io"
+ 	"net/http"
+@@ -123,6 +124,7 @@ var discoveryPaths = []string{
+ 
+ // discover fetches the issuer's metadata document.
+ func discover(ctx context.Context, issuer string) (metadata, error) {
++	return metadata{}, errors.New("plugin OAuth and usage fetch removed by no-plugin-oauth.patch (rebuild with PATCH_OUT_PLUGIN_OAUTH=0 to restore)")
+ 	for _, candidate := range metadataURLs(issuer) {
+ 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, candidate, nil)
+ 		if err != nil {
+@@ -281,6 +283,7 @@ func requestToken(ctx context.Context, spec *oauth.AuthSpec, tokenURL string, va
+ // target. A non-200 response becomes *oauth.TokenExchangeError, carrying
+ // the status and body so callers can classify the failure.
+ func postForm(ctx context.Context, spec *oauth.AuthSpec, endpoint string, vals url.Values, target any) error {
++	return errors.New("plugin OAuth and usage fetch removed by no-plugin-oauth.patch (rebuild with PATCH_OUT_PLUGIN_OAUTH=0 to restore)")
+ 	if spec.ClientID != "" {
+ 		vals.Set("client_id", spec.ClientID)
+ 	}
+diff --git a/internal/usage/usage.go b/internal/usage/usage.go
+index 8aae414..6e427fc 100644
+--- a/internal/usage/usage.go
++++ b/internal/usage/usage.go
+@@ -6,6 +6,7 @@ package usage
+ 
+ import (
+ 	"context"
++	"errors"
+ 	"fmt"
+ 	"io"
+ 	"math"
+@@ -93,6 +94,7 @@ func (m Meter) Summary() string {
+ // are the provider's extra headers, which some gateways demand: a quota
+ // endpoint can reject a request that does not identify a supported client.
+ func Fetch(ctx context.Context, spec *oauth.UsageSpec, bearer string, headers map[string]string) ([]Meter, error) {
++	return nil, errors.New("plugin OAuth and usage fetch removed by no-plugin-oauth.patch (rebuild with PATCH_OUT_PLUGIN_OAUTH=0 to restore)")
+ 	if spec == nil || spec.URL == "" {
+ 		return nil, fmt.Errorf("provider declares no usage endpoint")
+ 	}

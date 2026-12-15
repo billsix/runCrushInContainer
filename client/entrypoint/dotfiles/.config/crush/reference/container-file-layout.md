@@ -15,7 +15,7 @@ runCrushInContainer repo is not mounted.
 
 **Re-sync check:** compare `client/Dockerfile`'s `COPY` lines and the `client/Makefile`
 `SHELL_RUN_FLAGS` block against the tables below; a `COPY` or `-v` flag not listed here
-means this doc has rotted. Last verified 2026-11-15 against the Crush `v0.89.0` build.
+means this doc has rotted. Last verified 2026-12-15 against the Crush `v1.0.0` build.
 
 **Origin:** an agent session inside the container was asked how it was built and had to
 reverse-engineer this layout from the Dockerfile + Makefile, hitting exactly the
@@ -41,12 +41,14 @@ session log alongside it).
 | -- | -- | -- |
 | `entrypoint/00-install-minimal.sh` | not in the image: bind-mounted into the `RUN` that executes it (github.com/billsix/runClaudeInContainer `tasks/reference/build-time-bind-mounts-for-install-scripts.md`) | — (always run at build) |
 | `entrypoint/01-install-base.sh` | not in the image: bind-mounted into the `RUN` that executes it (github.com/billsix/runClaudeInContainer `tasks/reference/build-time-bind-mounts-for-install-scripts.md`) | — (always run at build) |
+| `entrypoint/01-install-base-el9.sh` | not in the image: bind-mounted into the two package `RUN`s and the ty `RUN` | — (runs instead of the Fedora scripts on an EL9 `BASE`, reading their package lists; on EL9 it also installs `ty` into `/venv`, which is on `PATH`) |
 | `entrypoint/01b-install-binary-tools.sh` | not in the image: bind-mounted into the `RUN` that executes it (github.com/billsix/runClaudeInContainer `tasks/reference/build-time-bind-mounts-for-install-scripts.md`) | — (shfmt from its upstream binary) |
 | `entrypoint/install-lean.sh` | not in the image: bind-mounted into the `RUN` that executes it (github.com/billsix/runClaudeInContainer `tasks/reference/build-time-bind-mounts-for-install-scripts.md`) | — (Lean 4 via elan, pinned `ELAN_VERSION` / `LEAN_TOOLCHAIN`; offline-copies /vendor/elan when it is mounted) |
 | `patches/` | `/patches/` | no |
-| `entrypoint/vendor/` | `/usr/local/bin/vendor/` (`chmod +x`) | no |
+| `entrypoint/vendor/` (`vendor-crush.sh`, `vendor-lean.sh`, `vendor-go.sh`) | `/usr/local/bin/vendor/` (`chmod +x`) | no |
 | `entrypoint/03-build-crush.sh` | not in the image: bind-mounted into the `RUN` that executes it (github.com/billsix/runClaudeInContainer `tasks/reference/build-time-bind-mounts-for-install-scripts.md`) | — |
 | — (built by `03-build-crush.sh`) | `/usr/local/bin/crush` (via `GOBIN`) | no |
+| — (`03-build-crush.sh`, only when the base's Go is older than Crush's `go.mod`) | `/usr/local/go` (the pinned `GO_VERSION` tarball) | no |
 | `entrypoint/02-install-vendor-tools.sh` | not in the image: bind-mounted into the `RUN` that executes it (github.com/billsix/runClaudeInContainer `tasks/reference/build-time-bind-mounts-for-install-scripts.md`) | — (run iff `VENDOR_TOOLS=1`) |
 | `entrypoint/install-lean.sh` | not in the image: bind-mounted into the `RUN` that executes it (github.com/billsix/runClaudeInContainer `tasks/reference/build-time-bind-mounts-for-install-scripts.md`) | — (Lean 4 via elan; offline-copies /vendor/elan iff `CRUSH_VENDORED=1`, else online) |
 | `entrypoint/dotfiles/.extrabashrc` | `/root/.extrabashrc` | no |
@@ -80,6 +82,7 @@ toolchain installed it);
 | `~/.config/crush/stack.md` | `/root/.config/crush/stack.md` | always (created with a starter if absent) — **overrides the baked starter**; the diversion stack, `@`-imported by the conventions `CLAUDE.md` (2026-12-11) |
 | `EXTRA_PODMAN_FLAGS` | user-chosen | user-supplied; no doc covers these paths |
 | `$(MUSE_SOCK_DIR)` (default `~/.cache/runcrush-muse-sockets`; the launchers pass a per-run `mktemp -d`) | `/run/muse` | only under `LOCALHOST_ONLY=1` — the SSH-forwarded model unix sockets (`808x.sock`) that `shell.sh`'s socat bridge re-exposes as `127.0.0.1:808x`; carries `:Z` (harmless on a throwaway dir). See `client-network-modes-and-launchers.md` |
+| `$(GEMINI_API_KEY_FILE)` (default `~/.config/runcrush/gemini-api-key`) | `/run/gemini/api-key` (read-only) | only when the host file exists and `LOCALHOST_ONLY=0`; the crushrc then registers Gemini 4 Carbon and Crush reads the key at request time |
 | a per-session `mktemp -d` under `NESTED_PODMAN_STORE_BASE` (default `~/.cache/crush-nested.XXXXXX`) | `/var/lib/containers` | only under `NESTED_PODMAN=1` with the default `NESTED_PODMAN_STORE=dir` (`:z`; removed on exit) |
 | `NESTED_PODMAN_HOST_IMAGESTORE` (default the host's `~/.local/share/containers/storage`) | `/var/lib/shared-images` (read-only) | only under `NESTED_PODMAN=1`, when the path exists |
 

@@ -7,14 +7,15 @@ would take to add a bash-style reverse search. Written because three separate wa
 to be the same subsystem, and each was being re-derived from scratch. Read this before
 touching any of them.
 
-**Pinned to:** Crush `v0.89.0` — the `CRUSH_TAG` in `client/Makefile:22`. That is the
-version this document describes. (Checked once, 2026-09-09, that none of it has been
-fixed upstream since, so the patches below will still be needed after a bump; that check
-is not maintained here.)
+**Pinned to:** Crush `v1.0.0` — the `CRUSH_TAG` in `client/Makefile`. §§1-6 were written
+against v0.89.0 and re-checked at v1.0.0 (2026-12-15): every symbol named below still
+exists with the same behavior, apart from the changes listed under "What v1.0.0 changed"
+at the end of §6. The `file:line` numbers are v0.89.0's; search by symbol name at
+v1.0.0.
 
 **Re-sync check:** compare `client/Makefile`'s `CRUSH_TAG` to the banner above. If they
 differ,
-`git diff v0.89.0..<newtag> -- internal/ui/model/history.go internal/db/sql/messages.sql internal/ui/model/keys.go`
+`git diff v1.0.0..<newtag> -- internal/ui/model/history.go internal/db/sql/messages.sql internal/ui/model/keys.go`
 and re-verify the anchors here. Line numbers rot; the symbol names below do not.
 
 **Upstream:** `github.com/charmbracelet/crush`. All `file:line` references are at
@@ -157,11 +158,25 @@ There is **no search UI today** — the only history keys are Up and Down (§2).
 Added by our patch (§7); work record
 `tasks/archive/2026/09/09/crush-ctrl-r-history-search.md`.
 
+### What v1.0.0 changed (2026-12-15)
+
+- Both history queries stop at the **200** most recent entries (`LIMIT 200`).
+- `ListAllUserMessages` **excludes sub-agent sessions**
+  (`JOIN sessions … WHERE parent_session_id IS NULL`): a sub-agent's task prompt is
+  stored as a user message but was never typed. `ListUserMessagesBySession` (one
+  session) is unchanged apart from the limit.
+- There are **five** `loadPromptHistory` call sites in `ui.go` instead of four.
+- Bang mode gained `!!` (interactive terminal) and `!!!` (private); recall still
+  restores the leading `!` as in §1.
+- Unchanged: the per-session scoping of §1, the seconds-resolution ordering of §3, the
+  reload race of §4 and the `ctrl+r` attachment binding of §6. The patch is still
+  needed.
+
 ## 7. What our patch changes (`CRUSH_SHELL_HISTORY`, 2026-09-09)
 
-Everything above describes **stock** Crush v0.89.0.
-`client/patches/crush-shell-history.patch`, applied by default, changes four things —
-read this section together with §§1-6, which document what it is changing.
+Everything above describes **stock** Crush (v0.89.0, with the v1.0.0 changes just
+listed). `client/patches/crush-shell-history.patch`, applied by default, changes four
+things — read this section together with §§1-6, which document what it is changing.
 
 1. **The submitted prompt is recorded in memory, not re-read from the database.** A new
    `historyPush` in `internal/ui/model/history.go` puts the text (or `"!"+command`) at
@@ -171,9 +186,10 @@ read this section together with §§1-6, which document what it is changing.
 2. **History spans sessions.** `loadPromptHistory` always calls `ListAllUserMessages`;
    the session-scoped branch in §1 is gone. One history per project, the way a shell has
    one per user.
-3. **Ordering is deterministic.** Both queries order by `created_at DESC, rowid DESC` —
-   in the `.sql` source and in the sqlc-generated `.go` mirror, since the build does not
-   run sqlc. Fixes §3 without touching the seconds-resolution timestamp itself.
+3. **Ordering is deterministic.** Both queries order by `created_at DESC, rowid DESC`
+   (`m.created_at DESC, m.rowid DESC` in the joined all-sessions query) — in the `.sql`
+   source and in the sqlc-generated `.go` mirror, since the build does not run sqlc.
+   Fixes §3 without touching the seconds-resolution timestamp itself.
 4. **`ctrl+r` opens a reverse search.** A new `internal/ui/dialog/history.go` (`History`
    dialog + `HistoryItem`) on `list.FilterableList`: typing filters fuzzily, `enter`
    inserts the entry into the editor unsent, `ctrl+r` again steps to the next match,
@@ -194,6 +210,12 @@ The patch also extends one test double (`countingWorkspace` in
 `internal/ui/model/session_busy_test.go`), which implemented `ListUserMessages` but not
 `ListAllUserMessages` — nil once change 2 lands, and a panic in that package's tests.
 
+**Ported to v1.0.0 (2026-12-15).** The dialog's list row embeds v1.0.0's shared
+`pickerRow` (render cache, fuzzy match, focus) and draws through `newPickerFrame`, the
+same parts as the stock pickers; v0.89.0's hand-rolled cache and sizing helpers are gone
+upstream. A row's list ID is its history index, not its text, so a prompt that appears
+twice (not consecutively) is two rows rather than a duplicate ID.
+
 Work records: `tasks/archive/2026/09/09/crush-up-arrow-skips-last-prompt.md`,
 `tasks/archive/2026/09/09/crush-ctrl-r-history-search.md`,
 `tasks/archive/2026/09/09/crush-history-across-sessions-and-days.md`.
@@ -205,4 +227,4 @@ Every local change to Crush is a `client/patches/*.patch` applied at image build
 `git apply --unidiff-zero`. Feature patches follow `CRUSH_AT_IMPORT`: default `1` in
 `client/Makefile` (the maintainer wants it), default `0` in the build script (a bare
 `podman build` stays stock). Read that script's header before adding one, and re-verify
-every patch on a `CRUSH_TAG` bump (`tasks/bump-crush-to-v0.90.0.md`).
+every patch on a `CRUSH_TAG` bump (`tasks/archive/2026/12/15/bump-crush-to-v1.0.0.md`).

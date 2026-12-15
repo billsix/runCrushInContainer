@@ -174,6 +174,26 @@ the new tokens only.
 - **`--mmproj`**: the vision encoder. Needed only for image input; it also turns off
   `--cache-reuse` and context shifting.
 
+### Prefix reuse in an agent session (2026-12-15)
+
+Crush resends the whole conversation on every request, tool calls included; no server
+here keeps the conversation for it (the Responses API's `previous_response_id` is
+rejected at `v1.1.1`, in `tools/server/server-chat.cpp`). What it costs is the prompt
+processing, and `--cache-prompt` already limits that to the tokens after the longest
+prefix the new prompt shares with the slot's previous one. So a request is cheap unless
+something rewrote earlier context: a system prompt that changes between turns, pruned or
+rewritten tool results, stripped reasoning that the chat template renders differently,
+or a second session or sub-agent sharing the slot (`NP=1`).
+
+To see which, run `tools/watch_prefix_reuse.py` on the Mac or the Linux host while a
+session runs. It polls each model port's `/slots` endpoint (on unless `--no-slots`) and
+prints, per finished request, the prompt size, `n_prompt_tokens_cache` (the reused
+prefix) and the tokens evaluated. The startup INFO log shows only the evaluated count
+("prompt eval time = … / N tokens"). Clients get the same number as
+`usage.prompt_tokens_details.cached_tokens`, but Crush v1.0.0 passes it only to its
+telemetry event, which the client image turns off. No session has been measured yet:
+`tasks/measure-prefix-reuse-and-pilot-carbon.md`.
+
 ## 4. Glimmer specifics from the model card
 
 From `https://huggingface.co/meta-models/Muse-Glimmer-30B-GGUF`:

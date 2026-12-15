@@ -20,16 +20,16 @@ closed, with tests, and the regenerated patch `git am`s cleanly on `CRUSH_TAG`.
 
 Read first: `tasks/archive/2026/08/21/patch-crush-for-at-imports.md` (the MVP and its
 recorded scope reductions) and `tasks/reference/crush-capabilities.md`. Current state:
-the MVP patch is in `client/patches/crush-at-import.patch` against v0.89.0; none of the
-gaps below has been worked.
+the MVP patch is in `client/patches/crush-at-import.patch`, regenerated for v1.0.0
+(2026-12-15) with its test passing; none of the gaps below has been worked.
 
 ### Relationship / origin
 
 Follow-up to `tasks/archive/2026/08/21/patch-crush-for-at-imports.md`, which delivered a
 **working MVP** `@`-import patch for Crush (`client/patches/crush-at-import.patch`,
-against `CRUSH_TAG` v0.89.0). The MVP was scoped deliberately (decision 2026-08-19: MVP
-now, parity later). This task closes the gap between that MVP and Claude Code's actual
-`@`-import semantics — only if/when the gap matters in practice.
+against `CRUSH_TAG` v0.89.0 at the time). The MVP was scoped deliberately (decision
+2026-08-19: MVP now, parity later). This task closes the gap between that MVP and Claude
+Code's actual `@`-import semantics — only if/when the gap matters in practice.
 
 ## Goal
 

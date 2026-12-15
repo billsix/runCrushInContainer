@@ -49,6 +49,20 @@ option metrics false
 # tasks/archive/2026/08/20/suppress-embedded-provider-catalog.md.
 option default-providers false
 
+# --- Shell tool: GNU coreutils, not Turtle ---
+# From v1.0.0 the bash tool's ls/cat/grep/... default to Charm's Go reimplementations
+# (charm.land/turtle). `system` makes it run the image's GNU coreutils, which the conventions,
+# the gates and every project's scripts assume. Values: turtle, system, auto, off.
+option coreutils system
+
+# --- No in-process credential prompts ---
+# The integrated pinentry renders GPG passphrase prompts as Crush dialogs. No signing key ever
+# enters this container (agents commit unsigned), so there is nothing for it to ask for; off.
+# The integrated ssh askpass has no switch in v1.0.0 (internal/app/app.go starts it in every
+# interactive session). It only listens on a private unix socket for prompts from ssh that Crush
+# itself spawns, and no SSH key or agent socket is mounted either.
+option pinentry-integrated false
+
 # --- Autodiscover the live models (decided 2026-09-20) ---
 # This file is a real shell script (internal/shellconfig/load.go — same interpreter as the bash
 # tool: functions, $(cmd) and external commands work, bounded by a 30 s load timeout). For each
@@ -111,6 +125,24 @@ if [ -z "$first_live" ]; then
 fi
 model large "$first_live/$first_live"
 model small "$first_live/$first_live"
+
+# --- Gemini 4 Carbon (Google-hosted), only when an API key is mounted ---
+# client/Makefile mounts the host's GEMINI_API_KEY_FILE read-only at /run/gemini/api-key in
+# with-internet mode only, so this block registers nothing in no-internet mode or without a
+# key. It goes through Google's OpenAI-compatible endpoint, not Crush's native Gemini
+# provider (patched out by no-google-provider.patch). The key is read by Crush's $(...)
+# resolution when a request is made, so it never appears in a config file. Local models
+# stay preselected; pick Carbon with ctrl+l. Context window: 1M tokens.
+# Why and how it caches: tasks/reference/hosted-gemini-carbon.md.
+if [ -r /run/gemini/api-key ]; then
+  provider add gemini-carbon \
+    --name "Gemini 4 Carbon (Google)" \
+    --type completions \
+    --base-url "https://generativelanguage.googleapis.com/v1beta/openai/" \
+    --api-key '$(cat /run/gemini/api-key)'
+  model add gemini-carbon/gemini-4-carbon --name "Gemini 4 Carbon" --context-window 1048576
+fi
+
 
 # --- Language servers: declared explicitly, dnf-installed, one per toolchain Fedora packages ---
 # Crush bundles no servers; without these lines it auto-starts registry-known servers only when

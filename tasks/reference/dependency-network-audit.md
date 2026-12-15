@@ -1,19 +1,23 @@
 # Dependency network audit — every vendored Go module, classified for airgap egress
 
-**Status:** analysis complete AND **implemented** (2026-08-29) — all 213 modules
-triaged, all 66 flagged modules deep-audited at source; all decisions D1–D12 confirmed
-by the maintainer (William Emerison Six <billsix@gmail.com>, 2026-08-29), defaults as in
-the flag index (§5). The patches exist in `client/patches/`, wired through
-`client/entrypoint/03-build-crush.sh` / `client/Dockerfile` / `client/Makefile` (work
-record: `tasks/archive/2026/08/29/implement-egress-patch-flags.md`). Where an entry
-below describes patch *mechanics*, the implemented shape is authoritative — see the
+**Status:** analysis complete AND **implemented** (2026-08-29), re-audited at v1.0.0
+(2026-12-15, §3a, D13–D16) — at v0.89.0 all 213 modules triaged, all 66 flagged modules
+deep-audited at source; all decisions D1–D12 confirmed by the maintainer (William
+Emerison Six <billsix@gmail.com>, 2026-08-29), defaults as in the flag index (§5). The
+patches exist in `client/patches/`, wired through `client/entrypoint/03-build-crush.sh`
+/ `client/Dockerfile` / `client/Makefile` (work record:
+`tasks/archive/2026/08/29/implement-egress-patch-flags.md`). Where an entry below
+describes patch *mechanics*, the implemented shape is authoritative — see the
 "implemented as" notes; the audit's `file:line` findings themselves are unchanged.
 
-**Audited version:** Crush **v0.89.0** (commit
-`ba531a409ab68f91144c80eafae8b952daa35a0d`), the `CRUSH_TAG` pin in `client/Makefile` —
-213 vendored modules per `vendor/modules.txt`. **Re-audit on any `CRUSH_TAG` bump.**
-Re-sync check: compare `git -C client/vendor/crush rev-parse HEAD` against the SHA
-above; if they differ, this doc is stale.
+**Audited version:** Crush **v1.0.0** (commit
+`4ffa23c99ecc5d125c5770605bbe2999f10dd9f0`), the `CRUSH_TAG` pin in `client/Makefile` —
+202 vendored modules per `vendor/modules.txt`. The full audit (§3 triage table, §4 deep
+entries) was done at **v0.89.0** (commit `ba531a409ab68f91144c80eafae8b952daa35a0d`, 213
+modules); the v1.0.0 re-audit is the delta in §3a, and §2 / §5 / §6 are current for
+v1.0.0. **Re-audit on any `CRUSH_TAG` bump.** Re-sync check: compare
+`git -C client/vendor/crush rev-parse HEAD` against the v1.0.0 SHA above; if they
+differ, this doc is stale.
 
 **Produced by:** `tasks/archive/2026/08/29/audit-dependency-network-egress.md` (the
 investigation task — method, policy, and decision history live there). Regenerate the
@@ -101,11 +105,12 @@ it stays._
   `aws_sso_refresh.go` (local `exec`, no network) compile but end at the guard. Drops
   all 9 `aws-sdk-go-v2` modules + `smithy-go`, and the IMDS (`169.254.169.254`) risk
   class. Same out-of-design rationale as D5.
-- **D7 — Azure · REMOVE · `PATCH_OUT_AZURE ?= 1` · `client/patches/no-azure.patch`.**
-  Implemented as a stub of vendored `fantasy/providers/azure` (New→error, the
-  `openai-go/v3/azure` import dropped; option surface kept), rather than the §4.2
-  Crush-side cut — zero Crush edits. Drops `azcore` + `sdk/internal` (+
-  `openai-go/v3/azure`).
+- **D7 — Azure · REMOVE · `PATCH_OUT_AZURE ?= 1` · `client/patches/no-azure.patch`.** At
+  v0.89.0 this stubbed vendored `fantasy/providers/azure` and dropped the
+  `openai-go/v3/azure` import, un-compiling `azcore` + `sdk/internal`. From v1.0.0
+  (Fantasy v0.48) the Azure provider is plain OpenAI-compatible HTTP through
+  `charmbracelet/openai-go` with no Azure SDK at all, so the patch is now an erroring
+  guard at the top of `New()`, the same shape as D9.
 - **D8 — `crush update-providers` · PATCH OUT · `PATCH_OUT_UPDATE_PROVIDERS_CMD ?= 1` ·
   `client/patches/no-update-providers-cmd.patch`.** The one catwalk path the
   `default-providers false` gate does not cover (`internal/config/provider.go:60,67`,
@@ -142,6 +147,34 @@ it stays._
   request builders (RequestDeviceCode, tryGetToken, getCopilotToken) — which also
   disables the Copilot provider's token-refresh client. Was reachable only via explicit
   `crush auth`.
+- **D13 — ChatGPT-subscription sign-in · REMOVE · `PATCH_OUT_CHATGPT_OAUTH ?= 1` ·
+  `client/patches/no-chatgpt-oauth.patch`.** New in v1.0.0: `internal/oauth/openai/`
+  signs in at `auth.openai.com`, lists models at `chatgpt.com`, and its `Transport`
+  rewrites inference requests to the `chatgpt.com` Codex backend. Guards on
+  `requestToken` (exchange + refresh), `Models` and `Transport.RoundTrip`. API-key
+  OpenAI providers are untouched.
+- **D14 — Grok/xAI sign-in · REMOVE · `PATCH_OUT_GROK_OAUTH ?= 1` ·
+  `client/patches/no-grok-oauth.patch`.** New in v1.0.0: `internal/oauth/grok/` (with
+  `internal/login/login.go` as its UI) runs browser and device sign-in at `auth.x.ai` /
+  `accounts.x.ai` and lists models at `api.x.ai`. Guards on `requestToken` (exchange,
+  refresh, device polling), `RequestDeviceCode` and `Models`.
+- **D15 — plugin-declared OAuth and usage fetch · REMOVE · `PATCH_OUT_PLUGIN_OAUTH ?= 1`
+  · `client/patches/no-plugin-oauth.patch`.** New in v1.0.0 (v0.105.0): a plugin can
+  name an OAuth issuer, which `internal/oauth/generic/` discovers and posts token and
+  device-code forms to, and a quota URL, which `internal/usage/usage.go` fetches. Any
+  host the plugin names. Guards on `discover`, `postForm` and `usage.Fetch`; plugins
+  still load. The upstream `internal/ui/dialog/oauth_generic_test.go` tests fail by
+  design with it applied, so the sweep skips them.
+- **D16 — `crush plugin install|update` · PATCH OUT · `PATCH_OUT_PLUGIN_INSTALL ?= 1` ·
+  `client/patches/no-plugin-install.patch`.** New in v1.0.0 (v0.105.0):
+  `internal/plugins/github.go` resolves refs and downloads tarballs from
+  `api.github.com`. User-initiated like D8, but plugins are unsigned Bash run at every
+  start, so fetching them is out of design here. Guards on `GitHub.getJSON` and
+  `GitHub.Tarball`; plugins copied by hand into `~/.config/crush/plugins/` or
+  `.crush/plugins/` still load.
+
+(D13–D16 decided patch-out-by-default by the maintainer, William Emerison Six
+<billsix@gmail.com>, 2026-12-15, in `tasks/archive/2026/12/15/bump-crush-to-v1.0.0.md`.)
 
 (D9–D12 confirmed patch-out-by-default by the maintainer, 2026-08-29 — overriding the
 audit's initial document-only lean: out-of-design for the local-first setup, same class
@@ -153,7 +186,41 @@ load-bearing; its network surface is already dead); the anthropic direct provide
 without config; removing it entirely would additionally drop `anthropic-sdk-go` +
 `standard-webhooks` — available as a future cut if wanted).
 
-## 3. Phase-1 triage of all 213 modules
+## 3a. v1.0.0 re-audit delta (2026-12-15)
+
+`python3 tools/triage_dependency_egress.py` at v1.0.0: **202 modules — NETWORK: 42 ·
+imports-only: 9 · url-strings-only: 8 · no-network: 143.** Against v0.89.0:
+
+- **Gone (26):** the Azure SDK (`azcore`, `sdk/internal`), `openai/openai-go/v3`
+  (replaced by the `charmbracelet/openai-go` fork), the swagger/go-openapi family,
+  `u-root`, `pgzip`, `lz4`, `x/mod`, `x/tools`, `moreinterp`, and other no-network
+  utilities.
+- **New (15):** no-network:
+  `charm.land/{cvt,tone,turtle/fsx,turtle/shcoreutils,x/nerdfont}`,
+  `charmbracelet/x/{conpty,xpty}`, `creack/pty`, `go-brrr`, `go-sqlite3-wasm/v6`,
+  `otel/log`, `go.yaml.in/yaml/v3`; url-strings-only: `charm.land/turtle/coreutils` (the
+  Turtle coreutils; GNU coreutils are selected by the crushrc's `option coreutils`);
+  NETWORK: `charm.land/catwalk/v3` (the renamed catwalk, same gated syncer),
+  `charmbracelet/openai-go`, `coder/websocket`.
+- **`charmbracelet/openai-go`** carries workload-identity token providers that probe
+  `169.254.169.254` (Azure managed identity) and `metadata.google.internal` (GCP). They
+  are constructors nothing in Crush or Fantasy calls, and the linker drops them: neither
+  `AzureManagedIdentityTokenProvider` nor `GCPIDTokenProvider` is in the default
+  binary's symbol table (`go tool nm`).
+- **`coder/websocket`** backs `openai-go`'s Responses-over-websocket mode
+  (`ResponseService.Connect`). It is linked, because `internal/config` imports
+  `text/template` and the linker then keeps exported methods, but nothing calls
+  `Connect`, so no websocket is ever dialed.
+- **Crush's own new egress** is D13–D16 above. New local-only features, no network:
+  `internal/pinentry` and `internal/sshaskpass` (both turned off in the crushrc),
+  client/server mode over a unix socket (off), `cache_warming` (default off).
+- The `charm.land/catwalk/v3` provider syncer is still gated by
+  `DisableDefaultProviders` (`option default-providers false`); D8 still covers the
+  ungated `crush update-providers` path.
+- The default build (every default patch applied) links **146 modules**; none from the
+  Google, AWS or Azure SDK families.
+
+## 3. Phase-1 triage of all 213 modules (v0.89.0)
 
 Mechanical scan (see the script header for signal definitions). Tiers: **NETWORK** =
 client-side call sites, wire-protocol imports, or endpoint string literals — gets a
@@ -528,32 +595,36 @@ defaults + `--build-arg` threading). Keep this table matching that wiring:
 | `PATCH_OUT_TELEMETRY` | `1` (out) | `no-telemetry.patch` | PostHog/data.charm.land unreachable at build level |
 | `PATCH_OUT_GOOGLE_PROVIDER` | `1` (out) | `no-google-provider.patch` | Google/Vertex providers gone; genai/gcloud/grpc/otel families uncompiled |
 | `PATCH_OUT_BEDROCK_AWS` | `1` (out) | `no-bedrock-aws.patch` | Bedrock gone; all AWS SDK modules uncompiled |
-| `PATCH_OUT_AZURE` | `1` (out) | `no-azure.patch` | Azure provider gone; azcore uncompiled |
+| `PATCH_OUT_AZURE` | `1` (out) | `no-azure.patch` | Azure provider errors out (no SDK to uncompile from v1.0.0) |
 | `PATCH_OUT_UPDATE_PROVIDERS_CMD` | `1` (out) | `no-update-providers-cmd.patch` | removes the ungated catwalk fetch command |
 | `PATCH_OUT_OPENROUTER` | `1` (out) | `no-openrouter.patch` | openrouter.ai provider gone |
 | `PATCH_OUT_VERCEL` | `1` (out) | `no-vercel.patch` | Vercel AI-gateway provider gone |
 | `PATCH_OUT_HYPER` | `1` (out) | `no-hyper.patch` | hyper.charm.land provider, OAuth, and x-crush-id header gone |
 | `PATCH_OUT_COPILOT` | `1` (out) | `no-copilot.patch` | GitHub Copilot device-flow OAuth + provider case gone |
+| `PATCH_OUT_CHATGPT_OAUTH` | `1` (out) | `no-chatgpt-oauth.patch` | ChatGPT sign-in, model list and Codex transport error out |
+| `PATCH_OUT_GROK_OAUTH` | `1` (out) | `no-grok-oauth.patch` | Grok/xAI sign-in and model list error out |
+| `PATCH_OUT_PLUGIN_OAUTH` | `1` (out) | `no-plugin-oauth.patch` | plugin-declared OAuth issuers and quota URLs error out |
+| `PATCH_OUT_PLUGIN_INSTALL` | `1` (out) | `no-plugin-install.patch` | \`crush plugin install |
 | `CRUSH_AT_IMPORT` | `1` (applied) | `crush-at-import.patch` | (existing feature patch, unchanged semantics) |
 | `CRUSH_SHELL_HISTORY` | `1` (applied) | `crush-shell-history.patch` | (feature patch, 2026-09-09; no network surface — `crush-prompt-history.md` §7) |
 
 Patches sharing files must remain **independently applicable AND reversible in any flag
-combination** — proven by `tools/sweep_egress_patch_combos.sh` (46 combinations over all
-17 patches, byte-identical restore; the patches' Go tests on the default set). Authoring
-invariants for any future patch: use zero-context hunks where patches share a file, and
-**never bare-delete a line — replace it with a unique marker comment** so the hunk is
-anchored in BOTH directions (a bare deletion's reverse is an unanchored insertion, which
-mis-placed re-added import lines until fixed on 2026-08-29). Apply with
+combination** — proven by `tools/sweep_egress_patch_combos.sh` (49 combinations over all
+20 patches at v1.0.0, byte-identical restore; the patches' Go tests on the default set).
+Authoring invariants for any future patch: use zero-context hunks where patches share a
+file, and **never bare-delete a line — replace it with a unique marker comment** so the
+hunk is anchored in BOTH directions (a bare deletion's reverse is an unanchored
+insertion, which mis-placed re-added import lines until fixed on 2026-08-29). Apply with
 `git apply --unidiff-zero`, in the canonical order listed in `03-build-crush.sh`.
 
 ## 6. Airgap posture summary
 
 At the audited tag, with the recommended defaults applied and the standing config
 (`option default-providers false`, `CRUSH_DISABLE_METRICS=1`, `DO_NOT_TRACK=1`,
-providers pointed at `127.0.0.1:8080` and `:8081`):
+providers pointed at the loopback ports `127.0.0.1:8080`–`8086`):
 
-- **Unsolicited egress: zero.** The only unsolicited path in the entire 213-module tree
-  — PostHog → `data.charm.land/batch/` — is triple-killed (env, config, D4 patch); the
+- **Unsolicited egress: zero.** The only unsolicited path in the entire module tree —
+  PostHog → `data.charm.land/batch/` — is triple-killed (env, config, D4 patch); the
   update check is patched out (D3). Nothing else in any dependency fires without
   explicit configuration or an explicit user/model action: **no init()-time network, no
   init()-time goroutines anywhere in the audited families** (enumerated in §4.1–4.3).
@@ -563,13 +634,15 @@ providers pointed at `127.0.0.1:8080` and `:8081`):
 - **Compiled-out by default:** the Google, AWS, and Azure SDK families (D5–D7) —
   removing every ambient-probe risk class (GCE metadata `169.254.169.254`/DNS, AWS IMDS,
   ALTS/S2A) from the binary rather than merely gating it — plus the
-  OpenRouter/Vercel/Hyper/Copilot provider wirings and OAuth flows (D9–D12).
+  OpenRouter/Vercel/Hyper/Copilot provider wirings and OAuth flows (D9–D12), and the
+  ChatGPT, Grok and plugin sign-in, quota and install paths (D13–D16).
 - **Local-model link:** unaffected by every flag combination — the llamacpp →
   openaicompat → openai-go chain is documented in §4.4 with its base-URL override proof.
 - **Watch items on every `CRUSH_TAG` bump:** the kaptinlin/jsonschema dormant `$ref`
   fetcher (§4.5) — becomes live if Crush adopts fantasy's structured-output API; the
-  x/mobile downloader (build-tag-gated); and re-run the whole triage
-  (`tools/triage_dependency_egress.py`).
+  x/mobile downloader (build-tag-gated); `openai-go`'s workload-identity probes and
+  websocket mode (§3a; dead today, live if Fantasy starts calling them); and re-run the
+  whole triage (`tools/triage_dependency_egress.py`).
 - **Defense-in-depth env for the image (optional, cheap):** keep `OPENAI_*`,
   `ANTHROPIC_*`, `GOOGLE_*`, `AWS_*` out of the container environment;
   `AWS_EC2_METADATA_DISABLED=true` if D6 is ever flipped off.

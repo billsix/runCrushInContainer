@@ -1,6 +1,11 @@
 # Copyright (c) 2026 William Emerison Six
 # SPDX-License-Identifier: Apache-2.0
-FROM registry.fedoraproject.org/fedora:45
+# The base image. Fedora 45 by default; `make image BASE=registry.access.redhat.com/ubi9/ubi`
+# builds the same client on RHEL 9 UBI (or any EL9 base: RHEL 9, CentOS Stream 9). The two
+# package layers below pick their install script from /etc/os-release; everything after them
+# is base-independent. tasks/reference/architecture.md, "EL9 base".
+ARG BASE=registry.fedoraproject.org/fedora:45
+FROM ${BASE}
 
 RUN --mount=type=cache,target=/var/cache/libdnf5 \
     --mount=type=cache,target=/var/lib/dnf \
@@ -17,9 +22,14 @@ RUN --mount=type=cache,target=/var/cache/libdnf5 \
 # image. One mount per script, with no relabel option. See
 # github.com/billsix/runClaudeInContainer tasks/reference/build-time-bind-mounts-for-install-scripts.md.
 RUN --mount=type=bind,source=entrypoint/00-install-minimal.sh,target=/usr/local/bin/00-install-minimal.sh \
+    --mount=type=bind,source=entrypoint/01-install-base-el9.sh,target=/usr/local/bin/01-install-base-el9.sh \
     --mount=type=cache,target=/var/cache/libdnf5 \
     --mount=type=cache,target=/var/lib/dnf \
-    /usr/local/bin/00-install-minimal.sh
+    if grep -q '^PLATFORM_ID="platform:el9"' /etc/os-release; then \
+        /usr/local/bin/01-install-base-el9.sh /usr/local/bin/00-install-minimal.sh; \
+    else \
+        /usr/local/bin/00-install-minimal.sh; \
+    fi
 
 # The full runClaudeInContainer toolchain (~460 packages) — same host-runnable install
 # script, copied verbatim from the sibling repo. ALWAYS installed (a superset of the base
@@ -27,10 +37,18 @@ RUN --mount=type=bind,source=entrypoint/00-install-minimal.sh,target=/usr/local/
 # the crushrc declares. Formerly gated behind FULL_TOOLCHAIN (auto-minimal when nested), which
 # silently produced a language-server-less image on `make shell NESTED_PODMAN=1`; the gate was
 # removed 2026-09-12 — see tasks/reference/nested-podman-vs-image-content.md.
+#
+# On an EL9 base, 01-install-base-el9.sh installs the same list: whatever of it the base's
+# repositories and EPEL 9 provide.
 RUN --mount=type=bind,source=entrypoint/01-install-base.sh,target=/usr/local/bin/01-install-base.sh \
+    --mount=type=bind,source=entrypoint/01-install-base-el9.sh,target=/usr/local/bin/01-install-base-el9.sh \
     --mount=type=cache,target=/var/cache/libdnf5 \
     --mount=type=cache,target=/var/lib/dnf \
-    /usr/local/bin/01-install-base.sh
+    if grep -q '^PLATFORM_ID="platform:el9"' /etc/os-release; then \
+        /usr/local/bin/01-install-base-el9.sh /usr/local/bin/01-install-base.sh; \
+    else \
+        /usr/local/bin/01-install-base.sh; \
+    fi
 
 # shfmt was a dnf package under Fedora 44 but was dropped in Fedora 45; install it from
 # its upstream release binary (own layer, own host-runnable script).
@@ -50,31 +68,34 @@ RUN --mount=type=bind,source=entrypoint/install-lean.sh,target=/usr/local/bin/in
 ENV PATH="/root/.elan/bin:${PATH}"
 
 # mdformat, the Markdown formatter `make format` runs (entrypoint/format-markdown.sh), in
-# its own pinned venv: tasks/reference/soft-line-length.md.
+# its own pinned venv: tasks/reference/soft-line-length.md. Its pins need Python 3.10 or
+# newer; an EL9 base's python3 is 3.9 (and dnf runs under it, so it stays the system python3),
+# so there the shared script sees python3.11 first on PATH as python3 for this one step.
 RUN --mount=type=bind,source=entrypoint/install-mdformat.sh,target=/usr/local/bin/install-mdformat.sh \
     --mount=type=bind,source=entrypoint/mdformat-requirements.txt,target=/usr/local/bin/mdformat-requirements.txt \
-    /usr/local/bin/install-mdformat.sh
+    if grep -q '^PLATFORM_ID="platform:el9"' /etc/os-release; then \
+        dnf install -y python3.11 && mkdir -p /tmp/python311 && \
+        ln -sf /usr/bin/python3.11 /tmp/python311/python3 && \
+        PATH="/tmp/python311:$PATH" /usr/local/bin/install-mdformat.sh && rm -rf /tmp/python311; \
+    else \
+        /usr/local/bin/install-mdformat.sh; \
+    fi
 
-# --- RHEL 9 variant (UBI 9 / CentOS Stream 9 base): the Python language server from a /venv ---
-# Kept COMMENTED OUT on purpose: this image is Fedora, where `ty` comes from dnf (01-install-base.sh)
-# like every other language server the crushrc declares. RHEL 9 packages NO Python LSP at all — no
-# ty, python3-lsp-server, pyright or jedi-language-server in AppStream/BaseOS or EPEL 9 (checked
-# against CentOS Stream 9 + EPEL 9, 2026-09-10) — so on that base the dnf-only rule hits its one
-# exception: a venv, geometricalgebra-style. `ty` is a prebuilt Rust binary shipped as a py3-none
-# manylinux wheel; `make vendor` downloads it into ./vendor/wheels (TY_VERSION in the Makefile, the
-# one pinned server) and `make image CRUSH_VENDORED=1` mounts that dir at /vendor/wheels, so the
-# install is OFFLINE. Proven 2026-09-10 in a throwaway quay.io/centos/centos:stream9 with
-# `--network=none`: python3.11 (AppStream; BaseOS 3.9 is too old for ty) + the ty 0.0.80 wheel
-# answered `initialize` with the same capability set as Fedora's dnf ty
-# (tasks/adhoc/verify-language-servers-on-rhel9/check_rhel9_ty.sh). The crushrc line
-# (`lsp add python --command ty --args server …`) is unchanged; PATH makes /venv/bin/ty resolve.
-# To use on RHEL 9: swap FROM to a RHEL 9 base, replace the Fedora package lists (01-install-base.sh
-# does NOT apply as-is — rust-analyzer and clangd exist on RHEL 9, gopls is EPEL's
-# golang-x-tools-gopls, the bash/glsl servers don't exist there), and uncomment these three:
-# RUN dnf install -y python3.11 python3.11-pip && dnf clean all
-# RUN python3.11 -m venv --system-site-packages /venv && \
-#     /venv/bin/pip install --no-index --find-links /vendor/wheels ty
-# ENV PATH=/venv/bin:$PATH
+
+# EL9 bases package no Python language server, so on one the crushrc's `ty` comes from the
+# pinned wheel (TY_VERSION) in a python3.11 /venv: offline from /vendor/wheels when
+# CRUSH_VENDORED=1 (`make vendor` downloads it), else from PyPI. A no-op on Fedora, whose ty
+# is a dnf package. Declared here, after the toolchain layers, so flipping CRUSH_VENDORED
+# does not reinstall them. tasks/reference/crush-lsp-integration.md, "RHEL 9".
+ARG CRUSH_VENDORED=0
+ARG TY_VERSION=0.0.80
+RUN --mount=type=bind,source=entrypoint/01-install-base-el9.sh,target=/usr/local/bin/01-install-base-el9.sh \
+    if grep -q '^PLATFORM_ID="platform:el9"' /etc/os-release; then \
+        CRUSH_VENDORED="$CRUSH_VENDORED" TY_VERSION="$TY_VERSION" \
+            /usr/local/bin/01-install-base-el9.sh ty; \
+    fi
+# /venv/bin holds ty on an EL9 base; on Fedora the directory does not exist and PATH skips it.
+ENV PATH="/venv/bin:${PATH}"
 
 # Silence podman's RHEL subscription-secrets mount. containers-common ships
 # /usr/share/containers/mounts.conf = "/usr/share/rhel/secrets:/run/secrets", which podman tries to
@@ -102,16 +123,18 @@ RUN if [ -e /usr/share/containers/mounts.conf ]; then : > /usr/share/containers/
 #                    disposition: 1 = phone-home/out-of-design patched out, 0 = useful
 #                    online feature kept), deliberately unlike the usual lean-bare-build
 #                    ARG=0 convention, so a bare `podman build` gets the audited posture.
-ARG CRUSH_TAG=v0.89.0
+ARG CRUSH_TAG=v1.0.0
+# The Go installed only when the base's Go is older than Crush's go.mod (03-build-crush.sh).
+ARG GO_VERSION=1.27.5
+ARG GO_SHA256=174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
 ARG CRUSH_AT_IMPORT=0
 ARG CRUSH_SHELL_HISTORY=0
 # DEBUG-only: 1 applies crush-context-debug.patch (per-source system-prompt token
 # breakdown logged to <data-dir>/logs/crush.log). Default 0; keep it 0 in shipped
 # images. See tasks/archive/2026/09/14/investigate-context-bloat-geometricalgebra.md.
 ARG CRUSH_CONTEXT_DEBUG=0
-# The powernap LSP bugfix patches; default 1 even for a bare `podman build` (they are fixes).
+# The powernap LSP bugfix patch; default 1 even for a bare `podman build` (it is a fix).
 ARG CRUSH_LSP_ASYNC=1
-ARG CRUSH_VENDORED=0
 ARG PATCH_OUT_UPDATE_CHECK=1
 ARG PATCH_OUT_TELEMETRY=1
 ARG PATCH_OUT_UPDATE_PROVIDERS_CMD=1
@@ -124,6 +147,10 @@ ARG PATCH_OUT_OPENROUTER=1
 ARG PATCH_OUT_VERCEL=1
 ARG PATCH_OUT_HYPER=1
 ARG PATCH_OUT_COPILOT=1
+ARG PATCH_OUT_CHATGPT_OAUTH=1
+ARG PATCH_OUT_GROK_OAUTH=1
+ARG PATCH_OUT_PLUGIN_OAUTH=1
+ARG PATCH_OUT_PLUGIN_INSTALL=1
 # Disable Crush's PostHog usage telemetry (endpoint data.charm.land). Crush has a built-in
 # opt-out (internal/cmd/root.go shouldEnableMetrics), so an env var is enough — no source patch.
 # Both are set belt-and-suspenders: CRUSH_DISABLE_METRICS is Crush's own switch, DO_NOT_TRACK is
@@ -142,6 +169,7 @@ RUN --mount=type=bind,source=entrypoint/03-build-crush.sh,target=/usr/local/bin/
     --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/root/go/pkg/mod \
     CRUSH_TAG="$CRUSH_TAG" CRUSH_VENDORED="$CRUSH_VENDORED" CRUSH_AT_IMPORT="$CRUSH_AT_IMPORT" \
+    GO_VERSION="$GO_VERSION" GO_SHA256="$GO_SHA256" \
     CRUSH_SHELL_HISTORY="$CRUSH_SHELL_HISTORY" \
     CRUSH_CONTEXT_DEBUG="$CRUSH_CONTEXT_DEBUG" \
     CRUSH_LSP_ASYNC="$CRUSH_LSP_ASYNC" \
@@ -157,6 +185,10 @@ RUN --mount=type=bind,source=entrypoint/03-build-crush.sh,target=/usr/local/bin/
     PATCH_OUT_VERCEL="$PATCH_OUT_VERCEL" \
     PATCH_OUT_HYPER="$PATCH_OUT_HYPER" \
     PATCH_OUT_COPILOT="$PATCH_OUT_COPILOT" \
+    PATCH_OUT_CHATGPT_OAUTH="$PATCH_OUT_CHATGPT_OAUTH" \
+    PATCH_OUT_GROK_OAUTH="$PATCH_OUT_GROK_OAUTH" \
+    PATCH_OUT_PLUGIN_OAUTH="$PATCH_OUT_PLUGIN_OAUTH" \
+    PATCH_OUT_PLUGIN_INSTALL="$PATCH_OUT_PLUGIN_INSTALL" \
     /usr/local/bin/03-build-crush.sh
 
 # Vendoring-only tools (the `hf` CLI), gated behind VENDOR_TOOLS (default 0 — Makefile turns it

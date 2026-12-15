@@ -16,13 +16,22 @@ vendoring work (`tasks/archive/2026/08/22/vendor-build-sources-for-airgap-rebuil
 `cd client && make image CRUSH_VENDORED=1` succeeds with no network, `crush --version`
 reports the pinned tag, and `server/llama.cpp` builds offline.
 
+**Sandbox result at Crush v1.0.0 (2026-12-15):** `make vendor` filled `client/vendor/`
+(Crush at v1.0.0, the ty wheel, elan/Lean, and Go 1.27.5 with its pinned SHA-256).
+`03-build-crush.sh` with `CRUSH_VENDORED=1` and the default patches then built Crush
+under `podman run --network=none` in the UBI 9 image. That covers the Crush step only;
+the image's dnf layers need the airgap box's mirror, so the Steps below still need the
+real box.
+
 ## BLUF
 
 Prove on a real airgapped box that the vendored sources suffice: the client image
 rebuilds with no network from `client/vendor/`, and the vendored `server/llama.cpp` +
 GGUF are present and build offline. "Done" = the "Done when" bullets below hold, or any
-network reach is captured as a vendoring gap. `tasks/bump-crush-to-v0.90.0.md` waits on
-this.
+network reach is captured as a vendoring gap.
+`tasks/archive/2026/12/15/bump-crush-to-v1.0.0.md` no longer waits on this; this
+verification is run once, on the v1.0.0 pin (the maintainer's decision, William Emerison
+Six <billsix@gmail.com>, 2026-12-15).
 
 ## Context
 
@@ -88,6 +97,5 @@ novelty is the OFFLINE/vendored path with no network.)
 - `tasks/archive/2026/08/22/vendor-build-sources-for-airgap-rebuild.md` — the
   implementation this verifies.
 - `tasks/reference/architecture.md` — "Offline / airgap rebuild — vendoring".
-- `tasks/bump-crush-to-v0.90.0.md` — blocked until this verification confirms offline
-  rebuild works (then the bump re-vendors at v0.90.0 and re-checks the airgapped Go can
-  build it).
+- `tasks/archive/2026/12/15/bump-crush-to-v1.0.0.md` — the bump to v1.0.0 (Go 1.27.4
+  floor), done 2026-12-15; this verification is owed once on that pin.

@@ -21,7 +21,19 @@ CONTAINER_CMD ?= $(shell command -v podman >/dev/null 2>&1 && echo podman || ech
 CONTAINER_NAME = crushcontainer
 
 # Latest stable Crush release (decision 2026-08-18). Override: make image CRUSH_TAG=vX.Y.Z
-CRUSH_TAG ?= v0.89.0
+CRUSH_TAG ?= v1.0.0
+
+# The base image. `make image BASE=registry.access.redhat.com/ubi9/ubi` builds the client on RHEL 9
+# UBI (any EL9 base works: RHEL 9, CentOS Stream 9); the package layers install whatever of the
+# list the base's repositories and EPEL 9 provide. tasks/reference/architecture.md, "EL9 base".
+BASE ?= registry.fedoraproject.org/fedora:45
+
+# The Go installed when the base's own Go is older than the `go` line of Crush's go.mod (Fedora's
+# never is; UBI 9's go-toolset can lag a Crush release). From go.dev, checked by SHA-256; `make
+# vendor` also fetches it into $(VENDOR_DIR)/go for the airgap rebuild. Bump both together, from
+# https://go.dev/dl/?mode=json (the linux-amd64 archive's sha256).
+GO_VERSION ?= 1.27.5
+GO_SHA256  ?= 174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
 
 # FULL_TOOLCHAIN was removed 2026-09-12: the client is ALWAYS the full ~460-package toolchain
 # (built on the host), and NESTED_PODMAN is purely run-time launch capability — the two are no
@@ -29,11 +41,12 @@ CRUSH_TAG ?= v0.89.0
 # image whenever `make shell NESTED_PODMAN=1` was typed. Rationale/history:
 # tasks/reference/nested-podman-vs-image-content.md.
 
-# The ONE language-server pin: `ty` as a wheel, for the RHEL 9 airgap variant only. Fedora gets `ty`
-# from dnf (01-install-base.sh, unpinned like every other tool); RHEL 9 packages no Python LSP at all,
-# so its (commented-out) Dockerfile block installs this wheel into /venv with `--no-index` from
-# $(VENDOR_DIR)/wheels — `make vendor` downloads it. It is pinned because there is no dnf mirror to
-# defer to. Bump deliberately: tasks/reference/crush-lsp-integration.md § RHEL 9.
+# The ONE language-server pin: `ty` as a wheel, for an EL9 base only. Fedora gets `ty` from dnf
+# (01-install-base.sh, unpinned like every other tool); EL9 packages no Python LSP at all, so on an
+# EL9 BASE the Dockerfile installs this wheel into /venv — from PyPI, or with `--no-index` from
+# $(VENDOR_DIR)/wheels under CRUSH_VENDORED=1 (`make vendor` downloads it). It is pinned because
+# there is no dnf package to defer to. Bump deliberately: tasks/reference/crush-lsp-integration.md
+# § RHEL 9.
 TY_VERSION ?= 0.0.80
 
 # Apply the local `@`-import patch to Crush at build time (client/patches/, see
@@ -60,9 +73,10 @@ CRUSH_SHELL_HISTORY ?= 1
 # images. See ../tasks/archive/2026/09/14/investigate-context-bloat-geometricalgebra.md and
 # ../tasks/reference/crush-context-assembly.md.
 CRUSH_CONTEXT_DEBUG ?= 0
-# The two powernap LSP bugfix patches (crush-lsp-router-notif.patch, crush-lsp-async.patch): without
-# them ty's workspace/configuration request goes unanswered and lsp_symbols times out. Default ON;
-# `make image CRUSH_LSP_ASYNC=0` builds without them (to re-test on a CRUSH_TAG bump). See
+# The powernap LSP bugfix patch (crush-lsp-async.patch): a server that gates on a server->client
+# callback cannot deadlock powernap's single reader. Default ON; `make image CRUSH_LSP_ASYNC=0`
+# builds without it (to re-test on a CRUSH_TAG bump). The companion router fix that stops
+# lsp_symbols timing out on ty is upstream from powernap v0.1.7. See
 # ../tasks/reference/crush-lsp-integration.md.
 CRUSH_LSP_ASYNC ?= 1
 # Lean 4 pins (install-lean.sh / vendor-lean.sh): the elan installer's git tag and the default
@@ -93,6 +107,10 @@ PATCH_OUT_OPENROUTER           ?= 1
 PATCH_OUT_VERCEL               ?= 1
 PATCH_OUT_HYPER                ?= 1
 PATCH_OUT_COPILOT              ?= 1
+PATCH_OUT_CHATGPT_OAUTH              ?= 1
+PATCH_OUT_GROK_OAUTH                 ?= 1
+PATCH_OUT_PLUGIN_OAUTH               ?= 1
+PATCH_OUT_PLUGIN_INSTALL             ?= 1
 PATCH_FLAGS = \
 	--build-arg PATCH_OUT_UPDATE_CHECK=$(PATCH_OUT_UPDATE_CHECK) \
 	--build-arg PATCH_OUT_TELEMETRY=$(PATCH_OUT_TELEMETRY) \
@@ -105,7 +123,11 @@ PATCH_FLAGS = \
 	--build-arg PATCH_OUT_OPENROUTER=$(PATCH_OUT_OPENROUTER) \
 	--build-arg PATCH_OUT_VERCEL=$(PATCH_OUT_VERCEL) \
 	--build-arg PATCH_OUT_HYPER=$(PATCH_OUT_HYPER) \
-	--build-arg PATCH_OUT_COPILOT=$(PATCH_OUT_COPILOT)
+	--build-arg PATCH_OUT_COPILOT=$(PATCH_OUT_COPILOT) \
+	--build-arg PATCH_OUT_CHATGPT_OAUTH=$(PATCH_OUT_CHATGPT_OAUTH) \
+	--build-arg PATCH_OUT_GROK_OAUTH=$(PATCH_OUT_GROK_OAUTH) \
+	--build-arg PATCH_OUT_PLUGIN_OAUTH=$(PATCH_OUT_PLUGIN_OAUTH) \
+	--build-arg PATCH_OUT_PLUGIN_INSTALL=$(PATCH_OUT_PLUGIN_INSTALL)
 
 # Offline/airgap vendoring (see tasks/archive/2026/08/22/vendor-build-sources-for-airgap-rebuild.md). `make vendor`
 # (ONLINE) pre-fetches the Crush source + all its Go module deps into $(VENDOR_DIR)/crush; then
@@ -125,11 +147,14 @@ ifeq ($(CRUSH_VENDORED),1)
 # enforcing-SELinux host denies the mount, add ,z (e.g. :ro,z).
 CRUSH_VENDOR_FLAGS := --volume $(VENDOR_DIR)/crush:/vendor/crush:ro --build-arg CRUSH_VENDORED=1 \
     $(if $(wildcard $(VENDOR_DIR)/wheels),--volume $(VENDOR_DIR)/wheels:/vendor/wheels:ro) \
-    $(if $(wildcard $(VENDOR_DIR)/elan),--volume $(VENDOR_DIR)/elan:/vendor/elan:ro)
+    $(if $(wildcard $(VENDOR_DIR)/elan),--volume $(VENDOR_DIR)/elan:/vendor/elan:ro) \
+    $(if $(wildcard $(VENDOR_DIR)/go),--volume $(VENDOR_DIR)/go:/vendor/go:ro)
 # ^ the elan volume (only when `make vendor` produced it) lets entrypoint/install-lean.sh
 #   install Lean OFFLINE from the vendored toolchain instead of curl'ing elan online.
-# ^ the second volume (only when `make vendor` produced it) is for the RHEL 9 Dockerfile block's
-#   offline `pip install --no-index --find-links /vendor/wheels ty`; unused by the Fedora build.
+# ^ the second volume (only when `make vendor` produced it) is for an EL9 base's offline
+#   `pip install --no-index --find-links /vendor/wheels ty`; unused by the Fedora build.
+# ^ the go volume holds the pinned Go tarball, used only when the base's Go is older than Crush's
+#   go.mod (03-build-crush.sh).
 else
 CRUSH_VENDOR_FLAGS :=
 endif
@@ -187,6 +212,19 @@ LOCALHOST_ONLY_MOUNT := -v $(MUSE_SOCK_DIR):/run/muse:z
 else
 LOCALHOST_ONLY_MOUNT :=
 endif
+
+# Gemini API key for the hosted Gemini 4 Carbon (tasks/reference/hosted-gemini-carbon.md).
+# Mounted read-only at /run/gemini/api-key only when the host file exists AND the run has
+# internet (LOCALHOST_ONLY=0); the crushrc registers the Carbon provider only when it sees
+# the file. The key is never baked into the image or passed in the environment.
+GEMINI_API_KEY_FILE ?= $(HOME)/.config/runcrush/gemini-api-key
+GEMINI_KEY_REAL_PATH := $(shell readlink -f $(GEMINI_API_KEY_FILE) 2>/dev/null)
+ifeq ($(LOCALHOST_ONLY),1)
+GEMINI_KEY_MOUNT :=
+else
+GEMINI_KEY_MOUNT := $(shell if [ -f "$(GEMINI_KEY_REAL_PATH)" ]; then echo "-v $(GEMINI_KEY_REAL_PATH):/run/gemini/api-key:ro,z" ; fi)
+endif
+
 
 # Extra flags for every container `run` THIS Makefile performs. Auto-set when this Makefile
 # itself runs nested inside a runClaudeInContainer/runCrushInContainer sandbox (which exports
@@ -333,6 +371,10 @@ all: image ## Build the image
 .PHONY: image
 image: ## build the client image: full toolchain + Crush built from source (pinned CRUSH_TAG). CRUSH_VENDORED=1 builds offline from ./vendor; PATCH_OUT_<X>=0/1 flips any egress patch (see the flag block above)
 	$(CONTAINER_CMD) build -t $(CONTAINER_NAME) \
+		--build-arg BASE=$(BASE) \
+		--build-arg TY_VERSION=$(TY_VERSION) \
+		--build-arg GO_VERSION=$(GO_VERSION) \
+		--build-arg GO_SHA256=$(GO_SHA256) \
 		--build-arg CRUSH_TAG=$(CRUSH_TAG) \
 		--build-arg CRUSH_AT_IMPORT=$(CRUSH_AT_IMPORT) \
 		--build-arg CRUSH_SHELL_HISTORY=$(CRUSH_SHELL_HISTORY) \
@@ -371,7 +413,15 @@ vendor: image ## [ONLINE] pre-fetch Crush source + Go deps into $(VENDOR_DIR)/cr
 		-v $(VENDOR_DIR):/vendor:z \
 		$(CONTAINER_NAME) \
 		-c '/usr/local/bin/vendor/vendor-lean.sh /vendor/elan'
-	@echo "vendored Crush into $(VENDOR_DIR)/crush + the ty $(TY_VERSION) wheel into $(VENDOR_DIR)/wheels + elan/Lean into $(VENDOR_DIR)/elan — carry the repo (with ./vendor and server/) to the airgap box, then: make image CRUSH_VENDORED=1"
+	@# The pinned Go tarball, for an airgap rebuild on a base whose own Go is older than go.mod.
+	$(CONTAINER_CMD) run --rm --entrypoint /bin/bash \
+		$(PODMAN_RUN_FLAGS) \
+		$(SELINUX_OPT) \
+		-e GO_VERSION=$(GO_VERSION) -e GO_SHA256=$(GO_SHA256) \
+		-v $(VENDOR_DIR):/vendor:z \
+		$(CONTAINER_NAME) \
+		-c '/usr/local/bin/vendor/vendor-go.sh /vendor/go'
+	@echo "vendored Crush into $(VENDOR_DIR)/crush + the ty $(TY_VERSION) wheel into $(VENDOR_DIR)/wheels + elan/Lean into $(VENDOR_DIR)/elan + Go $(GO_VERSION) into $(VENDOR_DIR)/go — carry the repo (with ./vendor and server/) to the airgap box, then: make image CRUSH_VENDORED=1"
 
 # --- shell / shell-exec share ONE container invocation, defined here so the two
 # targets can never drift. Scoped to this pair ONLY. See runClaudeInContainer
@@ -386,6 +436,7 @@ SHELL_RUN_FLAGS = \
 		$(SELINUX_OPT) \
 		$(NET_FLAGS) \
 		$(LOCALHOST_ONLY_MOUNT) \
+		$(GEMINI_KEY_MOUNT) \
 		-v $(PROJECT):/work \
 		$(TMUX_MOUNT) \
 		$(GITCONFIG_MOUNT) \
