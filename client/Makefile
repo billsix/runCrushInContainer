@@ -213,6 +213,18 @@ else
 LOCALHOST_ONLY_MOUNT :=
 endif
 
+# Gemini API key for the hosted Gemini 4 Carbon (tasks/reference/hosted-gemini-carbon.md).
+# Mounted read-only at /run/gemini/api-key only when the host file exists AND the run has
+# internet (LOCALHOST_ONLY=0); the crushrc registers the Carbon provider only when it sees
+# the file. The key is never baked into the image or passed in the environment.
+GEMINI_API_KEY_FILE ?= $(HOME)/.config/runcrush/gemini-api-key
+GEMINI_KEY_REAL_PATH := $(shell readlink -f $(GEMINI_API_KEY_FILE) 2>/dev/null)
+ifeq ($(LOCALHOST_ONLY),1)
+GEMINI_KEY_MOUNT :=
+else
+GEMINI_KEY_MOUNT := $(shell if [ -f "$(GEMINI_KEY_REAL_PATH)" ]; then echo "-v $(GEMINI_KEY_REAL_PATH):/run/gemini/api-key:ro,z" ; fi)
+endif
+
 
 # Extra flags for every container `run` THIS Makefile performs. Auto-set when this Makefile
 # itself runs nested inside a runClaudeInContainer/runCrushInContainer sandbox (which exports
@@ -424,6 +436,7 @@ SHELL_RUN_FLAGS = \
 		$(SELINUX_OPT) \
 		$(NET_FLAGS) \
 		$(LOCALHOST_ONLY_MOUNT) \
+		$(GEMINI_KEY_MOUNT) \
 		-v $(PROJECT):/work \
 		$(TMUX_MOUNT) \
 		$(GITCONFIG_MOUNT) \

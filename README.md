@@ -236,6 +236,12 @@ cd /path/to/your/project
 NESTED_PODMAN=0 /path/to/runCrushInContainer/client/runCrushNoInternet.sh you@mac-studio.local ""      # no podman inside the container
 ```
 
+> **Gemini 4 Carbon (Google-hosted, paid API key):** put the key in
+> `~/.config/runcrush/gemini-api-key` (`chmod 600`; `GEMINI_API_KEY_FILE` in
+> `client/Makefile` moves it). The with-internet launcher then mounts it read-only and
+> Crush lists Gemini 4 Carbon; pick it with `ctrl+l`. The no-internet launcher never
+> mounts it.
+
 #### Podman inside the container
 
 Both launchers start the client with `NESTED_PODMAN=1`. Crush can then run `podman`

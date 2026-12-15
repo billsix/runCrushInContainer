@@ -65,7 +65,8 @@ Three environments are in play; label instructions so it's unambiguous:
   `MODEL_ARGS_<m>` / `MODEL_DRAFT_<m>`; `MODEL=` selects a row), `CTX` (defaults to the
   row's `MODEL_CTX_<m>`), `NGL`, `NP`, `DRAFT`. **`PORT` is NOT a knob** — it is
   `override`-fixed per row. Client: `CRUSH_TAG`, `CRUSH_AT_IMPORT`, `CRUSH_VENDORED`,
-  `VENDOR_TOOLS`, `BASE` (Fedora 45, or an EL9 image), `GO_VERSION`. Three cross-file
+  `VENDOR_TOOLS`, `BASE` (Fedora 45, or an EL9 image), `GO_VERSION`,
+  `GEMINI_API_KEY_FILE` (mounted read-only in with-internet mode only). Three cross-file
   couplings to keep in sync: server `MODEL_ALIAS_<m>` ↔ the crushrc's pinned model IDs,
   server `MODEL_PORT_<m>` ↔ the crushrc `--base-url` ports (+ tunnel lines in
   `README.md` and `client/entrypoint/shell.sh`), and server `MODEL_CTX_<m>` ↔ that
@@ -153,7 +154,9 @@ tasks cite; `tasks/reference/external-source-outlines.md`) is another. `ci_local
 target) is a shared, vendored tool mirrored the same way. `tools/measure_context.py`
 prints how much of each registered model's context window the preseeded context
 (conventions, overlay, project `CLAUDE.md`, template, tools) uses, with no build or
-network; see `tasks/reference/crush-context-assembly.md`.
+network; see `tasks/reference/crush-context-assembly.md`. `tools/watch_prefix_reuse.py`
+polls llama-server's `/slots` during a session and prints how much of each prompt was
+reused from the cache; see `tasks/reference/llama-server-memory-and-flags.md`.
 
 ## Reference docs
 
@@ -208,6 +211,9 @@ network; see `tasks/reference/crush-context-assembly.md`.
   Glimmer + the quant landscape, for deciding which GGUF to vendor to an airgap box.
 - `tasks/reference/dependency-network-audit.md` — the vendored-Go-dep audit (202 modules
   at v1.0.0) and the sixteen `PATCH_OUT_<X>` egress decisions.
+- `tasks/reference/hosted-gemini-carbon.md` — Google's Gemini 4 Carbon (caching, the
+  Interactions API), how the client reaches it with a mounted key, and why re-sending
+  the context costs only what breaks the cached prefix.
 
 A subset of docs is also **baked into the image** at `~/.config/crush/reference/`
 (agent-readable on-demand) — the delivered conventions, the shared coding standards

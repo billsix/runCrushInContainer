@@ -82,6 +82,7 @@ toolchain installed it);
 | `~/.config/crush/stack.md` | `/root/.config/crush/stack.md` | always (created with a starter if absent) — **overrides the baked starter**; the diversion stack, `@`-imported by the conventions `CLAUDE.md` (2026-12-11) |
 | `EXTRA_PODMAN_FLAGS` | user-chosen | user-supplied; no doc covers these paths |
 | `$(MUSE_SOCK_DIR)` (default `~/.cache/runcrush-muse-sockets`; the launchers pass a per-run `mktemp -d`) | `/run/muse` | only under `LOCALHOST_ONLY=1` — the SSH-forwarded model unix sockets (`808x.sock`) that `shell.sh`'s socat bridge re-exposes as `127.0.0.1:808x`; carries `:Z` (harmless on a throwaway dir). See `client-network-modes-and-launchers.md` |
+| `$(GEMINI_API_KEY_FILE)` (default `~/.config/runcrush/gemini-api-key`) | `/run/gemini/api-key` (read-only) | only when the host file exists and `LOCALHOST_ONLY=0`; the crushrc then registers Gemini 4 Carbon and Crush reads the key at request time |
 | a per-session `mktemp -d` under `NESTED_PODMAN_STORE_BASE` (default `~/.cache/crush-nested.XXXXXX`) | `/var/lib/containers` | only under `NESTED_PODMAN=1` with the default `NESTED_PODMAN_STORE=dir` (`:z`; removed on exit) |
 | `NESTED_PODMAN_HOST_IMAGESTORE` (default the host's `~/.local/share/containers/storage`) | `/var/lib/shared-images` (read-only) | only under `NESTED_PODMAN=1`, when the path exists |
 
