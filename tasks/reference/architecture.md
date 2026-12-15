@@ -295,7 +295,9 @@ purpose.
   run on the shipped (default) combination, skipping upstream tests of a feature a
   default patch removes (`PATCH_TEST_SKIP`). It refuses to run if its patch list and
   `client/patches/` differ, or if `client/vendor/crush` is not its own git repo.
-  Re-verify all patches on each `CRUSH_TAG` bump.
+  Re-verify all patches on each `CRUSH_TAG` bump; `tools/regen_crush_patch.sh` re-ports
+  one patch onto a new tag (apply the old patch with fuzz, fix the tree by hand, emit a
+  clean patch with the chosen context).
 
 ## Offline / airgap rebuild — vendoring (2026-08-22)
 

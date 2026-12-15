@@ -227,4 +227,4 @@ Every local change to Crush is a `client/patches/*.patch` applied at image build
 `git apply --unidiff-zero`. Feature patches follow `CRUSH_AT_IMPORT`: default `1` in
 `client/Makefile` (the maintainer wants it), default `0` in the build script (a bare
 `podman build` stays stock). Read that script's header before adding one, and re-verify
-every patch on a `CRUSH_TAG` bump (`tasks/bump-crush-to-v1.0.0.md`).
+every patch on a `CRUSH_TAG` bump (`tasks/archive/2026/12/15/bump-crush-to-v1.0.0.md`).

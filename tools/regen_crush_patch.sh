@@ -4,19 +4,22 @@
 #
 # Re-port one client/patches/*.patch onto a new Crush tag, against a pristine scratch
 # git repository of the `go mod vendor`ed tree (every file committed, vendor/ included).
+# Make that repository once per tag: clone the tag, `go mod vendor`, `git init`, commit all.
 #
-#   regen_patch.sh <work-repo> start <name>        reset to pristine, apply the old patch
-#                                                  with fuzz (patch -F3); rejects are kept
-#                                                  as *.rej for hand-porting
-#   regen_patch.sh <work-repo> emit <name> <ctx>   write client/patches/<name>.patch: the old
-#                                                  patch's description header, then
-#                                                  `git diff -U<ctx>` of the work tree
-#                                                  (ctx 0 for a patch that shares a file)
+#   regen_crush_patch.sh <work-repo> start <name>
+#       reset to pristine, apply the old patch with fuzz (patch -F3); rejects are kept as
+#       *.rej for hand-porting. Then edit the work tree until it builds and its tests pass.
+#   regen_crush_patch.sh <work-repo> emit <name> <ctx>
+#       write client/patches/<name>.patch: the old patch's description header, then the
+#       work tree's diff against HEAD with <ctx> lines of context (0 for a patch that shares
+#       a file with another), new and deleted files included.
 #
-# <name> is the patch file name without .patch. Paths are relative to this script.
+# <name> is the patch file name without .patch. The patch path is found from this
+# script's location. Afterwards run tools/sweep_egress_patch_combos.sh
+# (tasks/reference/architecture.md, "The egress patch/flag system").
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 work="$1"
 action="$2"
 name="$3"
