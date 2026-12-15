@@ -109,5 +109,6 @@ others."
 
 `tasks/adhoc/bump-crush-to-v1.0.0/regen_patch.sh` became `tools/regen_crush_patch.sh`.
 `add_egress_guards.py` (inserted the four new patches' guards) and
-`discover_el9_packages.sh` with its `data/` snapshot (which Fedora package names UBI 9 and
-EPEL 9 carry) were one-shot and were removed at archive; they are in commit `068bbb3`.
+`discover_el9_packages.sh` with its `data/` snapshot (which Fedora package names UBI 9
+and EPEL 9 carry) were one-shot and were removed at archive; they are in commit
+`068bbb3`.
