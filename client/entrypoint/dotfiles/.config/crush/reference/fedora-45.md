@@ -232,8 +232,10 @@ What did change:
   during F44 and F45, renaming rules each time and reddening gates (geometricalgebra
   `tasks/archive/2026/12/01/fix-ci-format-ty-rule-renamed.md`).
 - **`--skip-unavailable` hides a missing package**, and a list ending in `;` instead of
-  `&&` hides a failed install: OpenGL's list asks for `ninja`, which no package provides
-  (it is `ninja-build`).
+  `&&` hides a failed install.
+- **`dnf install` also accepts a command name** and installs the package that provides
+  it: `ninja` installs `ninja-build`, `gcc-g++` installs `gcc-c++` (checked on F44 and
+  F45, 2026-12-15). `rpm -q` and `dnf repoquery` need the real package name.
 - **Finding things:** `dnf repoquery --userinstalled` for what was asked for;
   `dnf provides '*/bin/cmd'` or `dnf repoquery --whatprovides '*/foo.pc'` for which
   package ships a file (`tasks/reference/command-line-cookbook.md`).
@@ -251,15 +253,18 @@ What did change:
 
 ## Package names that cannot be guessed
 
-`ninja-build` (not `ninja`), `gcc-c++` (also provides `g++`), `clang-tools-extra`
-(clang-format, clang-tidy, clangd), `pkgconf-pkg-config`, `gcc-gnat` (not `gnat`),
-`ghc-compiler`, `swift-lang`, `golang`, `fd-find`, `the_silver_searcher`, `ShellCheck`,
-`ffmpeg-free`, `pandoc-cli`, `glslc`, `mesa-vulkan-drivers`, `xorg-x11-server-Xvfb`,
-`glx-utils` (the only package with `glxinfo`), `libglvnd-gles`, `sdl2-compat-devel`
-(`SDL2-devel`), `openexr-devel`, `libgit2_1.9-devel`, `texlive-luahbtex`,
-`texlive-dvipng`, `texlive-standalone`, `ImageMagick`, `librsvg2-tools` (rsvg-convert),
-`python3-wxpython4`, `python3-pyopengl`, `python3-lsp-server`,
-`nodejs-bash-language-server`, `glsl-analyzer`, `python3-huggingface-hub` (`hf`).
+`dnf install` resolves a command name to its package (`ninja`, `gnat`), but `rpm -q`,
+`dnf repoquery` and a `Requires:` need these names:
+
+`ninja-build`, `gcc-c++` (also provides `g++`), `clang-tools-extra` (clang-format,
+clang-tidy, clangd), `pkgconf-pkg-config`, `gcc-gnat`, `ghc-compiler`, `swift-lang`,
+`golang`, `fd-find`, `the_silver_searcher`, `ShellCheck`, `ffmpeg-free`, `pandoc-cli`,
+`glslc`, `mesa-vulkan-drivers`, `xorg-x11-server-Xvfb`, `glx-utils` (the only package
+with `glxinfo`), `libglvnd-gles`, `sdl2-compat-devel` (`SDL2-devel`), `openexr-devel`,
+`libgit2_1.9-devel`, `texlive-luahbtex`, `texlive-dvipng`, `texlive-standalone`,
+`ImageMagick`, `librsvg2-tools` (rsvg-convert), `python3-wxpython4`, `python3-pyopengl`,
+`python3-lsp-server`, `nodejs-bash-language-server`, `glsl-analyzer`,
+`python3-huggingface-hub` (`hf`).
 
 **Not packaged at all:** `emscripten` (use emsdk), CEGUI (retired after Fedora 37), JDK
 17 and 21, `shfmt` and `procs` (F45), imgui-bundle; language servers for
