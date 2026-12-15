@@ -29,12 +29,19 @@ client's copies say the same.
 
 ## Context
 
-The client's copies of the advice, all of which today say every package goes into
-`/venv` from PyPI with `pip install --force-reinstall`:
+- **What Fedora ships and how its Python packages behave** (versions, the PyOpenGL EGL
+  patch, wheel gaps, console scripts): `~/.config/crush/reference/fedora-45.md`,
+  "Python", baked from github.com/billsix/runClaudeInContainer
+  `tasks/reference/fedora-45.md`. First project moved to Fedora-first:
+  github.com/billsix/multivariate-math
+  `tasks/archive/2026/12/14/fedora-first-python-deps.md` (2026-12-14). The client's
+  copies of the advice, all of which today say every package goes into `/venv` from PyPI
+  with `pip install --force-reinstall`:
 
 - `tasks/reference/python-coding-standard.md` and
   `client/entrypoint/dotfiles/.config/crush/reference/python-coding-standard.md`,
   byte-identical copies of the canonical (section "Pin direct dependencies").
+
 - The "Python deps in a container image" bullet in
   `client/entrypoint/dotfiles/.config/crush/CLAUDE.md`.
 

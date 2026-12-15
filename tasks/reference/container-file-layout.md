@@ -151,6 +151,9 @@ copies' in-repo source directory is
 | `cpp-python-bindings.md` | yes | yes (copied from runClaudeInContainer; added 2026-10-06) — **keep in sync** |
 | `cpp-build-modernization.md` | yes | yes (copied from runClaudeInContainer; added 2026-10-06) — **keep in sync** |
 | `sandbox-capability-map.md` | no | yes (copied from runClaudeInContainer) |
+| `operating-systems.md` | no | yes (copied from runClaudeInContainer; added 2026-12-14) — **keep in sync** |
+| `fedora-45.md` | no | yes (copied from runClaudeInContainer; added 2026-12-14) — **keep in sync** |
+| `fedora-44.md` | no | yes (copied from runClaudeInContainer; added 2026-12-14) — **keep in sync** |
 | `bulk-edit-shell-first.md` | no | yes (delivered convention, added 2026-09-18) |
 | `shell-and-gate-scripts.md` | no | yes (portable sections copied from runClaudeInContainer; added 2026-11-13) — **keep in sync** |
 | `repo-review-conventions.md` | yes | yes (copied from runClaudeInContainer; added 2026-11-08) — **keep in sync** |

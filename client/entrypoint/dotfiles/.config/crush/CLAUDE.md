@@ -844,11 +844,15 @@ export/airgap image; the sandbox doesn't set it, so a nested `make image` builds
 default (the disk store fits it), and it never applies to the sandboxes themselves. Full
 detail: `~/.config/crush/reference/nested-podman-design.md`. For **what tools/services
 this sandbox ships and its limits** (before assuming something isn't available), read
-`~/.config/crush/reference/sandbox-capability-map.md`. For **where your own files live**
-— which container paths are baked vs mounted, and which reference docs exist only in the
-source repo — read `~/.config/crush/reference/container-file-layout.md`; the short
-version: the project you were pointed at is mounted at `/work`, and any other repo path
-you find yourself in came from `EXTRA_PODMAN_FLAGS` and is invisible to these docs.
+`~/.config/crush/reference/sandbox-capability-map.md`. Before naming a package in a
+`dnf install` list, bumping an image's `FROM` release, or blaming a project for a
+difference between two images, read `~/.config/crush/reference/operating-systems.md`:
+one doc per OS release (`fedora-45.md`, `fedora-44.md`) with versions, missing and
+renamed packages, distro patches and upgrade breakages. For **where your own files
+live** — which container paths are baked vs mounted, and which reference docs exist only
+in the source repo — read `~/.config/crush/reference/container-file-layout.md`; the
+short version: the project you were pointed at is mounted at `/work`, and any other repo
+path you find yourself in came from `EXTRA_PODMAN_FLAGS` and is invisible to these docs.
 
 **Build images nested; a host-built image is reused, not required.** The nested podman
 uses native kernel overlay, so a layer commit costs about what it does on the host (13 s

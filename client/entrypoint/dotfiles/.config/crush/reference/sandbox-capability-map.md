@@ -9,9 +9,10 @@ authority; this maps them by capability.
 
 ## Base
 
-Fedora 45, everything runs as container-root (= host UID 1000 under the rootless host
-podman). Ephemeral `--rm` containers; persistent state only in host mounts (see
-`claude-config-layering.md`). Claude Code installed as the native binary via the
+Fedora 45 (what the release ships and how it behaves: `fedora-45.md`, indexed by
+`operating-systems.md`), everything runs as container-root (= host UID 1000 under the
+rootless host podman). Ephemeral `--rm` containers; persistent state only in host mounts
+(see `claude-config-layering.md`). Claude Code installed as the native binary via the
 official installer, updated at image build.
 
 **Editors:** Emacs (the vendored config, `USE_EMACS_CONFIG`), **vim** (`vim-enhanced` +
