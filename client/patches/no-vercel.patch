@@ -7,7 +7,7 @@ SDK weight involved; a configured vercel-typed provider fails with an
 explicit error. See tasks/reference/dependency-network-audit.md D10.
 
 diff --git a/vendor/charm.land/fantasy/providers/vercel/vercel.go b/vendor/charm.land/fantasy/providers/vercel/vercel.go
-index 79f31f1d..c471dab7 100644
+index 65e8d31..3577044 100644
 --- a/vendor/charm.land/fantasy/providers/vercel/vercel.go
 +++ b/vendor/charm.land/fantasy/providers/vercel/vercel.go
 @@ -2,6 +2,8 @@
@@ -18,7 +18,7 @@ index 79f31f1d..c471dab7 100644
 +
  	"charm.land/fantasy"
  	"charm.land/fantasy/providers/openai"
- 	"github.com/openai/openai-go/v3/option"
+ 	"github.com/charmbracelet/openai-go/option"
 @@ -26,6 +28,11 @@ type Option = func(*options)
  
  // New creates a new Vercel AI Gateway provider with the given options.

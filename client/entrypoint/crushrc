@@ -49,6 +49,20 @@ option metrics false
 # tasks/archive/2026/08/20/suppress-embedded-provider-catalog.md.
 option default-providers false
 
+# --- Shell tool: GNU coreutils, not Turtle ---
+# From v1.0.0 the bash tool's ls/cat/grep/... default to Charm's Go reimplementations
+# (charm.land/turtle). `system` makes it run the image's GNU coreutils, which the conventions,
+# the gates and every project's scripts assume. Values: turtle, system, auto, off.
+option coreutils system
+
+# --- No in-process credential prompts ---
+# The integrated pinentry renders GPG passphrase prompts as Crush dialogs. No signing key ever
+# enters this container (agents commit unsigned), so there is nothing for it to ask for; off.
+# The integrated ssh askpass has no switch in v1.0.0 (internal/app/app.go starts it in every
+# interactive session). It only listens on a private unix socket for prompts from ssh that Crush
+# itself spawns, and no SSH key or agent socket is mounted either.
+option pinentry-integrated false
+
 # --- Autodiscover the live models (decided 2026-09-20) ---
 # This file is a real shell script (internal/shellconfig/load.go — same interpreter as the bash
 # tool: functions, $(cmd) and external commands work, bounded by a 30 s load timeout). For each
@@ -111,6 +125,7 @@ if [ -z "$first_live" ]; then
 fi
 model large "$first_live/$first_live"
 model small "$first_live/$first_live"
+
 
 # --- Language servers: declared explicitly, dnf-installed, one per toolchain Fedora packages ---
 # Crush bundles no servers; without these lines it auto-starts registry-known servers only when

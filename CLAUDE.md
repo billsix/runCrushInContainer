@@ -42,8 +42,8 @@ it are in `tasks/reference/architecture.md` ("What this is").
   is `tools/check_launchers.sh`.
 
 The pins (llama.cpp `LLAMACPP_TAG` `v1.1.1`; floors `b10353` for Glimmer, PR #28335 for
-Gemma 4, `b12611` for Inkling 2 Mini, `b12973` for Qwen 4; Crush `v0.89.0`; the MLX
-serve alternative), the quant ladder, and the serve tuning are in
+Gemma 4, `b12611` for Inkling 2 Mini, `b12973` for Qwen 4; Crush `v1.0.0`; the MLX serve
+alternative), the quant ladder, and the serve tuning are in
 `tasks/reference/architecture.md`. See `README.md` for the user-facing overview and the
 SSH recipe.
 
@@ -65,11 +65,12 @@ Three environments are in play; label instructions so it's unambiguous:
   `MODEL_ARGS_<m>` / `MODEL_DRAFT_<m>`; `MODEL=` selects a row), `CTX` (defaults to the
   row's `MODEL_CTX_<m>`), `NGL`, `NP`, `DRAFT`. **`PORT` is NOT a knob** — it is
   `override`-fixed per row. Client: `CRUSH_TAG`, `CRUSH_AT_IMPORT`, `CRUSH_VENDORED`,
-  `VENDOR_TOOLS`. Three cross-file couplings to keep in sync: server `MODEL_ALIAS_<m>` ↔
-  the crushrc's pinned model IDs, server `MODEL_PORT_<m>` ↔ the crushrc `--base-url`
-  ports (+ tunnel lines in `README.md` and `client/entrypoint/shell.sh`), and server
-  `MODEL_CTX_<m>` ↔ that model's crushrc `--context-window`. Rationale + the quant/serve
-  lore: `tasks/reference/architecture.md`.
+  `VENDOR_TOOLS`, `BASE` (Fedora 45, or an EL9 image), `GO_VERSION`. Three cross-file
+  couplings to keep in sync: server `MODEL_ALIAS_<m>` ↔ the crushrc's pinned model IDs,
+  server `MODEL_PORT_<m>` ↔ the crushrc `--base-url` ports (+ tunnel lines in
+  `README.md` and `client/entrypoint/shell.sh`), and server `MODEL_CTX_<m>` ↔ that
+  model's crushrc `--context-window`. Rationale + the quant/serve lore:
+  `tasks/reference/architecture.md`.
 - **The client is always the full toolchain; `NESTED_PODMAN` is run-time only.**
   `make image` (on the host) builds the full ~460-package image with all the language
   servers the crushrc declares — there is no `FULL_TOOLCHAIN` flag. `NESTED_PODMAN` is
@@ -103,10 +104,10 @@ Three environments are in play; label instructions so it's unambiguous:
 - **Language servers: dnf only, declared explicitly in the crushrc.** Six `lsp add`s
   (python `ty`, go, c, rust, sh, glsl — all dnf, `01-install-base.sh`) so
   auto-detection's gates never decide; no npm/gem/opam/pip servers (the airgap rebuild
-  has only a dnf mirror). The one exception is the RHEL 9 variant (a commented-out
-  `client/Dockerfile` block installs the `ty` wheel into a python3.11 `/venv`).
-  Capability table + the RHEL 9 variant: `tasks/reference/crush-lsp-integration.md` §4
-  and § RHEL 9.
+  has only a dnf mirror). The one exception is an EL9 base
+  (`make image BASE=…ubi9/ubi`): `client/entrypoint/01-install-base-el9.sh` installs the
+  pinned `ty` wheel into a python3.11 `/venv`. Capability table + the RHEL 9 variant:
+  `tasks/reference/crush-lsp-integration.md` §4 and § RHEL 9.
 - **Verify model/tool identifiers before hardcoding them.** GGUF filenames, the HF repo
   path, and good llama.cpp / Crush tags drift; confirm against Hugging Face and the
   upstream release pages at implementation time.
@@ -121,11 +122,11 @@ Three environments are in play; label instructions so it's unambiguous:
 The full runClaudeInContainer working-method machinery is ported and in use
 (task/reference-doc systems, always-loaded conventions + personal overlay, a
 host-mounted diversion stack loaded every session, 14 slash commands, `make shell-exec`,
-nested podman, seventeen local Crush patches, no-telemetry/no-phone-home). The full
+nested podman, twenty local Crush patches, no-telemetry/no-phone-home). The full
 inventory with per-item detail, and what was deliberately NOT ported, is in
 `tasks/reference/architecture.md` § "Conventions machinery — ported" / "Ported machinery
-inventory". The egress patch/flag system and the 213-Go-dep dependency network audit are
-in `tasks/reference/architecture.md` and `tasks/reference/dependency-network-audit.md`.
+inventory". The egress patch/flag system and the Go-dependency network audit are in
+`tasks/reference/architecture.md` and `tasks/reference/dependency-network-audit.md`.
 
 `tasks/reference/` also carries **mirrored copies of runClaude's SHARED, VENDORED tool
 scripts** (not just docs) — `check_local_annotations.py` (the Python
@@ -160,7 +161,7 @@ network; see `tasks/reference/crush-context-assembly.md`.
   ladder, serve tuning, the crushrc/`llamacpp` config, dotfiles/host-config mounts, the
   `@`-import patch, the offline/airgap source-vendoring workflow, the SELinux lesson,
   and the ported-machinery inventory. Read this first.
-- `tasks/reference/crush-capabilities.md` — verified map of Crush `v0.89.0`'s features
+- `tasks/reference/crush-capabilities.md` — verified map of Crush `v1.0.0`'s features
   (context-file autoload, no native `@`-import, custom commands, hooks, provider/model
   selection + catalog suppression, context-window/compaction, crushrc-as-Bash + the edit
   gate).
@@ -202,11 +203,11 @@ network; see `tasks/reference/crush-context-assembly.md`.
 - `tasks/reference/new-hardware-bringup.md` — the first hour on a new box
   (`make probe`/`make smoke`, then quant → `NGL` → `CTX` → `NP`).
 - `tasks/reference/crush-prompt-history.md` — how Crush's prompt history works at
-  `v0.89.0` and what `crush-shell-history.patch` changes.
+  `v1.0.0` and what `crush-shell-history.patch` changes.
 - `tasks/reference/glimmer-models-and-airgap-quant-selection.md` — survey of Muse
   Glimmer + the quant landscape, for deciding which GGUF to vendor to an airgap box.
-- `tasks/reference/dependency-network-audit.md` — the 213-vendored-Go-dep audit and the
-  twelve `PATCH_OUT_<X>` egress decisions.
+- `tasks/reference/dependency-network-audit.md` — the vendored-Go-dep audit (202 modules
+  at v1.0.0) and the sixteen `PATCH_OUT_<X>` egress decisions.
 
 A subset of docs is also **baked into the image** at `~/.config/crush/reference/`
 (agent-readable on-demand) — the delivered conventions, the shared coding standards

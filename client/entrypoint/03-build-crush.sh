@@ -37,8 +37,10 @@
 # is untouched by every patch — it is the essential core of this setup.
 #
 # Env (passed explicitly by the Dockerfile RUN so a child process reliably sees them):
-#   CRUSH_TAG        required — the tag to build (e.g. v0.89.0)
+#   CRUSH_TAG        required — the tag to build (e.g. v1.0.0)
 #   CRUSH_VENDORED   0/1, default 0 — offline pre-vendored tree vs online clone+vendor
+#   GO_VERSION       the go.dev release installed when the distro Go is older than the
+#   GO_SHA256        `go` line of Crush's go.mod, and its tarball's SHA-256 (client/Makefile)
 #   PATCHES_DIR      default /patches (the Dockerfile COPYs client/patches/ there);
 #                    for a bare-host run point it at client/patches
 #   CRUSH_AT_IMPORT               0/1, default 0 — local @-import FEATURE patch (adds
@@ -47,23 +49,16 @@
 #                                 the prompt just sent, history spans sessions, same-second
 #                                 entries keep their order, and ctrl+r reverse-searches
 #                                 (see tasks/reference/crush-prompt-history.md)
-#   CRUSH_LSP_ASYNC              0/1, DEFAULT 1 (mandatory BUGFIXES, not optional features) — applies
-#                                 two powernap LSP correctness patches:
-#                                   (1) crush-lsp-router-notif.patch — THE fix. powernap's Router
-#                                       treated any request whose id is the zero value (numeric id 0)
-#                                       as a notification, so ty's workspace/configuration (sent with
-#                                       id 0) was never routed to its handler and got a null reply,
-#                                       which ty rejects ("invalid type: null, expected a sequence") —
-#                                       ty then never gets its config and gates documentSymbol, so
-#                                       lsp_symbols times out at Crush's hardcoded 5s. Fixed by routing
-#                                       on req.Notif (the jsonrpc2 field) instead of id==zero.
-#                                   (2) crush-lsp-async.patch — defensive: wraps the handler in
-#                                       jsonrpc2.AsyncHandler so a server that gates on a server->client
-#                                       callback can't deadlock powernap's single reader goroutine.
+#   CRUSH_LSP_ASYNC              0/1, DEFAULT 1 (a mandatory BUGFIX, not an optional feature) —
+#                                 applies crush-lsp-async.patch: wraps powernap's handler in
+#                                 jsonrpc2.AsyncHandler so a server that gates on a server->client
+#                                 callback can't deadlock powernap's single reader goroutine.
 #                                 Default ON (client/Makefile `CRUSH_LSP_ASYNC ?= 1`, Dockerfile ARG 1)
-#                                 because they're correctness fixes; `make image CRUSH_LSP_ASYNC=0`
-#                                 builds without them.
-#                                 Re-verify both on every CRUSH_TAG bump. See
+#                                 because it is a correctness fix; `make image CRUSH_LSP_ASYNC=0`
+#                                 builds without it. The companion router fix (route on req.Notif,
+#                                 not id==0, so ty's id-0 workspace/configuration gets an answer)
+#                                 is upstream from powernap v0.1.7; the verify step below checks
+#                                 it is still there. Re-verify both on every CRUSH_TAG bump. See
 #                                 tasks/archive/2026/09/13/lsp-python-server-not-registering.md.
 #   CRUSH_CONTEXT_DEBUG          0/1, default 0 — DEBUG-only instrumentation patch (a FEATURE
 #                                 flag, not a bugfix): logs a per-source token/byte breakdown of
@@ -93,12 +88,20 @@
 #                                 credits/x-crush-id) egress guarded out
 #   PATCH_OUT_COPILOT             0/1, default 1 — GitHub Copilot device-flow OAuth and
 #                                 token exchange guarded out
+#   PATCH_OUT_CHATGPT_OAUTH       0/1, default 1 — ChatGPT-subscription sign-in (auth.openai.com,
+#                                 chatgpt.com) guarded out; API-key OpenAI providers untouched
+#   PATCH_OUT_GROK_OAUTH          0/1, default 1 — Grok/xAI sign-in (auth.x.ai, accounts.x.ai,
+#                                 api.x.ai model list) guarded out
+#   PATCH_OUT_PLUGIN_OAUTH        0/1, default 1 — plugin-declared OAuth issuers and usage/quota
+#                                 URLs guarded out; plugins still load
+#   PATCH_OUT_PLUGIN_INSTALL      0/1, default 1 — `crush plugin install|update` downloads from
+#                                 api.github.com guarded out; hand-copied plugins still load
 #
 # Fail-fast + trace: this is a linear build, any failed step must abort; -x traces into
 # the build log.
 set -eux
 
-CRUSH_TAG="${CRUSH_TAG:?set CRUSH_TAG (e.g. v0.89.0)}"
+CRUSH_TAG="${CRUSH_TAG:?set CRUSH_TAG (e.g. v1.0.0)}"
 CRUSH_VENDORED="${CRUSH_VENDORED:-0}"
 PATCHES_DIR="${PATCHES_DIR:-/patches}"
 
@@ -118,15 +121,49 @@ PATCH_OUT_OPENROUTER="${PATCH_OUT_OPENROUTER:-1}"
 PATCH_OUT_VERCEL="${PATCH_OUT_VERCEL:-1}"
 PATCH_OUT_HYPER="${PATCH_OUT_HYPER:-1}"
 PATCH_OUT_COPILOT="${PATCH_OUT_COPILOT:-1}"
+PATCH_OUT_CHATGPT_OAUTH="${PATCH_OUT_CHATGPT_OAUTH:-1}"
+PATCH_OUT_GROK_OAUTH="${PATCH_OUT_GROK_OAUTH:-1}"
+PATCH_OUT_PLUGIN_OAUTH="${PATCH_OUT_PLUGIN_OAUTH:-1}"
+PATCH_OUT_PLUGIN_INSTALL="${PATCH_OUT_PLUGIN_INSTALL:-1}"
 
+GO_VERSION="${GO_VERSION:-}"
+GO_SHA256="${GO_SHA256:-}"
+# Never let the go command fetch a newer toolchain on its own: the build either has the Go
+# it needs or installs the pinned tarball below.
+export GOTOOLCHAIN=local
 LDFLAGS="-X github.com/charmbracelet/crush/internal/version.Version=${CRUSH_TAG}"
 
-# --- obtain a go-mod-vendored checkout at /tmp/crush ------------------------------
+# --- obtain the source at /tmp/crush ------------------------------------------------
 if [ "$CRUSH_VENDORED" = "1" ]; then
     # /vendor/crush is a read-only build volume — copy it out to a writable dir first.
     cp -r /vendor/crush /tmp/crush
 else
     git clone --depth 1 --branch "$CRUSH_TAG" https://github.com/charmbracelet/crush /tmp/crush
+fi
+
+# --- a Go at least as new as go.mod's `go` line -----------------------------------
+# The distro Go when it is new enough (Fedora's always is; UBI 9's go-toolset usually is),
+# else the pinned go.dev tarball, checked by SHA-256: from /vendor/go when CRUSH_VENDORED=1
+# (`make vendor` fetches it), else downloaded. It goes to /usr/local/go and stays in the image.
+go_floor="$(sed -n 's/^go \([0-9.]*\)$/\1/p' /tmp/crush/go.mod)"
+go_have="$(go env GOVERSION 2>/dev/null | sed 's/^go//' || true)"
+if [ -z "$go_have" ] || [ "$(printf '%s\n%s\n' "$go_floor" "$go_have" | sort -V | head -1)" != "$go_floor" ]; then
+    go_tarball="go${GO_VERSION:?set GO_VERSION: the distro Go ($go_have) is older than go.mod ($go_floor)}.linux-amd64.tar.gz"
+    if [ "$CRUSH_VENDORED" = "1" ]; then
+        cp "/vendor/go/$go_tarball" "/tmp/$go_tarball"
+    else
+        curl -fsSL -o "/tmp/$go_tarball" "https://go.dev/dl/$go_tarball"
+    fi
+    echo "${GO_SHA256:?}  /tmp/$go_tarball" | sha256sum -c -
+    rm -rf /usr/local/go
+    tar -C /usr/local -xzf "/tmp/$go_tarball"
+    rm -f "/tmp/$go_tarball"
+    export PATH="/usr/local/go/bin:$PATH"
+fi
+go version
+
+# --- vendor the Go modules (online mode; the vendored tree already has them) ---------
+if [ "$CRUSH_VENDORED" != "1" ]; then
     (cd /tmp/crush && go mod vendor)
 fi
 
@@ -141,7 +178,6 @@ apply_patch() {
 apply_patch "$CRUSH_AT_IMPORT" "crush-at-import.patch"
 apply_patch "$CRUSH_SHELL_HISTORY" "crush-shell-history.patch"
 apply_patch "$CRUSH_LSP_ASYNC" "crush-lsp-async.patch"
-apply_patch "$CRUSH_LSP_ASYNC" "crush-lsp-router-notif.patch"
 apply_patch "$CRUSH_CONTEXT_DEBUG" "crush-context-debug.patch"
 apply_patch "$PATCH_OUT_UPDATE_CHECK" "crush-no-update-check.patch"
 apply_patch "$PATCH_OUT_TELEMETRY" "no-telemetry.patch"
@@ -155,6 +191,10 @@ apply_patch "$PATCH_OUT_OPENROUTER" "no-openrouter.patch"
 apply_patch "$PATCH_OUT_VERCEL" "no-vercel.patch"
 apply_patch "$PATCH_OUT_HYPER" "no-hyper.patch"
 apply_patch "$PATCH_OUT_COPILOT" "no-copilot.patch"
+apply_patch "$PATCH_OUT_CHATGPT_OAUTH" "no-chatgpt-oauth.patch"
+apply_patch "$PATCH_OUT_GROK_OAUTH" "no-grok-oauth.patch"
+apply_patch "$PATCH_OUT_PLUGIN_OAUTH" "no-plugin-oauth.patch"
+apply_patch "$PATCH_OUT_PLUGIN_INSTALL" "no-plugin-install.patch"
 
 # --- self-verify the async LSP bugfix actually landed --------------------------
 # A cached/mis-applied patch would silently reintroduce the powernap deadlock (ty's
@@ -170,14 +210,15 @@ if [ "$CRUSH_LSP_ASYNC" = "1" ]; then
         echo "CRUSH_LSP_ASYNC_VERIFY: MISSING — crush-lsp-async.patch did not apply"
         exit 1
     fi
-    # The router notification-routing fix is THE fix for ty timing out (id-0 request misrouted
-    # as a notification -> null workspace/configuration -> gated documentSymbol).
-    if grep -q "if req.Notif {" "$_ROUTER"; then
-        echo "CRUSH_LSP_ROUTER_VERIFY: PRESENT — req.Notif routing fix is in the build tree"
-    else
-        echo "CRUSH_LSP_ROUTER_VERIFY: MISSING — crush-lsp-router-notif.patch did not apply"
-        exit 1
-    fi
+fi
+# The router notification-routing fix is what stops ty timing out (an id-0 request misrouted
+# as a notification -> null workspace/configuration -> gated documentSymbol). Upstream
+# powernap carries it from v0.1.7; a CRUSH_TAG that vendors an older powernap fails here.
+if grep -q "if req.Notif {" "$_ROUTER"; then
+    echo "CRUSH_LSP_ROUTER_VERIFY: PRESENT — upstream req.Notif routing fix is in the build tree"
+else
+    echo "CRUSH_LSP_ROUTER_VERIFY: MISSING — vendored powernap predates the req.Notif routing fix"
+    exit 1
 fi
 
 # --- build offline from vendor/ (both modes; the online mode already fetched) -----

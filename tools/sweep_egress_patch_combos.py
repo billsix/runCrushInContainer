@@ -56,7 +56,6 @@ ALL: list[str] = [
     "crush-at-import.patch",
     "crush-shell-history.patch",
     "crush-lsp-async.patch",
-    "crush-lsp-router-notif.patch",
     "crush-context-debug.patch",
     "crush-no-update-check.patch",
     "no-telemetry.patch",
@@ -70,16 +69,19 @@ ALL: list[str] = [
     "no-vercel.patch",
     "no-hyper.patch",
     "no-copilot.patch",
+    "no-chatgpt-oauth.patch",
+    "no-grok-oauth.patch",
+    "no-plugin-oauth.patch",
+    "no-plugin-install.patch",
 ]
 
 # The audit-default set, i.e. the shipped image (flags at their defaults: the two feature
-# patches -- at-import and shell-history -- ON via Makefile, the two LSP bugfix patches ON via
+# patches -- at-import and shell-history -- ON via Makefile, the LSP bugfix patch ON via
 # CRUSH_LSP_ASYNC, context-debug OFF, web-tools + sourcegraph kept, everything else patched out).
 DEFAULT: list[str] = [
     "crush-at-import.patch",
     "crush-shell-history.patch",
     "crush-lsp-async.patch",
-    "crush-lsp-router-notif.patch",
     "crush-no-update-check.patch",
     "no-telemetry.patch",
     "no-update-providers-cmd.patch",
@@ -90,6 +92,10 @@ DEFAULT: list[str] = [
     "no-vercel.patch",
     "no-hyper.patch",
     "no-copilot.patch",
+    "no-chatgpt-oauth.patch",
+    "no-grok-oauth.patch",
+    "no-plugin-oauth.patch",
+    "no-plugin-install.patch",
 ]
 
 # Combinations that also get compiled.
@@ -102,6 +108,11 @@ PATCH_TEST_PACKAGES: list[str] = [
     "./internal/ui/model/",
     "./internal/ui/dialog/",
 ]
+
+# Upstream tests in those packages that exercise a feature a DEFAULT patch removes, so they
+# fail by design: internal/ui/dialog/oauth_generic_test.go drives plugin OAuth against a
+# local server, which no-plugin-oauth.patch guards out.
+PATCH_TEST_SKIP: str = "^TestOAuthGeneric"
 
 
 def run(cmd: list[str], *, cwd: Path, env_extra: dict[str, str] | None = None) -> None:
@@ -220,7 +231,7 @@ class Sweep:
             if combo == " ".join(DEFAULT):
                 # The patches' own tests, offline against the vendored tree.
                 run(
-                    ["go", "test", "-mod=vendor", *PATCH_TEST_PACKAGES],
+                    ["go", "test", "-mod=vendor", "-skip", PATCH_TEST_SKIP, *PATCH_TEST_PACKAGES],
                     cwd=CRUSH,
                     env_extra={"GOPROXY": "off", "GOFLAGS": ""},
                 )

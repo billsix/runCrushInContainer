@@ -50,7 +50,7 @@ ______________________________________________________________________
    ~430-package runClaude toolchain, `02-install-vendor-tools.sh`) — host-runnable
    scripts the Dockerfile sources.
 4. `03-build-crush.sh` — **Crush compiled from source at the pinned `CRUSH_TAG`**
-   (`v0.89.0`), with the local patches applied per the `PATCH_OUT_*` / `CRUSH_AT_IMPORT`
+   (`v1.0.0`), with the local patches applied per the `PATCH_OUT_*` / `CRUSH_AT_IMPORT`
    / `CRUSH_SHELL_HISTORY` build-args (or, for the airgap path, `CRUSH_VENDORED=1`
    builds from `client/vendor/crush` with no network). This is the bulk of the ~22 GB
    and the build time.

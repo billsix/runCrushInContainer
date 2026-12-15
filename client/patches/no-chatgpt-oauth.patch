@@ -1,0 +1,71 @@
+Remove ChatGPT-subscription sign-in (PATCH_OUT_CHATGPT_OAUTH, default 1).
+
+Crush v1.0.0 can use an OpenAI model through a ChatGPT login:
+internal/oauth/openai/ exchanges and refreshes tokens at auth.openai.com, lists
+models at chatgpt.com, and its Transport rewrites provider requests to the
+chatgpt.com Codex backend. Guards requestToken, Models and Transport.RoundTrip
+with explicit errors, so no sign-in, model listing or inference request leaves
+the container. The local browser-callback listener still compiles but can never
+complete a sign-in. Plain API-key OpenAI providers are untouched. See
+tasks/reference/dependency-network-audit.md D13.
+
+diff --git a/internal/oauth/openai/models.go b/internal/oauth/openai/models.go
+index aaa2e6e..5bbc7b7 100644
+--- a/internal/oauth/openai/models.go
++++ b/internal/oauth/openai/models.go
+@@ -3,6 +3,7 @@ package openai
+ import (
+ 	"context"
+ 	"encoding/json"
++	"errors"
+ 	"fmt"
+ 	"io"
+ 	"net/http"
+@@ -43,6 +44,7 @@ const clientVersion = "999.0.0"
+ // from the Codex backend. Only models the backend lists as visible are
+ // returned; the rest are internal or retired entries.
+ func Models(ctx context.Context, token *oauth.Token) ([]catwalk.Model, error) {
++	return nil, errors.New("ChatGPT sign-in removed by no-chatgpt-oauth.patch (rebuild with PATCH_OUT_CHATGPT_OAUTH=0 to restore)")
+ 	if token == nil {
+ 		return nil, fmt.Errorf("an OAuth token is required to list ChatGPT models")
+ 	}
+diff --git a/internal/oauth/openai/oauth.go b/internal/oauth/openai/oauth.go
+index 8ac2f34..e51e9b2 100644
+--- a/internal/oauth/openai/oauth.go
++++ b/internal/oauth/openai/oauth.go
+@@ -13,6 +13,7 @@ import (
+ 	"crypto/sha256"
+ 	"encoding/base64"
+ 	"encoding/json"
++	"errors"
+ 	"fmt"
+ 	"io"
+ 	"net/http"
+@@ -145,6 +146,7 @@ func RefreshToken(ctx context.Context, refreshToken string) (*oauth.Token, error
+ }
+ 
+ func requestToken(ctx context.Context, vals url.Values) (*oauth.Token, error) {
++	return nil, errors.New("ChatGPT sign-in removed by no-chatgpt-oauth.patch (rebuild with PATCH_OUT_CHATGPT_OAUTH=0 to restore)")
+ 	req, err := http.NewRequestWithContext(
+ 		ctx,
+ 		http.MethodPost,
+diff --git a/internal/oauth/openai/transport.go b/internal/oauth/openai/transport.go
+index 04dd725..9e23d9c 100644
+--- a/internal/oauth/openai/transport.go
++++ b/internal/oauth/openai/transport.go
+@@ -3,6 +3,7 @@ package openai
+ import (
+ 	"bytes"
+ 	"encoding/json"
++	"errors"
+ 	"io"
+ 	"net/http"
+ 	"strings"
+@@ -28,6 +29,7 @@ type Transport struct {
+ 
+ // RoundTrip implements http.RoundTripper.
+ func (t *Transport) RoundTrip(req *http.Request) (*http.Response, error) {
++	return nil, errors.New("ChatGPT sign-in removed by no-chatgpt-oauth.patch (rebuild with PATCH_OUT_CHATGPT_OAUTH=0 to restore)")
+ 	base := t.Base
+ 	if base == nil {
+ 		base = http.DefaultTransport

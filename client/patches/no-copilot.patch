@@ -9,7 +9,7 @@ crush auth before this patch; now an explicit error. See
 tasks/reference/dependency-network-audit.md D12.
 
 diff --git a/internal/oauth/copilot/oauth.go b/internal/oauth/copilot/oauth.go
-index 40ec7b1b..b27606dc 100644
+index cf7a4f0..a63eb8c 100644
 --- a/internal/oauth/copilot/oauth.go
 +++ b/internal/oauth/copilot/oauth.go
 @@ -34,6 +34,10 @@ type DeviceCode struct {
@@ -35,9 +35,9 @@ index 40ec7b1b..b27606dc 100644
 @@ -147,6 +153,8 @@ func tryGetToken(ctx context.Context, deviceCode string) (*oauth.Token, error) {
  }
  
- func getCopilotToken(ctx context.Context, githubToken string) (*oauth.Token, error) {
+ func getCopilotToken(ctx context.Context, tokenURL, githubToken string) (*oauth.Token, error) {
 +	// Copilot support removed by no-copilot.patch (see RequestDeviceCode).
 +	return nil, errors.New("copilot support removed by no-copilot.patch (rebuild with PATCH_OUT_COPILOT=0 to restore)")
- 	req, err := http.NewRequestWithContext(ctx, "GET", copilotTokenURL, nil)
+ 	req, err := http.NewRequestWithContext(ctx, "GET", tokenURL, nil)
  	if err != nil {
  		return nil, err

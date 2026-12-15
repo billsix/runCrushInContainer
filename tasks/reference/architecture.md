@@ -133,10 +133,26 @@ purpose.
   `tasks/archive/2026/09/10/minimal-client-image.md`.)
 - Full runClaudeInContainer toolchain (`entrypoint/01-install-base.sh`, verbatim copy) +
   **Crush built from source at image-build time**, pinned `CRUSH_TAG` (default
-  **`v0.89.0`**, the latest stable at bring-up; `github.com/charmbracelet/crush`). The
-  build is `entrypoint/03-build-crush.sh`: a clone (or the pre-vendored tree) +
-  `go mod vendor` + flag-guarded patches + offline `go build -mod=vendor` — see "The
-  egress patch/flag system" below; plain `go install …@tag` is not used.
+  **`v1.0.0`**, bumped from v0.89.0 on 2026-12-15:
+  `tasks/archive/2026/12/15/bump-crush-to-v1.0.0.md`; `github.com/charmbracelet/crush`).
+  The build is `entrypoint/03-build-crush.sh`: a clone (or the pre-vendored tree) + a Go
+  check + `go mod vendor` + flag-guarded patches + offline `go build -mod=vendor` — see
+  "The egress patch/flag system" below; plain `go install …@tag` is not used.
+- **EL9 base (2026-12-15):** `make image BASE=registry.access.redhat.com/ubi9/ubi`
+  builds the same client on RHEL 9 UBI (any EL9 base: RHEL 9, CentOS Stream 9). The two
+  package layers pick their script from `/etc/os-release`: on EL9,
+  `entrypoint/01-install-base-el9.sh` reads the Fedora scripts' package lists, adds EPEL
+  9, and installs with dnf `strict=0`, so it gets whatever of the list the base's
+  repositories provide and prints the rest. UBI's repositories are a subset of RHEL's,
+  so plain UBI misses more (emacs and tmux among them) than a subscribed RHEL 9 or
+  CentOS Stream 9 base. The Python language server comes from the pinned `ty` wheel in a
+  python3.11 `/venv` (`crush-lsp-integration.md` § RHEL 9), and the mdformat layer runs
+  under python3.11, since EL9's python3 is 3.9. **Go:** `03-build-crush.sh` builds with
+  the base's Go when it is at least the `go` line of Crush's `go.mod` (UBI 9.9's
+  go-toolset 1.27.4 meets v1.0.0's 1.27.4), else installs the pinned go.dev tarball
+  (`GO_VERSION` / `GO_SHA256` in `client/Makefile`, SHA-256 checked; offline from
+  `/vendor/go`, which `make vendor` fills via `entrypoint/vendor/vendor-go.sh`).
+  `GOTOOLCHAIN=local` keeps the go command from fetching a toolchain by itself.
 - **Editors (2026-09-10):** `vim-enhanced` + `vim-default-editor` (so
   `$EDITOR`/`git commit` open vim) with plugins as Fedora rpms — fugitive, commentary,
   nerdtree, ale, gitgutter (`vim-airline`/`-surround` are not packaged; rpm-only by
@@ -229,8 +245,8 @@ purpose.
   `0f9548f`, which squashed the earlier `5d2515f`), recoverable if needed. Record:
   `tasks/archive/2026/08/21/patch-crush-for-at-imports.md`; mechanism:
   `crush-capabilities.md`.
-- **No telemetry / no phone-home (2026-08-27):** Crush v0.89.0 makes two unsolicited
-  outbound calls; both are disabled in the client image. Record:
+- **No telemetry / no phone-home (2026-08-27):** Crush (v0.89.0 when audited) makes two
+  unsolicited outbound calls; both are disabled in the client image. Record:
   `tasks/disable-crush-telemetry.md`.
   - **PostHog usage telemetry → `https://data.charm.land`** (`internal/event/event.go`)
     — disabled via the Dockerfile `ENV CRUSH_DISABLE_METRICS=1 DO_NOT_TRACK=1` (Crush's
@@ -249,34 +265,37 @@ purpose.
     removed by `PATCH_OUT_UPDATE_PROVIDERS_CMD ?= 1`) and `hyper.charm.land` (guarded
     out by `PATCH_OUT_HYPER ?= 1`).
 - **The egress patch/flag system (2026-08-29):** the dependency network audit
-  (`tasks/reference/dependency-network-audit.md`, decisions D1–D12) produced twelve
-  `PATCH_OUT_<X>` patches. With the two feature patches (`CRUSH_AT_IMPORT`,
-  `CRUSH_SHELL_HISTORY`), the two powernap LSP bugfix patches
-  (`crush-lsp-router-notif.patch` and `crush-lsp-async.patch`, both under
-  `CRUSH_LSP_ASYNC ?= 1`; `tasks/reference/crush-lsp-integration.md`) and the debug-only
-  `crush-context-debug.patch` (`CRUSH_CONTEXT_DEBUG ?= 0`;
-  `tasks/reference/crush-context-assembly.md`), `client/patches/` holds **seventeen
+  (`tasks/reference/dependency-network-audit.md`, decisions D1–D16) produced sixteen
+  `PATCH_OUT_<X>` patches (D13–D16, the ChatGPT, Grok and plugin sign-in, quota and
+  install paths, came with v1.0.0). With the two feature patches (`CRUSH_AT_IMPORT`,
+  `CRUSH_SHELL_HISTORY`), the powernap LSP bugfix patch `crush-lsp-async.patch`
+  (`CRUSH_LSP_ASYNC ?= 1`; `tasks/reference/crush-lsp-integration.md`; its companion
+  router fix is upstream from powernap v0.1.7 and checked at build time) and the
+  debug-only `crush-context-debug.patch` (`CRUSH_CONTEXT_DEBUG ?= 0`;
+  `tasks/reference/crush-context-assembly.md`), `client/patches/` holds **twenty
   build-time patches**, each behind a defaulted flag. Defaults encode the audit's
   disposition: phone-home (telemetry, update check), the ungated catwalk command, and
-  the out-of-design cloud providers (Google/Vertex, Bedrock/AWS, Azure, OpenRouter,
-  Vercel, Hyper, Copilot) are **patched out by default**; the web tools and sourcegraph
-  are **kept by default**. `entrypoint/03-build-crush.sh` applies the flag-selected
-  patches identically in BOTH build modes (online clone+`go mod vendor`, or the
-  pre-vendored tree), then builds `GOPROXY=off go build -mod=vendor`; vendor-dep patches
-  are possible because both modes build from a `vendor/` tree. `vendor-crush.sh` applies
-  **no patches** — the vendored tree is complete and unpatched so any flag combination
-  builds offline. With default flags the binary drops from 131.6 MB to 113.8 MB (the
-  cloud SDK families un-compiled). Patch-authoring invariant: patches sharing files use
-  zero-context hunks (`git apply --unidiff-zero`) and **never bare-delete a line another
-  patch's hunks sit next to — deleted import lines are replaced by unique marker
-  comments** so every hunk is anchored in both directions (a bare-deletion's reverse is
-  an unanchored insertion; that mis-ordered re-added imports until fixed, 2026-08-29).
-  Verified by `tools/sweep_egress_patch_combos.sh` (a shim for the `.py`): 46 flag
-  combinations over all 17 patches applied, reversed, byte-identical, the
-  interacting-group combinations compiled, and the patches' Go tests run on the shipped
-  (default) combination. It refuses to run if its patch list and `client/patches/`
-  differ, or if `client/vendor/crush` is not its own git repo. Re-verify all patches on
-  each `CRUSH_TAG` bump.
+  the out-of-design cloud providers and sign-ins (Google/Vertex, Bedrock/AWS, Azure,
+  OpenRouter, Vercel, Hyper, Copilot, ChatGPT, Grok, plugin OAuth and plugin install)
+  are **patched out by default**; the web tools and sourcegraph are **kept by default**.
+  `entrypoint/03-build-crush.sh` applies the flag-selected patches identically in BOTH
+  build modes (online clone+`go mod vendor`, or the pre-vendored tree), then builds
+  `GOPROXY=off go build -mod=vendor`; vendor-dep patches are possible because both modes
+  build from a `vendor/` tree. `vendor-crush.sh` applies **no patches** — the vendored
+  tree is complete and unpatched so any flag combination builds offline. With default
+  flags the v1.0.0 binary drops from 158.1 MB (179 modules) to 138.6 MB (146 modules),
+  the Google and AWS SDK families un-compiled. Patch-authoring invariant: patches
+  sharing files use zero-context hunks (`git apply --unidiff-zero`) and **never
+  bare-delete a line another patch's hunks sit next to — deleted import lines are
+  replaced by unique marker comments** so every hunk is anchored in both directions (a
+  bare-deletion's reverse is an unanchored insertion; that mis-ordered re-added imports
+  until fixed, 2026-08-29). Verified by `tools/sweep_egress_patch_combos.sh` (a shim for
+  the `.py`): 49 flag combinations over all 20 patches applied, reversed,
+  byte-identical, the interacting-group combinations compiled, and the patches' Go tests
+  run on the shipped (default) combination, skipping upstream tests of a feature a
+  default patch removes (`PATCH_TEST_SKIP`). It refuses to run if its patch list and
+  `client/patches/` differ, or if `client/vendor/crush` is not its own git repo.
+  Re-verify all patches on each `CRUSH_TAG` bump.
 
 ## Offline / airgap rebuild — vendoring (2026-08-22)
 
@@ -376,20 +395,23 @@ the full toolchain" above and `tasks/reference/nested-podman-vs-image-content.md
 runClaudeInContainer's `tasks/reference/nested-podman-design.md` and its
 `dir-backed-nested-podman-storage.md`.
 
-## Verification status (updated 2026-09-22)
+## Verification status (updated 2026-12-15)
 
-Verified: client image builds + `crush v0.89.0` runs + `crushrc` parses; HF download
-plumbing; server serving on Metal (~21 t/s); the `@`-import patch splices live; the
-provider-suppression fix (`crush models` → only the local model — two since 2026-09-10 —
-airgapped-verified); nested podman (an inner container ran); and the **ported
-conventions load and steer the model** (a `crush run` answered from the conventions).
-Not formally exercised: a full multi-step *tool-using* Crush edit driving the agent loop
-end-to-end — spot-check when convenient. **Pending on the Mac (2026-09-10):** the Gemma
-4 row — `make llama` at the bumped `b10883`, then `make serve MODEL=gemma` +
-`make smoke MODEL=gemma` (and a Glimmer re-`smoke` at the new tag); off the Mac,
-`make -n` for every target/MODEL, `make check-repo MODEL=gemma`, and the Gemma 4 `pull`
-were exercised (work record `tasks/archive/2026/09/10/add-gemma-4-alongside-glimmer.md`;
-the Mac run is `tasks/verify-gemma-4-on-the-mac.md`).
+Verified: client image builds + `crush v0.89.0` runs + `crushrc` parses; at v1.0.0
+(2026-12-15, in the dev sandbox) the image builds on Fedora 45 and on RHEL 9 UBI, and
+`crush models` loads the crushrc on both (the model answering at v1.0.0 is not yet
+verified on the real machines); HF download plumbing; server serving on Metal (~21 t/s);
+the `@`-import patch splices live; the provider-suppression fix (`crush models` → only
+the local model — two since 2026-09-10 — airgapped-verified); nested podman (an inner
+container ran); and the **ported conventions load and steer the model** (a `crush run`
+answered from the conventions). Not formally exercised: a full multi-step *tool-using*
+Crush edit driving the agent loop end-to-end — spot-check when convenient. **Pending on
+the Mac (2026-09-10):** the Gemma 4 row — `make llama` at the bumped `b10883`, then
+`make serve MODEL=gemma` + `make smoke MODEL=gemma` (and a Glimmer re-`smoke` at the new
+tag); off the Mac, `make -n` for every target/MODEL, `make check-repo MODEL=gemma`, and
+the Gemma 4 `pull` were exercised (work record
+`tasks/archive/2026/09/10/add-gemma-4-alongside-glimmer.md`; the Mac run is
+`tasks/verify-gemma-4-on-the-mac.md`).
 
 **2026-09-22 (real machines, maintainer):** the one-shot launchers work end-to-end —
 under `runCrushNoInternet.sh` no egress left the container, under
@@ -455,17 +477,17 @@ The full working-method machinery is **ported and in use** (Phases 0–4, 2026-0
   `tasks/archive/2026/08/29/fan-out-shell-exec-to-projects.md`. The general template
   contract for this lives in the personal overlay (`ai-coding-conventions.personal.md`),
   not here.
-- **seventeen local Crush patches** (`client/patches/`), each behind a defaulted build
-  flag — the two FEATURE patches (`crush-at-import.patch` / `CRUSH_AT_IMPORT ?= 1`, and
+- **twenty local Crush patches** (`client/patches/`), each behind a defaulted build flag
+  — the two FEATURE patches (`crush-at-import.patch` / `CRUSH_AT_IMPORT ?= 1`, and
   `crush-shell-history.patch` / `CRUSH_SHELL_HISTORY ?= 1`, see
-  `tasks/reference/crush-prompt-history.md`), the two LSP bugfix patches
+  `tasks/reference/crush-prompt-history.md`), the LSP bugfix patch
   (`CRUSH_LSP_ASYNC ?= 1`), the debug-only `crush-context-debug.patch`
-  (`CRUSH_CONTEXT_DEBUG ?= 0`), and twelve `PATCH_OUT_<X>` egress patches. Full detail:
+  (`CRUSH_CONTEXT_DEBUG ?= 0`), and sixteen `PATCH_OUT_<X>` egress patches. Full detail:
   "The egress patch/flag system" above and `tasks/reference/dependency-network-audit.md`
   §5.
 - **no telemetry / no phone-home** — see "No telemetry / no phone-home" above; the audit
-  of the **213 vendored Go deps** is DONE (2026-08-29,
-  `tasks/reference/dependency-network-audit.md`; triage scanner
+  of the vendored Go deps is DONE (213 at v0.89.0, 2026-08-29; the 202 at v1.0.0
+  re-audited 2026-12-15, `tasks/reference/dependency-network-audit.md`; triage scanner
   `tools/triage_dependency_egress.py` + patch sweep
   `tools/sweep_egress_patch_combos.sh`, both re-run on every `CRUSH_TAG` bump). The
   invariant either way: **local/loopback to the model (`127.0.0.1:8080`) is essential —

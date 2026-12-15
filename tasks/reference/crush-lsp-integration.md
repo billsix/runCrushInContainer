@@ -3,8 +3,13 @@
 **Reference document** — read from Crush v0.89.0's source (`internal/lsp/`,
 `internal/agent/tools/lsp_*`, `internal/config`, `internal/shellconfig/lsp.go`) and its
 bundled server registry (`github.com/charmbracelet/x/powernap v0.1.6`,
-`pkg/config/lsps.json`, 500+ entries), 2026-09-10. Explains the "no LSP client handles
-file" message the maintainer keeps seeing, and what "compatible" means for a server we
+`pkg/config/lsps.json`, 500+ entries), 2026-09-10. **Re-checked at v1.0.0** (powernap
+v0.1.7, 2026-12-15): the start gates, `skipAutoStartCommands`, `handles`,
+`hasRootMarkers`, `resolveServerName`, the 30 s init window and the 5 s request timeout
+are all still there; `internal/lsp` grew an edit-application module (`apply.go`), and
+`lsp add`'s `--command`/`--args`/`--env` now accept templates. `file:line` numbers below
+are v0.89.0's; search by symbol at v1.0.0. Explains the "no LSP client handles file"
+message the maintainer keeps seeing, and what "compatible" means for a server we
 install. **Implemented 2026-09-10** (§4 has the measured capability table, § RHEL 9 the
 venv variant); the work record is
 `tasks/archive/2026/09/10/install-language-servers-for-crush.md`; the real-image and
@@ -87,17 +92,19 @@ init, `manager.go:233`). The reproducer `tools/ty_lsp_probe.py` shows ty is fast
 the reply is sent with the correct id, and hangs when it isn't.
 
 **Fix (shipped & verified working 2026-09-13 — `lsp_symbols` returns the full symbol
-table for a `.py` file on the maintainer's host image):**
-`client/patches/crush-lsp-router-notif.patch` routes on `req.Notif` (the jsonrpc2 field,
-set only for real notifications) instead of `req.ID == zero`. A second, *defensive*
-patch `crush-lsp-async.patch` wraps the handler in `jsonrpc2.AsyncHandler` (prevents a
-latent single-reader-goroutine deadlock; not the cause here). Both are applied by
-`03-build-crush.sh` under `CRUSH_LSP_ASYNC` (default on) with a build-time self-check
-that fails if either doesn't land. Also: `resolveServerName` (`manager.go:322`) misfiles
-a user server named `python` under the registry's `tvm_ffi_navigator` (command
-`python`), so the crushrc declares the Python server as **`ty`**, not `python`. Full
-record: `tasks/archive/2026/09/13/lsp-python-server-not-registering.md`. Both powernap
-bugs are worth reporting upstream to charmbracelet.
+table for a `.py` file on the maintainer's host image):** route on `req.Notif` (the
+jsonrpc2 field, set only for real notifications) instead of `req.ID == zero`. Through
+v0.89.0 this was the local `crush-lsp-router-notif.patch`; powernap v0.1.7, which Crush
+v1.0.0 vendors, carries the same fix, so the patch is gone and `03-build-crush.sh`
+checks at build time that the vendored powernap still routes on `req.Notif`. A second,
+*defensive* patch `crush-lsp-async.patch` wraps the handler in `jsonrpc2.AsyncHandler`
+(prevents a latent single-reader-goroutine deadlock; not the cause here); it is applied
+under `CRUSH_LSP_ASYNC` (default on) with a build-time self-check that it landed. Also:
+`resolveServerName` (`manager.go:322`) misfiles a user server named `python` under the
+registry's `tvm_ffi_navigator` (command `python`), so the crushrc declares the Python
+server as **`ty`**, not `python`. Full record:
+`tasks/archive/2026/09/13/lsp-python-server-not-registering.md`. Both powernap bugs were
+worth reporting upstream; the router one is fixed there as of powernap v0.1.7.
 
 ## 4. What the image ships — six dnf servers, declared explicitly (measured 2026-09-10)
 
@@ -175,19 +182,24 @@ CentOS Stream 9 AppStream/BaseOS (the public proxy for RHEL 9) and EPEL 9: **no 
 `python3-lsp-server`, `pyright` or `jedi-language-server` anywhere**; EPEL 9 has only
 `python3-jedi` (a library) and, usefully, `golang-x-tools-gopls`; AppStream has
 `rust-analyzer`, `clang-tools-extra` (clangd), `python3.11`/`python3.12` with pip,
-`nodejs` 16, `golang` 1.26. Re-check on the box itself (RHEL's real repos need a
-subscription): `dnf repoquery '*lsp*' '*language-server*' ty python3-lsp-server`.
+`nodejs` 16, `golang` 1.26 (UBI 9.9 on 2026-12-15: 1.27.4). Re-check on the box itself
+(RHEL's real repos need a subscription):
+`dnf repoquery '*lsp*' '*language-server*' ty python3-lsp-server`.
 
 So RHEL 9 is the dnf-only rule's one exception ("unless it's python, and then make a
-venv, like geometricalgebra does"). The variant, kept as a **commented-out block in
-`client/Dockerfile`**:
+venv, like geometricalgebra does"). Since 2026-12-15 it is built, not commented out:
+`make image BASE=<an EL9 image>` runs `client/entrypoint/01-install-base-el9.sh ty`,
+which creates a python3.11 `/venv` and installs `ty==$TY_VERSION` from `/vendor/wheels`
+when it is mounted, else from PyPI; `client/Dockerfile` puts `/venv/bin` on `PATH`.
 
-```
-RUN dnf install -y python3.11 python3.11-pip && dnf clean all
-RUN python3.11 -m venv --system-site-packages /venv && \
-    /venv/bin/pip install --no-index --find-links /vendor/wheels ty
-ENV PATH=/venv/bin:$PATH
-```
+**Measured on `registry.access.redhat.com/ubi9/ubi` (RHEL 9.9, no subscription, plus
+EPEL 9), 2026-12-15:** the image built with Crush v1.0.0; `crush models` loaded the
+crushrc. Of the six servers the crushrc declares, `ty` (0.0.80), `gopls` (EPEL's
+`golang-x-tools-gopls`) and `clangd` are present; `rust-analyzer`,
+`bash-language-server` and `glsl_analyzer` are not (UBI's repositories lack
+`rust-analyzer`, which full RHEL 9 AppStream has). A declared server that is missing
+does not stop Crush; its files get no LSP answers. Overall 264 of the 470 Fedora package
+names installed and 206 did not (emacs and tmux among them); the build prints the list.
 
 - **`ty`, not pylsp/pyright**: a single prebuilt Rust binary shipped as a
   `py3-none-manylinux_2_17` wheel (13.7 MB; RHEL 9's glibc 2.34 ≫ 2.17), no
@@ -207,9 +219,10 @@ ENV PATH=/venv/bin:$PATH
   `--no-index` install succeeded (`ty 0.0.80`, Python 3.11.13) and `ty server` answered
   `initialize` with the full capability row above. That offline run is the airgap
   evidence.
-- Everything else in `01-install-base.sh` is Fedora's list and does not apply as-is on
-  RHEL 9; the Dockerfile block says so. Go there is EPEL's `golang-x-tools-gopls`; the
-  Bash and GLSL servers do not exist there.
+- Everything else comes from `01-install-base.sh`'s Fedora list, which
+  `01-install-base-el9.sh` installs with dnf `strict=0` (whatever the base and EPEL 9
+  provide). Go there is EPEL's `golang-x-tools-gopls`; the Bash and GLSL servers do not
+  exist there.
 
 ## 5. Why Python failed for the maintainer — the candidates, in order of likelihood
 

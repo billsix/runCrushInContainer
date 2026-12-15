@@ -16,6 +16,13 @@ vendoring work (`tasks/archive/2026/08/22/vendor-build-sources-for-airgap-rebuil
 `cd client && make image CRUSH_VENDORED=1` succeeds with no network, `crush --version`
 reports the pinned tag, and `server/llama.cpp` builds offline.
 
+**Sandbox result at Crush v1.0.0 (2026-12-15):** `make vendor` filled `client/vendor/`
+(Crush at v1.0.0, the ty wheel, elan/Lean, and Go 1.27.5 with its pinned SHA-256).
+`03-build-crush.sh` with `CRUSH_VENDORED=1` and the default patches then built Crush
+under `podman run --network=none` in the UBI 9 image. That covers the Crush step only;
+the image's dnf layers need the airgap box's mirror, so the Steps below still need the
+real box.
+
 ## BLUF
 
 Prove on a real airgapped box that the vendored sources suffice: the client image

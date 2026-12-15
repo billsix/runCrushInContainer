@@ -150,7 +150,7 @@ index 0000000..f4dd39b
 +	}
 +}
 diff --git a/internal/agent/prompt/prompt.go b/internal/agent/prompt/prompt.go
-index 4917b25..074e00d 100644
+index 4ad4138..26fb917 100644
 --- a/internal/agent/prompt/prompt.go
 +++ b/internal/agent/prompt/prompt.go
 @@ -7,6 +7,7 @@ import (
@@ -159,9 +159,9 @@ index 4917b25..074e00d 100644
  	"path/filepath"
 +	"regexp"
  	"runtime"
+ 	"slices"
  	"strings"
- 	"text/template"
-@@ -101,10 +102,62 @@ func processFile(filePath string) *ContextFile {
+@@ -167,12 +168,64 @@ func processFile(filePath string) *ContextFile {
  	if err != nil {
  		return nil
  	}
@@ -180,9 +180,9 @@ index 4917b25..074e00d 100644
  		Path:    filePath,
 -		Content: string(content),
 +		Content: expanded,
-+	}
-+}
-+
+ 	}
+ }
+ 
 +// maxContextImportDepth bounds `@`-import recursion (matches Claude Code's ~5 hops)
 +// so a chain of imports cannot expand without limit.
 +const maxContextImportDepth = 5
@@ -201,7 +201,7 @@ index 4917b25..074e00d 100644
 +func expandContextImports(content, baseDir string, depth int, visited map[string]bool) string {
 +	if depth > maxContextImportDepth {
 +		return content
- 	}
++	}
 +	return contextImportLine.ReplaceAllStringFunc(content, func(line string) string {
 +		m := contextImportLine.FindStringSubmatch(line)
 +		if m == nil {
@@ -222,9 +222,8 @@ index 4917b25..074e00d 100644
 +		visited[abs] = true
 +		return expandContextImports(string(data), filepath.Dir(abs), depth+1, visited)
 +	})
- }
- 
++}
++
  func processContextPath(p string, store *config.ConfigStore) []ContextFile {
--- 
-2.55.0
-
+ 	var contexts []ContextFile
+ 	fullPath := filepathext.SmartJoin(store.WorkingDir(), p)

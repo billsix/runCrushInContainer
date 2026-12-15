@@ -30,6 +30,14 @@ sandbox-buildable minimal image that once made this watch runnable in-sandbox wa
 client image (~22 GB) won't build in the nested store, so run the egress watch on the
 host (or build a purpose-built lean egress image).
 
+**Sandbox trace at v1.0.0 (2026-12-15, not the gate):** the default-patch v1.0.0 binary,
+with the baked crushrc and full network in the dev sandbox, ran `crush run "say hi"`
+under `strace -f -e trace=connect`. Its only TCP connects were to
+`127.0.0.1:8080`–`8086` (the crushrc's model probe and the request), plus the X11 and
+Wayland display sockets, which the client container does not mount. No DNS lookup, no
+`data.charm.land`, no `api.github.com`. No model answered (no server in the sandbox), so
+this is not the with-internet watch above; it narrows what that watch can find.
+
 ## BLUF
 
 Turn off Crush's two unsolicited outbound calls (PostHog telemetry to `data.charm.land`,
@@ -40,7 +48,7 @@ flag-driven patches); what remains is a runtime egress watch in with-internet mo
 
 ## Context
 
-Crush `v0.89.0` (the pinned `CRUSH_TAG`) makes two unsolicited outbound calls: (1)
+Crush `v0.89.0` (the pinned `CRUSH_TAG` then) makes two unsolicited outbound calls: (1)
 **PostHog usage telemetry** to `https://data.charm.land`, and (2) a **GitHub update
 check** to `https://api.github.com/repos/charmbracelet/crush/releases/latest` on
 startup. Turn both off at the image/config level so the throwaway client never phones

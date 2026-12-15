@@ -15,7 +15,7 @@ runCrushInContainer repo is not mounted.
 
 **Re-sync check:** compare `client/Dockerfile`'s `COPY` lines and the `client/Makefile`
 `SHELL_RUN_FLAGS` block against the tables below; a `COPY` or `-v` flag not listed here
-means this doc has rotted. Last verified 2026-11-15 against the Crush `v0.89.0` build.
+means this doc has rotted. Last verified 2026-12-15 against the Crush `v1.0.0` build.
 
 **Origin:** an agent session inside the container was asked how it was built and had to
 reverse-engineer this layout from the Dockerfile + Makefile, hitting exactly the
@@ -41,12 +41,14 @@ session log alongside it).
 | -- | -- | -- |
 | `entrypoint/00-install-minimal.sh` | not in the image: bind-mounted into the `RUN` that executes it (github.com/billsix/runClaudeInContainer `tasks/reference/build-time-bind-mounts-for-install-scripts.md`) | — (always run at build) |
 | `entrypoint/01-install-base.sh` | not in the image: bind-mounted into the `RUN` that executes it (github.com/billsix/runClaudeInContainer `tasks/reference/build-time-bind-mounts-for-install-scripts.md`) | — (always run at build) |
+| `entrypoint/01-install-base-el9.sh` | not in the image: bind-mounted into the two package `RUN`s and the ty `RUN` | — (runs instead of the Fedora scripts on an EL9 `BASE`, reading their package lists; on EL9 it also installs `ty` into `/venv`, which is on `PATH`) |
 | `entrypoint/01b-install-binary-tools.sh` | not in the image: bind-mounted into the `RUN` that executes it (github.com/billsix/runClaudeInContainer `tasks/reference/build-time-bind-mounts-for-install-scripts.md`) | — (shfmt from its upstream binary) |
 | `entrypoint/install-lean.sh` | not in the image: bind-mounted into the `RUN` that executes it (github.com/billsix/runClaudeInContainer `tasks/reference/build-time-bind-mounts-for-install-scripts.md`) | — (Lean 4 via elan, pinned `ELAN_VERSION` / `LEAN_TOOLCHAIN`; offline-copies /vendor/elan when it is mounted) |
 | `patches/` | `/patches/` | no |
-| `entrypoint/vendor/` | `/usr/local/bin/vendor/` (`chmod +x`) | no |
+| `entrypoint/vendor/` (`vendor-crush.sh`, `vendor-lean.sh`, `vendor-go.sh`) | `/usr/local/bin/vendor/` (`chmod +x`) | no |
 | `entrypoint/03-build-crush.sh` | not in the image: bind-mounted into the `RUN` that executes it (github.com/billsix/runClaudeInContainer `tasks/reference/build-time-bind-mounts-for-install-scripts.md`) | — |
 | — (built by `03-build-crush.sh`) | `/usr/local/bin/crush` (via `GOBIN`) | no |
+| — (`03-build-crush.sh`, only when the base's Go is older than Crush's `go.mod`) | `/usr/local/go` (the pinned `GO_VERSION` tarball) | no |
 | `entrypoint/02-install-vendor-tools.sh` | not in the image: bind-mounted into the `RUN` that executes it (github.com/billsix/runClaudeInContainer `tasks/reference/build-time-bind-mounts-for-install-scripts.md`) | — (run iff `VENDOR_TOOLS=1`) |
 | `entrypoint/install-lean.sh` | not in the image: bind-mounted into the `RUN` that executes it (github.com/billsix/runClaudeInContainer `tasks/reference/build-time-bind-mounts-for-install-scripts.md`) | — (Lean 4 via elan; offline-copies /vendor/elan iff `CRUSH_VENDORED=1`, else online) |
 | `entrypoint/dotfiles/.extrabashrc` | `/root/.extrabashrc` | no |

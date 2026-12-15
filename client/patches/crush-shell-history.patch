@@ -1,54 +1,57 @@
 diff --git a/internal/db/messages.sql.go b/internal/db/messages.sql.go
-index 7164a1b..e216ff5 100644
+index 7094061..252ecdd 100644
 --- a/internal/db/messages.sql.go
 +++ b/internal/db/messages.sql.go
-@@ -137,7 +137,7 @@ const listAllUserMessages = `-- name: ListAllUserMessages :many
- SELECT id, session_id, role, parts, model, created_at, updated_at, finished_at, provider, is_summary_message
- FROM messages
- WHERE role = 'user'
--ORDER BY created_at DESC
-+ORDER BY created_at DESC, rowid DESC
+@@ -162,7 +162,7 @@ SELECT m.id, m.session_id, m.role, m.parts, m.model, m.created_at, m.updated_at,
+ FROM messages m
+ JOIN sessions s ON s.id = m.session_id
+ WHERE m.role = 'user' AND s.parent_session_id IS NULL
+-ORDER BY m.created_at DESC
++ORDER BY m.created_at DESC, m.rowid DESC
+ LIMIT 200
  `
  
- func (q *Queries) ListAllUserMessages(ctx context.Context) ([]Message, error) {
-@@ -219,7 +219,7 @@ const listUserMessagesBySession = `-- name: ListUserMessagesBySession :many
- SELECT id, session_id, role, parts, model, created_at, updated_at, finished_at, provider, is_summary_message
+@@ -321,7 +321,7 @@ const listUserMessagesBySession = `-- name: ListUserMessagesBySession :many
+ SELECT id, session_id, role, parts, model, created_at, updated_at, finished_at, provider, is_summary_message, prism_model_id, prism_model_name, prism_hypercredit_savings, prism_dollar_savings, model_name, prism_model_effort_id, prism_model_effort_name
  FROM messages
  WHERE session_id = ? AND role = 'user'
 -ORDER BY created_at DESC
 +ORDER BY created_at DESC, rowid DESC
+ LIMIT 200
  `
  
- func (q *Queries) ListUserMessagesBySession(ctx context.Context, sessionID string) ([]Message, error) {
 diff --git a/internal/db/sql/messages.sql b/internal/db/sql/messages.sql
-index 2c62976..b4c6bd3 100644
+index 34adc95..109870b 100644
 --- a/internal/db/sql/messages.sql
 +++ b/internal/db/sql/messages.sql
-@@ -46,13 +46,13 @@ WHERE session_id = ?;
+@@ -65,7 +65,7 @@ WHERE session_id = ?;
  SELECT *
  FROM messages
  WHERE session_id = ? AND role = 'user'
--ORDER BY created_at DESC;
-+ORDER BY created_at DESC, rowid DESC;
+-ORDER BY created_at DESC
++ORDER BY created_at DESC, rowid DESC
+ LIMIT 200;
  
  -- name: ListAllUserMessages :many
- SELECT *
- FROM messages
- WHERE role = 'user'
--ORDER BY created_at DESC;
-+ORDER BY created_at DESC, rowid DESC;
+@@ -78,7 +78,7 @@ SELECT m.*
+ FROM messages m
+ JOIN sessions s ON s.id = m.session_id
+ WHERE m.role = 'user' AND s.parent_session_id IS NULL
+-ORDER BY m.created_at DESC
++ORDER BY m.created_at DESC, m.rowid DESC
+ LIMIT 200;
  
  -- name: GetLastAssistantMessageBySession :one
- SELECT *
 diff --git a/internal/ui/dialog/history.go b/internal/ui/dialog/history.go
 new file mode 100644
-index 0000000..0f09e8b
+index 0000000..8fc70ca
 --- /dev/null
 +++ b/internal/ui/dialog/history.go
-@@ -0,0 +1,267 @@
+@@ -0,0 +1,223 @@
 +package dialog
 +
 +import (
++	"strconv"
 +	"strings"
 +
 +	"charm.land/bubbles/v2/help"
@@ -59,7 +62,6 @@ index 0000000..0f09e8b
 +	"github.com/charmbracelet/crush/internal/ui/list"
 +	"github.com/charmbracelet/crush/internal/ui/styles"
 +	uv "github.com/charmbracelet/ultraviolet"
-+	"github.com/sahilm/fuzzy"
 +)
 +
 +// HistoryID is the identifier for the prompt-history search dialog.
@@ -75,24 +77,21 @@ index 0000000..0f09e8b
 +
 +// HistoryItem wraps one prompt-history entry as a searchable list item.
 +type HistoryItem struct {
-+	*list.Versioned
-+	t       *styles.Styles
-+	text    string
-+	title   string
-+	index   int
-+	m       fuzzy.Match
-+	cache   map[int]string
-+	focused bool
++	pickerRow
++	t     *styles.Styles
++	text  string
++	title string
++	index int
 +}
 +
-+var _ ListItem = &HistoryItem{}
++var _ ListItem = &HistoryItem{pickerRow: newPickerRow()}
 +
 +// newHistoryItem builds a list item for one history entry. index is the
 +// entry's position in the history (0 = most recent) and is what makes the
 +// item's ID unique -- history entries repeat, so the text cannot.
 +func newHistoryItem(t *styles.Styles, text string, index int) *HistoryItem {
 +	return &HistoryItem{
-+		Versioned: list.NewVersioned(),
++		pickerRow: newPickerRow(),
 +		t:         t,
 +		text:      text,
 +		title:     oneLine(text),
@@ -108,51 +107,22 @@ index 0000000..0f09e8b
 +}
 +
 +// Finished implements list.Item. History entries never change once loaded;
-+// SetFocused and SetMatch bump the version themselves.
++// the embedded pickerRow bumps the version on focus and match changes.
 +func (h *HistoryItem) Finished() bool { return true }
 +
 +// Filter returns the value the fuzzy search matches against.
 +func (h *HistoryItem) Filter() string { return h.title }
 +
 +// ID returns a unique identifier for the entry.
-+func (h *HistoryItem) ID() string { return h.title }
++func (h *HistoryItem) ID() string { return strconv.Itoa(h.index) }
 +
 +// Text returns the entry as it should be inserted into the editor -- the
 +// original, not the flattened one-line form shown in the list.
 +func (h *HistoryItem) Text() string { return h.text }
 +
-+// SetMatch sets the fuzzy match for the item.
-+func (h *HistoryItem) SetMatch(m fuzzy.Match) {
-+	if sameFuzzyMatch(h.m, m) {
-+		return
-+	}
-+	h.cache = nil
-+	h.m = m
-+	if h.Versioned != nil {
-+		h.Bump()
-+	}
-+}
-+
-+// SetFocused sets the focus state of the item.
-+func (h *HistoryItem) SetFocused(focused bool) {
-+	if h.focused == focused {
-+		return
-+	}
-+	h.cache = nil
-+	h.focused = focused
-+	if h.Versioned != nil {
-+		h.Bump()
-+	}
-+}
-+
 +// Render implements list.Item.
 +func (h *HistoryItem) Render(width int) string {
-+	return renderItem(ListItemStyles{
-+		ItemBlurred:     h.t.Dialog.NormalItem,
-+		ItemFocused:     h.t.Dialog.SelectedItem,
-+		InfoTextBlurred: h.t.Dialog.Sessions.InfoBlurred,
-+		InfoTextFocused: h.t.Dialog.Sessions.InfoFocused,
-+	}, h.title, "", h.focused, width, h.cache, &h.m)
++	return h.render(defaultListItemStyles(h.t), h.title, "", width)
 +}
 +
 +// History is the prompt-history search dialog: the reverse-search a shell
@@ -279,24 +249,12 @@ index 0000000..0f09e8b
 +
 +// Draw implements Dialog.
 +func (h *History) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
-+	t := h.com.Styles
-+	width := max(0, min(defaultDialogMaxWidth, area.Dx()-t.Dialog.View.GetHorizontalBorderSize()))
-+	height := max(0, min(defaultDialogHeight, area.Dy()-t.Dialog.View.GetVerticalBorderSize()))
-+	innerWidth := width - t.Dialog.View.GetHorizontalFrameSize()
-+	h.input.SetWidth(dialogInputTextWidth(t, h.input, innerWidth))
-+	listHeight, listTotalHeight, _ := sizeDialogList(t, h.list, innerWidth, height)
-+
-+	rc := NewRenderContext(t, width)
-+	rc.Title = "History"
-+	rc.AddPart(t.Dialog.InputPrompt.Render(h.input.View()))
++	f := newPickerFrame(h.com.Styles, area, defaultDialogMaxWidth, defaultDialogHeight, &h.input, &h.help, h)
++	f.Title = "History"
++	f.addInput()
 +	cur := h.Cursor()
-+
-+	listView := t.Dialog.List.Height(h.list.Height()).Render(h.list.Render())
-+	listView = joinScrollbar(t, listView, listHeight, listTotalHeight, listHeight, h.list.Offset())
-+	rc.AddPart(listView)
-+	rc.Help = renderDialogHelp(t, &h.help, h, innerWidth)
-+
-+	DrawCenterCursor(scr, area, rc.Render(), cur)
++	f.addList(h.list, len(h.list.FilteredItems()) == 0, emptyNoMatches, nil)
++	DrawCenterCursor(scr, area, f.Render(), cur)
 +	return cur
 +}
 +
@@ -351,10 +309,10 @@ index 0000000..26d67be
 +	require.Equal(t, "!git status", item.Filter())
 +}
 diff --git a/internal/ui/model/history.go b/internal/ui/model/history.go
-index b4b611b..9411551 100644
+index 086799c..b77ca0b 100644
 --- a/internal/ui/model/history.go
 +++ b/internal/ui/model/history.go
-@@ -22,11 +22,12 @@ func (m *UI) loadPromptHistory() tea.Cmd {
+@@ -23,11 +23,12 @@ func (m *UI) loadPromptHistory() tea.Cmd {
  		var messages []message.Message
  		var err error
  
@@ -372,7 +330,7 @@ index b4b611b..9411551 100644
  		if err != nil {
  			slog.Error("Failed to load prompt history", "error", err)
  			return promptHistoryLoadedMsg{messages: nil}
-@@ -176,6 +177,27 @@ func (m *UI) historyNext() bool {
+@@ -183,6 +184,27 @@ func (m *UI) historyNext() bool {
  	return true
  }
  
@@ -401,12 +359,12 @@ index b4b611b..9411551 100644
  // it just sets the current draft to empty and the position in the history.
  func (m *UI) historyReset() {
 diff --git a/internal/ui/model/history_test.go b/internal/ui/model/history_test.go
-index 5166f3b..722722d 100644
+index 3b38edb..a18d3da 100644
 --- a/internal/ui/model/history_test.go
 +++ b/internal/ui/model/history_test.go
-@@ -36,3 +36,114 @@ func TestHistoryBangCommandStripsPrefixWhileAlreadyInBangMode(t *testing.T) {
- 	require.True(t, u.bangMode)
- 	require.Equal(t, "echo two", u.textarea.Value())
+@@ -103,3 +103,114 @@ func TestSyncBangModeInteractiveDisengagesWithBangMode(t *testing.T) {
+ 	require.False(t, u.bangMode)
+ 	require.False(t, u.interactiveBang)
  }
 +
 +// A prompt must be recallable with one Up immediately after it is submitted.
@@ -520,7 +478,7 @@ index 5166f3b..722722d 100644
 +	require.Equal(t, 0, u.promptHistory.index)
 +}
 diff --git a/internal/ui/model/keys.go b/internal/ui/model/keys.go
-index 6ef04cc..bdfaf0a 100644
+index b954db4..f7e2697 100644
 --- a/internal/ui/model/keys.go
 +++ b/internal/ui/model/keys.go
 @@ -18,8 +18,9 @@ type KeyMap struct {
@@ -532,12 +490,12 @@ index 6ef04cc..bdfaf0a 100644
 +		HistoryPrev   key.Binding
 +		HistoryNext   key.Binding
 +		HistorySearch key.Binding
- 	}
  
- 	Chat struct {
-@@ -156,6 +157,13 @@ func DefaultKeyMap() KeyMap {
- 	km.Editor.HistoryNext = key.NewBinding(
- 		key.WithKeys("down"),
+ 		// CopySelection copies the current textarea selection to the
+ 		// clipboard.
+@@ -198,6 +199,13 @@ func DefaultKeyMap() KeyMap {
+ 		key.WithKeys("ctrl+shift+a"),
+ 		key.WithHelp("ctrl+shift+a", "select all"),
  	)
 +	// Shares ctrl+r with AttachmentDeleteMode above: the editor routes it
 +	// here only when no attachment is pending, so the shell reflex works
@@ -550,10 +508,10 @@ index 6ef04cc..bdfaf0a 100644
  	km.Chat.NewSession = key.NewBinding(
  		key.WithKeys("ctrl+n"),
 diff --git a/internal/ui/model/session_busy_test.go b/internal/ui/model/session_busy_test.go
-index e6a6206..1bcba86 100644
+index 7bef785..d21bbec 100644
 --- a/internal/ui/model/session_busy_test.go
 +++ b/internal/ui/model/session_busy_test.go
-@@ -104,6 +104,13 @@ func (w *countingWorkspace) ListUserMessages(context.Context, string) ([]message
+@@ -151,6 +151,13 @@ func (w *countingWorkspace) ListUserMessages(context.Context, string) ([]message
  	return nil, nil
  }
  
@@ -568,11 +526,11 @@ index e6a6206..1bcba86 100644
  
  func (w *countingWorkspace) LSPStart(context.Context, string) {}
 diff --git a/internal/ui/model/ui.go b/internal/ui/model/ui.go
-index 2ada427..171a850 100644
+index 2f2ff57..ff9e9e0 100644
 --- a/internal/ui/model/ui.go
 +++ b/internal/ui/model/ui.go
-@@ -462,6 +462,13 @@ func New(com *common.Common, initialSessionID string, continueLast bool) *UI {
- 		ui.themeKey = styles.ThemeKeyForProvider(cfg.Models[config.SelectedModelTypeLarge].Provider)
+@@ -781,6 +781,13 @@ func New(com *common.Common, initialSessionID string, continueLast bool) *UI {
+ 		ui.userThemeSelected = common.ThemeNameFromConfig(cfg) != ""
  	}
  
 +	// -1 means "not browsing history, the editor holds the live draft".
@@ -582,10 +540,10 @@ index 2ada427..171a850 100644
 +	// skipped, and Up does nothing until the first prompt is sent.
 +	ui.promptHistory.index = -1
 +
- 	// Seed the yolo cache once at construction; afterwards it is kept
- 	// fresh by write-through toggles and off-thread refreshes so Update
+ 	// Seed the permission-mode cache once at construction; afterwards it is
+ 	// kept fresh by write-through toggles and off-thread refreshes so Update
  	// and View never probe the workspace synchronously.
-@@ -837,6 +844,15 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+@@ -1377,6 +1384,15 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
  		}
  
  	case promptHistoryLoadedMsg:
@@ -601,9 +559,9 @@ index 2ada427..171a850 100644
  		m.promptHistory.messages = msg.messages
  		m.promptHistory.index = -1
  		m.promptHistory.draft = ""
-@@ -2042,6 +2058,19 @@ func (m *UI) handleDialogMsg(msg tea.Msg) tea.Cmd {
- 			m.com.Workspace.PermissionDeny(msg.Permission)
- 		}
+@@ -3345,6 +3361,19 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
+ 		m.dialog.CloseDialog(dialog.SSHID)
+ 		m.com.Workspace.SSHCancel(msg.RequestID)
  
 +	case dialog.ActionInsertPrompt:
 +		// Recalled, not sent: the editor gets the text and the user decides.
@@ -621,7 +579,7 @@ index 2ada427..171a850 100644
  	case dialog.ActionFilePickerSelected:
  		cmds = append(cmds, tea.Sequence(
  			msg.Cmd(),
-@@ -2531,6 +2560,19 @@ func (m *UI) handleKeyPressMsg(msg tea.KeyPressMsg) tea.Cmd {
+@@ -4060,6 +4089,19 @@ func (m *UI) handleKeyPressMsg(msg tea.KeyPressMsg) tea.Cmd {
  				}
  			}
  
@@ -638,19 +596,19 @@ index 2ada427..171a850 100644
 +				return tea.Batch(cmds...)
 +			}
 +
- 			if ok := m.attachments.Update(msg); ok {
+ 			if m.changeAttachments(func() bool { return m.attachments.Update(msg) }) {
  				return tea.Batch(cmds...)
  			}
-@@ -2577,7 +2619,7 @@ func (m *UI) handleKeyPressMsg(msg tea.KeyPressMsg) tea.Cmd {
- 					m.bangMode = false
- 					m.setEditorPrompt(m.yoloModeCached())
+@@ -4119,7 +4161,7 @@ func (m *UI) handleKeyPressMsg(msg tea.KeyPressMsg) tea.Cmd {
+ 					m.privateBang = false
+ 					m.setEditorPrompt(m.permModeCached())
  					m.randomizePlaceholders()
 -					m.historyReset()
 +					m.historyPush("!" + value)
- 					return tea.Batch(m.runShellCommand(value))
- 				}
- 
-@@ -2588,9 +2630,11 @@ func (m *UI) handleKeyPressMsg(msg tea.KeyPressMsg) tea.Cmd {
+ 					if interactive || value == "" {
+ 						// "!!command" runs it in the embedded interactive
+ 						// terminal; a bare "!" opens a shell there.
+@@ -4140,9 +4182,11 @@ func (m *UI) handleKeyPressMsg(msg tea.KeyPressMsg) tea.Cmd {
  				}
  
  				m.randomizePlaceholders()
@@ -664,7 +622,7 @@ index 2ada427..171a850 100644
  			case key.Matches(msg, m.keyMap.Chat.NewSession):
  				if !m.hasSession() {
  					break
-@@ -3260,6 +3304,11 @@ func (m *UI) FullHelp() [][]key.Binding {
+@@ -4973,6 +5017,11 @@ func (m *UI) FullHelp() [][]key.Binding {
  						k.Editor.Escape,
  					},
  				)
@@ -676,7 +634,7 @@ index 2ada427..171a850 100644
  			}
  		case uiFocusSidebar:
  			binds = append(
-@@ -3331,6 +3380,11 @@ func (m *UI) FullHelp() [][]key.Binding {
+@@ -5050,6 +5099,11 @@ func (m *UI) FullHelp() [][]key.Binding {
  						k.Editor.Escape,
  					},
  				)
@@ -688,10 +646,10 @@ index 2ada427..171a850 100644
  			}
  		}
  	}
-@@ -4366,6 +4420,21 @@ func (m *UI) openModelsDialog() tea.Cmd {
+@@ -6850,6 +6904,21 @@ func (m *UI) openModelsDialog() tea.Cmd {
+ 	return nil
  }
  
- // openCommandsDialog opens the commands dialog.
 +// openHistoryDialog opens the prompt-history search over whatever history is
 +// currently loaded -- no query of its own, so the dialog cannot disagree with
 +// what Up would show.
@@ -707,6 +665,6 @@ index 2ada427..171a850 100644
 +	return nil
 +}
 +
+ // openCommandsDialog opens the commands dialog.
  func (m *UI) openCommandsDialog() tea.Cmd {
  	if m.dialog.ContainsDialog(dialog.CommandsID) {
- 		// Bring to front

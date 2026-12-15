@@ -28,7 +28,7 @@
 #
 # Usage:  vendor-crush.sh <dest-dir>
 # Env:
-#   CRUSH_TAG        required — the tag to vendor (e.g. v0.89.0)
+#   CRUSH_TAG        required — the tag to vendor (e.g. v1.0.0)
 #   CRUSH_REPO       default https://github.com/charmbracelet/crush
 #
 # Fail-fast (set -e) is correct here: this is a linear pipeline, not a
@@ -36,7 +36,7 @@
 set -eu
 
 DEST="${1:?usage: vendor-crush.sh <dest-dir>}"
-CRUSH_TAG="${CRUSH_TAG:?set CRUSH_TAG (e.g. v0.89.0)}"
+CRUSH_TAG="${CRUSH_TAG:?set CRUSH_TAG (e.g. v1.0.0)}"
 CRUSH_REPO="${CRUSH_REPO:-https://github.com/charmbracelet/crush}"
 
 command -v git >/dev/null 2>&1 || {
