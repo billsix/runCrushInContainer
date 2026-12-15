@@ -1,8 +1,9 @@
 # Dev containers: let Zed (and other editors) open the template's projects in their image
 
-**Status:** proposed — research done, needs the maintainer's decisions (Open questions)
+**Status:** proposed — research done; the maintainer read it on 2026-12-15 and deferred
+the decisions and the work (William Emerison Six <billsix@gmail.com>)
 
-**Priority:** 5
+**Priority:** 7
 
 **Difficulty:** 5
 
@@ -31,6 +32,16 @@ maintainer's host.
 
 ## Context
 
+- **The request (William Emerison Six <billsix@gmail.com>, 2026-12-15):** "study my
+  dotfiles runClaude runCrush code, everything in those repos, and tell me, are my
+  dockerfiles development dockerfiles? And study online, what are dev containers?
+  although I use embedded emacs, how could I get all of my projects with my template to
+  use dev containers, and connect an external editor like zed? … I asumme that when most
+  people see "Dockerfile" they think production application, am I correct? should I
+  change my Dockerfile Makefile contract, and build a make target or something for
+  development from zed?" The follow-on work, once decided, updates runClaudeInContainer,
+  runCrushInContainer, and in github.com/billsix/dotfiles the personal overlay and the
+  template spec.
 - **The template spec:** github.com/billsix/dotfiles
   `.ai-coding-conventions.personal.template.md`, mounted into the sandboxes next to the
   personal overlay. It calls each project "a Fedora-45 + Podman, ephemeral-container dev
