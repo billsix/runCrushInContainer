@@ -1,6 +1,6 @@
 # Crush v1.0.0 prompts for permission far more often; stop that, and refuse `git push`
 
-**Status:** proposed — needs go-ahead
+**Status:** in progress — decisions made by the agent, 2026-12-16
 
 **Priority:** 2 (every offline session is interrupted)
 
@@ -59,12 +59,43 @@ in a real Crush run.
 - **Patches:** `client/patches/*.patch`, applied at image build; the bump that produced
   them is `tasks/archive/2026/12/15/bump-crush-to-v1.0.0.md`.
 
-## Open questions
+## Decisions
 
-1. Which mode should sessions start in: `yolo` (no prompts, the dangerous list refused),
-   `sysadmin` (no prompts, nothing refused), or `normal` with a longer allow list?
-2. How should `git push` be refused: a patch adding a subcommand rule, a PreToolUse
-   hook, or a git-side guard (a `pre-push` hook or a push URL that cannot work)?
-3. With the internet on, should network commands such as `curl` stay refused by the
-   dangerous list?
-4. Does the change apply to the RHEL 9 UBI image and the Fedora image alike?
+Made by the agent at the maintainer's direction (William Emerison Six
+<billsix@gmail.com>, 2026-12-16: "ask yourself the open questions, answer them using
+your discretion, and commit the decision and why in the task"). The maintainer will
+review them in this task and correct any.
+
+1. **Sessions start in `yolo`** (`options.default_mode`, set in the crushrc), **with the
+   built-in dangerous list emptied by `permissions unblock`, and `git push` added as the
+   one dangerous command.** In `yolo` Crush never prompts and refuses whatever is
+   dangerous, so the result is "do anything except push". `sysadmin` would refuse
+   nothing, which leaves no place for the push rule. A longer allow list under `normal`
+   would still prompt for every new tool a later Crush adds. The container is the
+   boundary the maintainer relies on, by their statement in this task.
+2. **`git push` is refused by a Crush patch adding a subcommand rule**
+   (`shell.ArgumentsBlocker("git", ["push"], nil)`) **to the dangerous checks.** A
+   config entry cannot express a subcommand. The rule is judged on the innermost
+   command, so `nice git push` and `env git push` are caught too. The patch carries a
+   test. The container still holds no push credential, so a push that got past Crush
+   would fail anyway; the patch makes Crush refuse before trying.
+3. **Network commands are not refused in either network mode.** With the internet off,
+   the container stops them. With it on, the maintainer has said uploading what is
+   mounted is acceptable. So `curl`, `wget` and the rest come off the dangerous list
+   with everything else.
+4. **Both images get the same change**: the crushrc and the patch series are shared by
+   the Fedora and RHEL 9 UBI builds.
+
+Also part of this task: find out why v1.0.0 prompts more than v0.89.0 did, by comparing
+the two versions' permission code, and record it in
+`tasks/reference/crush-capabilities.md`.
+
+## Plan
+
+1. Compare v0.89.0's and v1.0.0's permission handling; record the cause.
+2. Write `client/patches/crush-block-git-push.patch` against v1.0.0 with a test.
+3. In the crushrc: set `default_mode` to `yolo`, `permissions unblock` the built-in
+   list, keep the allow list for a `--normal` session.
+4. Build the image and check in a real `crush` run that tools run unprompted and that
+   `git push` is refused.
+5. Update `tasks/reference/architecture.md` ("Permissions").

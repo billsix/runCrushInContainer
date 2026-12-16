@@ -1,6 +1,6 @@
 # Markdown formatting differs on the mirrored network
 
-**Status:** proposed — needs go-ahead
+**Status:** in progress — decisions made by the agent, 2026-12-16
 
 **Priority:** 3
 
@@ -51,10 +51,33 @@ cannot run the pinned formatter. The agent may then fall back to another one, su
 unpinned mdformat from pip or a hand reflow, and the output differs. The Fedora image
 formats this repository's whole tree with no change.
 
-## Open questions
+## Decisions
 
-1. Fix the EL9 install by making the venv with `python3.11` itself, or install Fedora's
-   newer Python on EL9?
-2. How should a broken formatter be caught: at image build, at run time, or both?
-3. Should a session-end sweep refuse to format by any other means when the pinned
-   formatter fails?
+Made by the agent at the maintainer's direction (William Emerison Six
+<billsix@gmail.com>, 2026-12-16: "ask yourself the open questions, answer them using
+your discretion, and commit the decision and why in the task"). The maintainer will
+review them in this task and correct any.
+
+1. **Make the venv with `python3.11` itself.** `install-mdformat.sh` takes the Python to
+   use from a `PYTHON` variable (default `python3`), and `client/Dockerfile` passes
+   `PYTHON=python3.11` on an EL9 base instead of the temporary symlink. The script is
+   runClaudeInContainer's canonical copy, so the change goes there too and both copies
+   stay byte-identical. Installing a newer Python on EL9 would mean a source build or a
+   non-RHEL repository, which the mirrored network may not have.
+2. **Catch a broken formatter at image build.** `install-mdformat.sh` ends by running
+   `mdformat --version`, so an image whose formatter cannot start fails to build.
+   `format-markdown.sh` also exits with a clear message when `mdformat` cannot run.
+3. **The sweep never substitutes another formatter.** The failure message says so, and
+   tells the reader to rebuild the image instead.
+
+After the fix, format the whole tree in the UBI 9 image. If anything still changes, the
+Python version matters after all, and that difference gets recorded here and fixed.
+
+## Plan
+
+1. Change `install-mdformat.sh` and `format-markdown.sh` in runClaudeInContainer and
+   copy them here; change `client/Dockerfile`.
+2. Rebuild the UBI 9 image; run the format gate in it on a clean copy of the tree;
+   expect no change.
+3. Record the cause in `tasks/reference/soft-line-length.md` (runClaudeInContainer, and
+   this repository's copy if it has one).
