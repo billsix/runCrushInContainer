@@ -85,12 +85,17 @@ scheme.
   runs the formatter, then `dune build` and `dune runtest`, accumulating the exit status
   so every step reports (`shell-and-gate-scripts.md`, "A multi-step check script must
   propagate every step's failure"). Don't hide a step's stderr with `2>/dev/null`: an
-  error message is the gate's output.
+  error message is the gate's output. `dune fmt` exits 1 when it promoted a change, so
+  `format.sh` ignores its status and lets the `dune build @fmt` that follows decide.
 
-- **Fedora 45 packages `ocaml`, `ocaml-dune`, `ocaml-ppx-expect` and
-  `ocaml-ppx-inline-test`, but not ocamlformat**; install it with opam against the
-  system compiler (`opam install ocamlformat.<version>` matching `.ocamlformat`), as the
-  template already does for `ocaml-lsp-server`.
+- **Fedora 45 packages `ocaml` (5.5.1), `ocaml-dune` (3.24.2) and the `-devel` package
+  of each library a build needs (`ocaml-cmdliner-devel`, `ocaml-ppx-expect-devel`), but
+  not ocamlformat**; install it with opam against the system compiler
+  (`opam install ocamlformat.<version>` matching `.ocamlformat`), as the template
+  already does for `ocaml-lsp-server`. The native `.cmxa` archives are in the `-devel`
+  packages: install the `-devel` package of every Fedora OCaml library in the image
+  before running opam over `ocaml-system`, or an opam build that finds the Fedora
+  library fails on a missing `.cmxa` (ocamlformat 0.30.0 does, on `cmdliner.cmxa`).
 
 ## (b) Judgment calls
 
@@ -106,7 +111,9 @@ reader never infers one (the house rule of `python-coding-standard.md`,
   value's type and is where the documentation lives (OCaml.org: "For each module, you
   must explicitly write an interface"). An executable's entry module gets an empty
   `main.mli` (with a comment saying it exports nothing), which also lets warning 32
-  report every unused top-level value.
+  report every unused top-level value. dune's generated inline-test runner has no
+  interface, so turn 70 off for it alone:
+  `(inline_tests (executable (flags (:standard -w -70))))`.
 - **Every top-level `let` in the `.ml` annotates its parameters and result**, even when
   the `.mli` states the same type: `let template (expr : string) : string = …`. The
   reader of the `.ml` sees the type at the binding, and the compiler checks that both
@@ -203,6 +210,10 @@ is used once, declare at the point of use, nest and shadow"); the reasons are
   misspelled constructor does not compile.
 - **A name dictated from outside wins** (a C stub's symbol, a wire field) — say so where
   the type is defined.
+- **Don't bind a top-level name that hides a `Stdlib` value** (`exp`, `compare`, `min`):
+  no warning reports a `let` that does, only an `open` (warnings 44 and 45).
+  `open Cmdliner` itself trips 44 by shadowing `Stdlib.Arg`, so write `Cmdliner.Arg`
+  instead.
 
 ### Errors — one strategy per project, stated in its `CLAUDE.md`
 
@@ -264,18 +275,12 @@ is used once, declare at the point of use, nest and shadow"); the reasons are
 
 ## What the billsEmacsConfigs example does today
 
-github.com/billsix/billsEmacsConfigs `ocaml/` (`src/main.ml`, one `executable`):
-
-- **Conforms:** dune build; a `match` on the process status with a written default arm;
-  options parsed by `cmdliner`; one decision per `match`.
-- **Needs changing:** no `.mli` and no annotations on any binding; no `.ocamlformat`,
-  and ocamlformat is not installed (Fedora lacks it), so `format.sh` always falls back
-  to `dune build @check`; `format.sh` discards `dune fmt`'s stderr and does not
-  propagate a failure; no warning flags are stated; `read_file` leaks its channel if
-  reading raises (use `In_channel.with_open_bin`); `run` and `main` call `exit` from
-  inside helpers, and no error strategy is written down; no tests, and the code is all
-  in an executable, so `ppx_expect` cannot run until `template` and the `dvipng`
-  argument builder move into a library.
+github.com/billsix/billsEmacsConfigs `ocaml/` conforms (2026-12-16): a library
+(`src/texexptopng.ml` and `.mli`) holding the logic and two `let%expect_test`s, a thin
+`src/main.ml` with an empty `main.mli`, every binding annotated, errors raised as
+exceptions and caught once in `main`, and a gate of ocamlformat 0.30.0,
+`dune build @fmt`, `dune build` and `dune runtest`. Labelled arguments inside Cmdliner
+terms are not stacked one per line: ocamlformat has no option for it.
 
 ## Cross-links
 

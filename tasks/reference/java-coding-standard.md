@@ -40,11 +40,13 @@ where a project targets it.
   exits 1. Feed it every tracked `.java` file
   (`git ls-files -z '*.java' | xargs -0 java -jar … `).
 - **Run a google-java-format that supports the JDK it runs on.** 1.24.0 crashes on JDK
-  25 (`NoSuchMethodError` in `com.sun.tools.javac.util.Log`, tested); 2.0.0 runs. 2.0.0
-  replaced the layout engine and adds a `--cleanup` pass (on by default: redundant
-  semicolons, `@Foo()` → `@Foo`, parentheses around a single untyped lambda parameter),
-  so upgrading reformats more code than usual: land it as its own commit listed in
-  `.git-blame-ignore-revs` (`code-style-conventions.md`).
+  25 (`NoSuchMethodError` in `com.sun.tools.javac.util.Log`, tested); 2.0.0 runs on 25
+  and 27. Neither 1.37 nor 2.0 leaves a picocli `@Option(...)` with several elements on
+  one line: it stacks the elements, so code that was never run through the formatter
+  changes on the first run. 2.0.0 replaced the layout engine and adds a `--cleanup` pass
+  (on by default: redundant semicolons, `@Foo()` → `@Foo`, parentheses around a single
+  untyped lambda parameter), so upgrading reformats more code than usual: land it as its
+  own commit listed in `.git-blame-ignore-revs` (`code-style-conventions.md`).
 - **`javac -Xlint:all -Werror`**: every lint category on, and a warning fails the build.
   In Maven, `maven-compiler-plugin` `<compilerArgs>` carries `-Xlint:all` and `-Werror`.
   Disable a category only with the reason beside it (`-Xlint:all,-serial` for a project
@@ -61,6 +63,12 @@ where a project targets it.
   `-Xplugin:ErrorProne -Xep:<Name>:ERROR`; leave `Varifier` (which suggests `var`) off,
   since it contradicts the annotation rule below. Suppress at the site with
   `@SuppressWarnings("<CheckName>")` and the reason.
+- **Install the LTS JDK by name.** On Fedora 45, `java-latest-openjdk-devel` is JDK 27
+  (27.0.1), not an LTS; install `java-25-openjdk-devel`, and `maven-openjdk25` so Maven
+  runs on the same JDK.
+- **With only `error_prone_core` in `<annotationProcessorPaths>`**, `-Xlint:all -Werror`
+  raises no `processing` warning; a project that adds a real annotation processor may
+  have to exclude that category, with the reason beside it.
 - **Pin the language level** (`<maven.compiler.release>`) to an LTS: 21 or 25. Pattern
   matching for `switch` (JEP 441) needs 21; on 17 the exhaustiveness checks below cover
   only `switch` expressions over enums.
@@ -170,6 +178,12 @@ chain short, and give an intermediate result a typed local when the chain gets l
 Build a list from fixed and optional parts with `Stream.of(…)` and `Optional.stream()`,
 or a loop, not repeated `add` calls in `if`s.
 
+### Format strings — inline a template used once
+
+Write a format template used once inline, as the receiver of `formatted` or the first
+argument of `String.format`; a constant holding it trips Error Prone's
+`InlineFormatString` under `-Werror`.
+
 ### Naming — the Google Java Style Guide
 
 - Packages all lowercase, no underscores; classes `UpperCamelCase` nouns; methods
@@ -199,8 +213,11 @@ hand, and a hand-stacked call that fits is joined back onto one line.
   `IllegalStateException`, `Objects.requireNonNull`). Pick one for the project and state
   it in its `CLAUDE.md`; an application that exits on the first error may let exceptions
   reach `main` and catch them once there.
-- **Declare the exceptions a method throws, not `throws Exception`**, except where an
-  interface dictates it (`Callable.call()`).
+- **Declare the exceptions a method throws, not `throws Exception`.** An override may
+  declare fewer than the interface it implements, so `Callable.call()` can be
+  `call() throws IOException, InterruptedException`. In a picocli application the
+  exceptions reach `main` through `CommandLine.setExecutionExceptionHandler`, which
+  prints the message once and returns the exit code.
 - **Never ignore a caught exception** (Google 6.2; Error Prone `EmptyCatch`); if nothing
   is to be done, a comment says why. Release resources with try-with-resources.
 
@@ -228,28 +245,18 @@ Jupiter** (JUnit 6, which requires Java 17):
 ## What the billsEmacsConfigs example does today
 
 The example is github.com/billsix/billsEmacsConfigs
-`java/src/main/java/texexptopng/Main.java` (Java 17, Maven, picocli, google-java-format
-1.24.0). The follow-on task in that repo applies this guide.
+`java/src/main/java/texexptopng/Main.java`: Java 25 on `java-25-openjdk-devel`, Maven,
+picocli 4.7.7, google-java-format 2.0.0 (pinned and checksummed by
+`java/entrypoint/install-google-java-format.sh`), and Error Prone 2.54.0 under
+`-Xlint:all -Werror` (its `jdk.compiler` exports in `java/.mvn/jvm.config`).
 
-- **Conforms:** google-java-format layout; every local has a declared type and there is
-  no `var`; `run` is a `private static` method above its caller; picocli's
-  package-private option fields are externally dictated and stay as they are.
-- **Needs changing:**
-  - **`make format` probably fails today**: the image installs
-    `java-latest-openjdk-devel`, and google-java-format 1.24.0 crashes on JDK 25. Move
-    to 2.0.0 and reformat in its own commit;
-  - no format check: add a `--dry-run --set-exit-if-changed` gate;
-  - no `-Xlint:all -Werror` and no Error Prone in `pom.xml`;
-  - `maven.compiler.release` 17 rules out pattern `switch`; move to 21 or 25;
-  - `String expr = expression;` reassigned in an `if` becomes one conditional
-    expression;
-  - the `dvipng` list is built with repeated `add` calls in `if`s;
-  - the template is a `+` chain used through `String.format`; use a text block with
-    `formatted`;
-  - `run` declares `throws Exception`; narrow it to `IOException, InterruptedException`;
-  - no tests, no JUnit dependency and no `make test` target;
-  - the error strategy (print and `System.exit(1)` in a helper, return codes from
-    `call`) is not stated in its `CLAUDE.md`.
+- **Conforms:** every local has a declared type and there is no `var`; the LaTeX
+  document is a text block with `formatted`, inlined; `run` and `call` declare
+  `IOException, InterruptedException`, and the execution-exception handler in `main`
+  prints a failure once and exits 1; `make check` runs the formatter with
+  `--dry-run --set-exit-if-changed`; Maven's downloads are in a committed image layer,
+  so a later `mvn` in `make shell` works offline.
+- **Still missing:** tests (JUnit Jupiter) and a `make test` target.
 
 ## Cross-links
 

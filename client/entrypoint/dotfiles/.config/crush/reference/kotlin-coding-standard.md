@@ -174,6 +174,11 @@ Build a list from optional parts with `buildList { … }` or `listOfNotNull`, no
 conventions' exception), and a `Sequence` for a long chain over a large collection.
 Recursion that fits none of these, and could grow the stack, is a `tailrec fun`.
 
+### Multi-line strings — `trimMargin` when a value is interpolated
+
+`trimIndent()` measures the indent after interpolation, so a multi-line value spliced in
+at the left margin defeats it; write the template with `|` margins and `trimMargin()`.
+
 ### Naming — the Kotlin coding conventions
 
 - Packages are lowercase with no underscores; classes and objects `UpperCamelCase`;
@@ -199,12 +204,18 @@ conventions' advice to use trailing commas at declarations.
 - **Absence is a nullable type** (`T?`, handled with `?.`, `?:` and smart casts), never
   `!!` after a check the compiler could have done; a `!!` needs a comment saying why it
   cannot be null.
+
 - **A recoverable failure is either an exception or a typed result** (a `sealed` result
   type, or `Result<T>` with `runCatching` at a boundary). Pick one for the project and
   state it in its `CLAUDE.md`; an application that exits on the first error may throw
   and catch once in `main`. Don't catch `Exception` broadly except at that one boundary.
+
 - **Release resources with `use { }`.** Preconditions are `require`/`check`, which throw
   with a message.
+
+- **With clikt, throw clikt's exceptions**: `UsageError` for a usage problem (a missing
+  option), `CliktError("<message>")` for a failure at run time. clikt's `main` prints
+  either and exits 1, so nothing calls `exitProcess`.
 
 ### Comments and documentation
 
@@ -240,23 +251,21 @@ tasks.test {
 
 ## What the billsEmacsConfigs example does today
 
-The example is github.com/billsix/billsEmacsConfigs `kotlin/src/main/kotlin/Main.kt`
-(Kotlin 2.2.20, Gradle, clikt, ktlint 1.8.0). The follow-on task in that repo applies
-this guide.
+The example is github.com/billsix/billsEmacsConfigs
+`kotlin/src/main/kotlin/TexExpToPng.kt` (Kotlin 2.2.20, Gradle, clikt; ktlint 1.8.0 and
+detekt-cli 1.23.8 pinned by `kotlin/entrypoint/install-gate-tools.sh`).
 
-- **Conforms:** ktlint formats it; `when` without a subject ends in `else`; the `exec`
-  helper is used twice and stays a private member; nullable options use `?.let`.
-- **Needs changing:**
-  - no `.editorconfig`, so ktlint allows 140 columns; add `max_line_length = 100`;
-  - `format.sh` rewrites but no target runs `ktlint` without `--format`;
-  - no `allWarningsAsErrors`/`extraWarnings` in `build.gradle.kts`, and no detekt;
-  - unannotated bindings: the six delegated `option` properties, `expression`, `dvipng`,
-    and `main`'s expression body (`fun main(args: Array<String>): Unit`);
-  - `exp!!` and `file!!` after null checks: `exp ?: file?.let { … } ?: …` needs neither;
-  - `mutableListOf` grown by `+=` becomes `buildList` or `listOf(…) + listOfNotNull(…)`;
-  - the LaTeX template is a `+` chain; use a raw string with `trimIndent()`;
-  - no tests, no `kotlin("test")` dependency and no `make test` target;
-  - the error strategy (print and `exitProcess(1)`) is not stated in its `CLAUDE.md`.
+- **Conforms:** every binding is annotated, delegated properties and `main` included;
+  the file is named for its class, as detekt's `MatchingDeclarationName` requires
+  (`Main.kt` holding `class TexExpToPng` fails it); the template is a raw string with
+  `trimMargin()`; the `dvipng` arguments are one expression built with `listOfNotNull`;
+  no `!!`; errors are clikt's `UsageError` and `CliktError`; `.editorconfig` sets 100
+  columns; the build has `allWarningsAsErrors` and `extraWarnings`; `make check` runs
+  ktlint without `--format`, then detekt.
+- **detekt runs without type resolution.** 1.23.8 is built against Kotlin 2.0.21 and
+  still runs on 2.2 sources that way, but the rules that need types (`NoNameShadowing`)
+  are off until a detekt built for 2.2 ships.
+- **Still missing:** tests (`kotlin("test")`) and a `make test` target.
 
 ## Cross-links
 

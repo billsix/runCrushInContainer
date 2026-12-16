@@ -36,16 +36,24 @@ covers programs, and the house rules arrive through Typed Racket.
   dependency is `fixw`). Format in place with `raco fmt -i FILE...`. Its default width
   is 80; the Racket style guide allows 102. Pick one per project and pass it once, in
   `format.sh` (`raco fmt -i --width 102 …`), because `fmt` documents no config file.
-  Never hand-indent what `raco fmt` lays out.
+  Never hand-indent what `raco fmt` lays out. `fmt` depends on `pretty-expressive`,
+  which depends on `pretty-expressive-lib`: pin all three by git commit
+  (`git+https://github.com/sorawee/pretty-expressive.git?path=pretty-expressive-lib#<commit>`),
+  or `--auto` fetches the last one unpinned. The package catalog serves no versions, so
+  a commit is the only pin.
 - **`raco fmt` has no check mode.** The gate formats to standard output and compares:
   `raco fmt --width 102 f.rkt | diff -u f.rkt -`, non-zero on a difference.
 - **`raco review` is the linter** (the `review` package, `raco pkg install review`;
   `raco review FILE`). It reports, among others: an identifier never used; an identifier
   that "shadows an earlier binding"; a `cond` with no `else`; an `if` without an else
   branch; a name provided but not defined. It reads the surface syntax without expanding
-  macros, so it can be wrong; suppress a false report on its line with `;; noqa` and the
-  reason beside it. Its exit status is not documented: check that a reported problem
-  fails your gate before relying on it.
+  macros, so it can be wrong; suppress a false report with `;; noqa` at the end of its
+  line (it accepts only `;; noqa`, `;; lint: ignore` or `;; review: ignore`, as the last
+  thing on the line), and put the reason in a comment on the line above. It exits 1 when
+  it reports any warning or error, 0 when clean (review 0.2). Installed from git, the
+  package is named `racket-review`. One known false report: it reads a module-level
+  function's parameters as bindings that same-named `define`s in a later `module+`
+  shadow.
 - **`raco make` compiles; `raco test` runs the `test` submodules** (below). Compile
   every module in the gate, so an unbound identifier or, in Typed Racket, a type error
   fails it.
@@ -69,13 +77,18 @@ Annotate in these forms:
 
 | Binding | Form |
 | -- | -- |
-| module-level value | `(define size : Positive-Integer 800)`, or `(: size Positive-Integer)` above it |
-| function | `(define (run [prog : String] . [args : String *]) : Void …)`, or a `(: run …)` line above |
+| module-level value | `(: size Positive-Integer)` on the line above `(define size 800)` |
+| function | `(: run (-> String String * Void))` on the line above `(define (run prog . args) …)` |
 | `let` / `let*` | `(let ([path : Path (string->path p)]) …)` |
-| internal `define` | the same `define` forms, inside the body |
+| internal `define` | the same `(: name T)` line above it, inside the body |
+| `lambda` parameter | `(λ ([x : Integer]) …)` |
 | `for` loop | `(for/list : (Listof String) ([c : Color (in-list colors)]) …)` |
 | expression | `(ann e T)`; `(cast e T)` only at an untyped edge, since it adds a run-time check |
 
+- **Not the inline `define` forms.** Typed Racket accepts `(define x : T …)` and
+  `(define (f …) : T …)`, but `raco fmt` (fmt 0.0.3) does not understand them and splits
+  the `:` and the type onto lines of their own; the `(: name T)` line keeps both tools
+  happy.
 - **Exempt by default:** the parameters of a `lambda` passed straight to a higher-order
   function (`(map (λ (x) …) xs)`, the callee's type fixes them) and the variables a
   `match` clause binds (the pattern fixes them). Write the type where it is opaque.
@@ -174,7 +187,11 @@ is used once, declare at the point of use, nest and shadow").
   project.
 - **`exit` only from the `main` submodule.** A helper that exits cannot be tested.
 - **Parameters change through `parameterize`**, which bounds the change (the style
-  guide), not by calling the parameter with a new value from arbitrary code.
+  guide), not by calling the parameter with a new value from arbitrary code. The one
+  exception is `racket/cmdline`'s flag clauses, which set parameters by calling them:
+  that is the documented `command-line` idiom.
+- **`command-line` gives each flag value the type `Any`.** Narrow it with
+  `(assert v string?)`: that is an untyped edge, and `assert` checks without wrapping.
 
 ### Program shape — a `main` submodule
 
@@ -213,18 +230,13 @@ is used once, declare at the point of use, nest and shadow").
 
 ## What the billsEmacsConfigs example does today
 
-github.com/billsix/billsEmacsConfigs `racket/` (`src/texExpToPng.rkt`):
-
-- **Conforms:** `#lang racket/base` with explicit `require`s; kebab-case names with a
-  suffix that avoids shadowing `exp`; `define` over `let`; failures go to `die`, which
-  writes to stderr and exits.
-- **Needs changing:** untyped, so no binding has a type (move to
-  `#lang typed/racket/base`, importing anything untyped through `require/typed`);
-  `command-line` and the run sequence sit at module top level instead of in
-  `(module+ main …)`, so a test cannot `require` the module; `(string->number s)` for
-  `--size` can return `#f`, unchecked; `die` is called from a helper; no tests; the
-  `fmt` package is not installed, so `format.sh` always falls back to `raco expand`;
-  `raco review` is not run; the gate does not propagate failures.
+github.com/billsix/billsEmacsConfigs `racket/` conforms (2026-12-16):
+`#lang typed/racket/base` with a `(: name T)` line above every `define`, the logic in
+provided functions, the command line in `(module+ main …)`, two `typed/rackunit` checks
+in `(module+ test …)`, `--size` validated as an exact positive integer, and a gate of
+`raco fmt`, `raco review`, `raco make` and `raco test` with the tools pinned by commit
+(`entrypoint/install-racket-gate-tools.sh`). Three `;; noqa` lines cover the false
+report named above.
 
 ## Cross-links
 

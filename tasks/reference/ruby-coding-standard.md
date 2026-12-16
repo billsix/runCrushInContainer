@@ -30,14 +30,24 @@ project opts into; this standard opts in.
 
 ## (a) Enforced by the toolchain — treat green RuboCop and Steep as authority
 
-- **RuboCop owns layout and lint.** It is not packaged in Fedora 45; install it as a gem
-  (`gem install rubocop`, pinned in a `Gemfile` where the project has one). Every
-  project has a `.rubocop.yml` at its root, and the settings below live there and
-  nowhere else (no per-invocation flags):
+- **RuboCop owns layout and lint.** It is not packaged in Fedora 45. Pin RuboCop, Steep
+  and minitest in a `Gemfile` with a committed `Gemfile.lock`; the image runs
+  `bundle install` with `BUNDLE_FROZEN=true`, and the gate runs each tool with
+  `bundle exec`. Every project has a `.rubocop.yml` at its root, and the settings below
+  live there and nowhere else (no per-invocation flags):
 
   ```yaml
   AllCops:
     NewCops: enable
+    TargetRubyVersion: 4.0            # without it (and no gemspec or .ruby-version) RuboCop parses as 2.7
+    SuggestExtensions: false
+  Layout/LeadingCommentSpace:
+    AllowSteepAnnotation: true        # else -a turns `x = 0 #: Integer` into `# : Integer`, which Steep ignores
+    AllowRBSInlineAnnotation: true
+  Metrics/MethodLength:
+    CountAsOne: [array, hash, heredoc, method_call]
+  Style/StringLiterals:
+    EnforcedStyle: double_quotes      # or single; pick one per project
   Layout/LineLength:
     Max: 120                          # RuboCop's default; the style guide allows it
   Layout/FirstMethodArgumentLineBreak:
@@ -69,13 +79,18 @@ project opts into; this standard opts in.
   makes every `case` carry an `else`; `Style/EmptyElse` is narrowed to `empty` because
   its default style (`both`) conflicts with `MissingElse`, and allows a commented empty
   `else` as the explicit no-op; `Lint/ShadowingOuterLocalVariable` (off by default)
-  reports a block parameter that hides an outer local.
+  reports a block parameter that hides an outer local. `TargetRubyVersion` and the two
+  `LeadingCommentSpace` settings are required: without the first, RuboCop rejects Ruby
+  3.1's `size:,` shorthand, and without the others `-a` breaks every Steep `#:`
+  annotation. `CountAsOne` stops a call stacked one argument per line from counting as
+  many lines.
 
 - **The gate:** `rubocop` (check: non-zero on any offense) in CI and `make format`'s
   check; `rubocop -a` (safe autocorrections) in `format.sh`. **`-A` also applies the
   unsafe corrections**, which can change behavior; run it only by hand and read the
   diff. Suppress a false positive on its line, `# rubocop:disable Cop/Name -- reason`,
-  never by disabling the cop project-wide for one case.
+  never by disabling the cop project-wide for one case. `rubocop -a` exits 1 only when
+  an offense remains uncorrected, so in `format.sh` it is the check as well.
 
 - **Steep checks types** (`gem install steep`; `steep check`), against RBS signatures
   (below). A `Steepfile` names the code and signature directories:
@@ -184,6 +199,8 @@ is used once, declare at the point of use, nest and shadow").
   either, so this is a review rule.
 - **A name dictated from outside wins** (a JSON key, a CLI flag, a framework hook);
   suppress the cop at the site with the reason.
+- **Source files are `snake_case.rb`** (`Naming/FileName` rejects a camel-case file
+  name); install a script under whatever command name it needs.
 
 ### Errors — one strategy per project, stated in its `CLAUDE.md`
 
@@ -206,7 +223,10 @@ is used once, declare at the point of use, nest and shadow").
   `if $PROGRAM_NAME == __FILE__`**, the Ruby form of Python's `__main__` guard, so a
   test can `require` the file without running it.
 - **A record is a `Data.define` or `Struct`**, with its fields typed in RBS, not a hash
-  of symbol keys passed around.
+  of symbol keys passed around. Steep 2.2 checks `Options = Data.define(...)` against an
+  RBS `class Options < Data` with an `attr_reader` per field and a `self.new`. It does
+  not narrow `x || File.read(file)` when `file` is `String?`; raise in the fallback
+  instead: `File.read(file || raise(Error, "…"))`.
 
 ### Comments and documentation
 
@@ -219,9 +239,10 @@ is used once, declare at the point of use, nest and shadow").
 - **Ruby has no first-party doctest**, so the house "doctest by default" rule
   (`doctests-by-default.md`) becomes: one minitest file per source file,
   `test/test_<name>.rb`, using `Minitest::Test` and `require "minitest/autorun"`.
-  minitest ships with Ruby as a bundled gem, and Fedora packages it
-  (`rubygem-minitest`). Run one file with `ruby -Isrc:test test/test_<name>.rb`, or all
-  of them with a `Minitest::TestTask` in a `Rakefile`.
+  Fedora's `ruby` package does not install minitest (`require "minitest/autorun"` fails
+  on a bare Fedora 45); it is the separate `rubygem-minitest`, and a project pins it in
+  its `Gemfile`. Run one file with `ruby -Isrc:test test/test_<name>.rb`, or all of them
+  with a `Minitest::TestTask` in a `Rakefile`.
 - **A test per behavior a reader would want documented**, named for that behavior; use a
   table of cases iterated inside one test instead of copied tests.
 
@@ -235,17 +256,12 @@ is used once, declare at the point of use, nest and shadow").
 
 ## What the billsEmacsConfigs example does today
 
-github.com/billsix/billsEmacsConfigs `ruby/` (`src/texExpToPng.rb`):
-
-- **Conforms:** `frozen_string_literal`; `system(*cmd)` with an argument list; `warn`
-  for errors; a squiggly heredoc for the template; `OptionParser` with a typed `Integer`
-  option.
-- **Needs changing:** no `.rubocop.yml`, no RBS, no Steep, and no annotated local;
-  RuboCop is not installed (Fedora lacks it), so `format.sh` always falls back to
-  `ruby -c`, and when installed it would run the unsafe `-A`; the run sequence is at top
-  level, not in a `main` behind the `$PROGRAM_NAME` guard; options are a hash of symbol
-  keys rather than a typed `Data`; `run` exits from inside a helper; no error strategy
-  is written down; no tests.
+github.com/billsix/billsEmacsConfigs `ruby/` conforms (2026-12-16):
+`src/tex_exp_to_png.rb` holds a `TexExpToPng` module with an `Options` `Data` record, a
+`#:` type on every local, and a `main` behind the `$PROGRAM_NAME` guard that rescues the
+module's `Error`; `sig/tex_exp_to_png.rbs` and a `Steepfile` type it; three minitest
+tests; RuboCop 1.93.0, Steep 2.2.0 and minitest 6.1.0 are locked in `Gemfile.lock`. One
+`# rubocop:disable Metrics/AbcSize` covers the option parser.
 
 ## Cross-links
 

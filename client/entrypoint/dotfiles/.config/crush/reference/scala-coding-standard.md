@@ -83,6 +83,14 @@ so tier (b) is mostly the house rules the language leaves to taste.
   warnings between machines. Prefer the current LTS (3.3.x) for a library and a recent
   Next release for an application.
 
+- **scala-cli specifics, tested.** Run `scala-cli fmt --check .` from the directory that
+  holds `.scalafmt.conf`: scala-cli reads the file only from the workspace root, and
+  `fmt --check src` silently formats with the defaults. Write `//> using jvm system`, or
+  scala-cli downloads a Temurin 17 to compile with. Put the project-wide `//> using`
+  directives in `src/project.scala` and build `src`. For offline use, run
+  `scala-cli fmt` once in an image layer without a cache mount, so the pinned scalafmt
+  stays in the image.
+
 ## (b) Judgment calls — prose, because no tool checks them
 
 ### Type annotations — annotate every binding (house style, over Scala's inference)
@@ -170,6 +178,11 @@ comprehension when it reads better than a chain of `flatMap`/`map`. Recursion th
 none of these is structural (`head :: tail`) and, where it could grow the stack,
 `@tailrec`-annotated so the compiler proves the loop.
 
+### Discarding a result under `-Wnonunit-statement`
+
+When a call's result is deliberately unused, ascribe it: `(expr): Unit`. The ascription
+says the discard is intended, and `-Wnonunit-statement` accepts it.
+
 ### Naming — the Scala Style Guide
 
 - Classes, traits, objects, enums and type parameters' descriptive names are
@@ -231,25 +244,15 @@ class ParserSuite extends munit.FunSuite:
 ## What the billsEmacsConfigs example does today
 
 The example is github.com/billsix/billsEmacsConfigs `scala/src/texExpToPng.scala`, Scala
-3.5.2 under scala-cli. The follow-on task in that repo applies this guide.
+3.10.1 under scala-cli, with its directives in `scala/src/project.scala` and scalafmt
+3.11.5 pinned in `scala/.scalafmt.conf`.
 
-- **Conforms:** scalafmt through `scala-cli fmt`; Scala 3 indentation syntax; `def`
-  result types are written; `Option` for the optional flags; the `match` on
-  `(cfg.exp, cfg.file)` covers every case; the `run` helper is used twice and stays at
-  the top level.
-- **Needs changing:**
-  - no `.scalafmt.conf`, so the scalafmt version and dialect float with scala-cli; add
-    the pinned file above;
-  - `format.sh` rewrites but no target runs `scala-cli fmt --check`;
-  - no compiler options: add `-Werror -Wunused:all -Wnonunit-statement -Wshadow:all`;
-  - unannotated `val`s: `builder`, `parser`, `expression`, `dvipng`;
-  - `template` has one caller, so it becomes a local `def` in `main`, or is inlined;
-  - the `Config` parameter list and the `OParser.sequence(...)` arguments lack the
-    trailing comma that `multiple` adds;
-  - `scala.io.Source.fromFile(f).mkString` never closes the file; use `Using`;
-  - no tests: add a `.test.scala` suite for `template`, and a `make test` target;
-  - the error strategy (print and `sys.exit(1)`) is not stated in its `CLAUDE.md`;
-  - Scala 3.5.2 is neither the LTS nor current; pin 3.3.x LTS or a current release.
+- **Conforms:** every `val` and `def` carries its type; the compiler runs with
+  `-Werror -Wunused:all -Wnonunit-statement -Wshadow:all -deprecation -feature`; the
+  file is read with `Using.resource`; a failing tool throws `ToolFailed`, which `main`
+  catches once, prints and exits 1; `make check` runs `scala-cli fmt --check .`; the
+  scalafmt download is in the image, so formatting works offline.
+- **Still missing:** tests (munit, `.test.scala`) and a `make test` target.
 
 ## Cross-links
 

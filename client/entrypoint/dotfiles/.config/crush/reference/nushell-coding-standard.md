@@ -37,8 +37,9 @@ zsh are `shell-coding-standard.md`'s job.
 
 - **`nu-check --debug <file>` is the gate.** It parses the file without running it and,
   with `--debug`, raises the parse error and exits 1. **Without `--debug` it returns
-  `false` and exits 0**, so a gate that only prints its result never fails. Add
-  `--as-module` for a module file (`export def …`).
+  `false` and exits 0**, so a gate that only prints its result never fails. With
+  `--debug` a clean file prints `true`. Add `--as-module` for a module file
+  (`export def …`).
 
 - **What the parser rejects:** a value of the wrong type in an annotated `let`, `mut` or
   `const` (`let n: int = "s"` is "expected int, found string"), an argument of the wrong
@@ -57,7 +58,9 @@ zsh are `shell-coding-standard.md`'s job.
   codes errors, `^false` aborts the script with exit 1; `| complete` captures `stdout`,
   `stderr` and `exit_code` instead, for code that reports the failure itself.
 
-- **Gate shape** (every file checked; any failure fails; `shell-and-gate-scripts.md`):
+- **Gate shape** (every file checked; any failure fails; `shell-and-gate-scripts.md`).
+  In a container that mounts the source without its `.git`, use a glob
+  (`src/*.nu tools/*.nu`) in place of `git ls-files`:
 
   ```bash
   status=0
@@ -159,7 +162,9 @@ of the same name) is the one exception, with a comment saying so.
 - **At most two positional parameters**; give every flag a long and a short form, as the
   style guide recommends.
 - An externally-defined name (a field of JSON an API returns, an environment variable
-  another program reads) is matched exactly.
+  another program reads) is matched exactly. So is a flag name a shared command-line
+  contract dictates: the billsEmacsConfigs ports all take `--exp`, `--bg` and `--fg`,
+  and the Nushell one keeps them, saying so in a comment above `main`.
 
 ### Layout — the style guide by hand, one item per line when wrapped
 
@@ -208,7 +213,9 @@ attribute**: it shows in `help <command>`, and `scope commands` exposes each one
   export def double [n: int]: nothing -> int { $n * 2 }
   ```
 
-- **Run them with a checker in the project's `tools/`** (checked on 0.114). It loads the
+- **Run them with a checker in the project's `tools/`** (checked on 0.114).
+  `use <script>.nu *` works on a script that also defines `main`, so a script can carry
+  an `export def` with `@example`s without becoming a module. The checker loads the
   module, evaluates each example in a fresh `nu`, and exits 1 on a mismatch:
 
   ```nu
@@ -254,20 +261,12 @@ attribute**: it shows in `help <command>`, and `scope commands` exposes each one
 
 ## What the billsEmacsConfigs example does today
 
-github.com/billsix/billsEmacsConfigs `nushell/src/texExpToPng.nu` (Nushell 0.114):
-
-- **Conforms:** typed flags with short forms; parameter help comments; the argument list
-  is one `append` pipeline spread with `...$args`; external failures captured with
-  `complete` and reported with stderr; kebab-case-compatible names.
-- **Needs changing:** `let doc`, `let latex`, `let args`, `let dvipng` and
-  `mut expression` lack types; `main` has no `: nothing -> nothing` signature;
-  `mut expression` is a value chosen once (an `if` expression); `doc` is used once;
-  flags default to `""`/`0` sentinels where optional flags (`--exp (-e): string`, read
-  as `null`) say "absent"; `$exp`, `$bg`, `$fg` are abbreviations; validation uses
-  `print -e` + `exit 1` rather than `error make`; the header says "Nushell port of the C
-  texExpToPng CLI"; and **`format.sh` runs `nu-check` without `--debug` and only prints,
-  so its gate always exits 0** — a syntax error never fails it. There is no `@example`
-  or test.
+github.com/billsix/billsEmacsConfigs `nushell/src/texExpToPng.nu` (Nushell 0.114)
+conforms (2026-12-16): typed `let`s and command signatures, optional flags read as
+`null`, validation in one `if`/`else if`/`else` chain raising `error make`, the external
+command run by a `def` that raises with its stderr, and an exported
+`texexptopng-dvipng-args` whose `@example` `tools/check-examples.nu` checks. The gate is
+`nu-check --debug` on every file, then the example checker. Nothing calls `exit`.
 
 ## Cross-links
 

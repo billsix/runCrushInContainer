@@ -51,6 +51,18 @@ to a compiler's warnings; zsh does not even have that.
   variables, `typeset -T`) fails to parse. Exclude such a file from shfmt with the
   reason in `format.sh`, rather than rewriting working ksh to please the parser.
 
+  shfmt finds `.editorconfig` by walking up from each file, and ShellCheck finds
+  `.shellcheckrc` the same way. "Repo root" means the project's root: in a repo of
+  several projects (one directory each), each directory carries its own pair. A
+  container that bind-mounts single files or directories must also mount the pair where
+  the walk finds it, or the tools run on their defaults. shfmt's default leaves a `case`
+  pattern at the `case` keyword's indentation; the fleet keeps that default (no
+  `switch_case_indent`).
+
+  `shfmt -w` replaces a file by renaming a new one over it, which fails with "device or
+  resource busy" on a file bind-mounted alone. Format such a file through the existing
+  inode: `shfmt f > tmp && cmp -s tmp f || cat tmp > f`.
+
 - **ShellCheck is the linter** (Fedora `ShellCheck`), for **bash, ksh, dash and POSIX
   sh, not zsh** (it rejects a zsh shebang with SC1071). Every script passes `shellcheck`
   at the default severity (`style`). A repo-root `.shellcheckrc` enables the optional
@@ -67,7 +79,11 @@ to a compiler's warnings; zsh does not even have that.
   `add-default-case` (SC2249) is total dispatch; `check-extra-masked-returns` and
   `check-set-e-suppressed` catch the places `set -e` silently stops working. Suppress
   one finding on the line above it, `# shellcheck disable=SC2034 # <reason>`, never
-  file- or project-wide for one case.
+  file- or project-wide for one case. `check-extra-masked-returns` (SC2312) flags
+  `find … | xargs …`, since `find`'s status is lost; collect the files with a glob
+  (`shopt -s globstar nullglob`, `**/*.sh`) instead. ShellCheck also lints `.bats` files
+  (shebang `#!/usr/bin/env bats`), so a zsh project, whose scripts it cannot read, still
+  lints its tests.
 
 - **`bash -n`, `ksh -n`, `zsh -n`** parse without running; for zsh, `zsh -n` plus shfmt
   is the whole of tier (a).
@@ -145,8 +161,9 @@ the point of use, a one-caller function stays at top level directly above its ca
 ### Program shape
 
 - **A program with more than one function has a `main`**, called on the last line
-  (Google's guide). In bash, call it behind a source guard,
-  `if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then main "$@"; fi`, so a bats test can
+  (Google's guide). A script with no functions takes no `main`; it declares its
+  variables with top-level `typeset` (or `declare`). In bash, call it behind a source
+  guard, `if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then main "$@"; fi`, so a bats test can
   `source` the file and call its functions.
 - **Settings and constants sit in one block at the top**, `readonly`, with defaults the
   environment may override (`: "${IMAGE_TAG:=latest}"`).
@@ -236,20 +253,13 @@ the point of use, a one-caller function stays at top level directly above its ca
 
 ## What the billsEmacsConfigs examples do today
 
-github.com/billsix/billsEmacsConfigs `bash/`, `ksh/` and `zsh/` (`src/texExpToPng`, the
-same script with a different shebang):
-
-- **Conform:** `set -euo pipefail`; `[[ … ]]`; every expansion quoted; the `dvipng`
-  arguments built in an array; one `case` per flag with a `*)` default that rejects an
-  unknown flag; errors to stderr with explicit `if ! cmd` checks; shfmt pinned (v3.14.1,
-  which has the zsh dialect).
-- **Need changing:** no variable is declared (`declare`, `declare -a dvipng_args`); a
-  flag given without its value makes `set -u` stop on `$2` with "unbound variable"; the
-  bare `[[ -n "$bg" ]] && …` lines should be `if`s; no `main` or source guard, so bats
-  can only run the script whole; ShellCheck is not run (bash, ksh); `format.sh` passes
-  `-i 4` on the command line instead of an `.editorconfig`, has no check mode, and skips
-  silently when shfmt is missing; no tests. ksh: the script has no functions yet, but
-  any it gains must use `function name {`.
+github.com/billsix/billsEmacsConfigs `bash/`, `ksh/` and `zsh/` conform (2026-12-16).
+Each has an `.editorconfig` and a `.shellcheckrc` at its root, every variable declared,
+a value check before a flag's argument is read, a `*)` arm on every `case`, and a gate
+that fails when a tool is missing. bash and ksh have a `main` (ksh93 `function name {`
+form, `typeset` locals, failures through `die`) and run ShellCheck on the script; zsh,
+which has no functions, declares with top-level `typeset` and runs ShellCheck only on
+its three bats tests. shfmt is pinned at v3.14.1 by `entrypoint/install-shfmt.sh`.
 
 ## Cross-links
 

@@ -60,7 +60,9 @@ releases (0.16 rewrote I/O around `std.Io`), so **pin the version**.
   default Debug mode, where safety checks (overflow, bounds, `unreachable`) panic.
 
 - **Pin the toolchain** in `build.zig.zon` with `.minimum_zig_version = "0.16.0"`
-  (`zig init` writes it), and match the language server (zls) to the same version.
+  (`zig init` writes it), and match the language server (zls) to the same version. The
+  manifest also needs `.fingerprint`; a hand-written one gets the value from
+  `zig build`'s "invalid fingerprint … use this value" error.
 
 - **Gate shape** (every step runs; any failure fails; `shell-and-gate-scripts.md`):
 
@@ -159,7 +161,10 @@ declare at the point of use, nest and shadow"); reasons in `python-coding-standa
 - **Turn strings into an enum before dispatching**: `std.meta.stringToEnum(Flag, text)`
   returns `?Flag`, then a `switch` over `Flag` is exhaustive. A chain of
   `if (eql(a, "-e") or eql(a, "--exp")) … else if …` with no final `else` is the
-  open-ended chain the house rule forbids.
+  open-ended chain the house rule forbids. `stringToEnum` only works when the text
+  equals the member name; when a value has several spellings (`-e`/`--exp`), map each to
+  the enum with `std.StaticStringMap(Flag).initComptime(.{ .{ "-e", .exp }, … })` and
+  `get(text) orelse return error.UnknownFlag`.
 - **An `if`/`else if` chain on one value is a `switch`**; a two-branch `if` stays.
 
 ### Map, filter and fold — a `for` loop that does one thing
@@ -248,6 +253,8 @@ slices, so the loop is the idiom. Keep the scheme visible:
 
 - **Main-only programs get tests too**: pull the pure logic (argument parsing, argument
   list building) out of `main` into functions that a doctest can call.
+  `init.minimal.args.toSlice(arena)` returns `[]const [:0]const u8`; take that type in
+  the parser, so `main` can pass `argv[1..]` and test literals coerce to it.
 
 ### Wrapped calls — one argument per line, trailing comma
 
@@ -259,20 +266,11 @@ any list longer than two items that wraps, and aims for 100 columns.
 
 ## What the billsEmacsConfigs example does today
 
-github.com/billsix/billsEmacsConfigs `zig/src/main.zig` (Zig 0.16, `zig fmt` gate):
-
-- **Conforms:** `zig fmt`-clean; compiles under 0.16's strict checks; the subprocess
-  `switch (term)` has its `else`; optionals hold the parsed flags (`?[]const u8`).
-- **Needs changing:** most `const` bindings lack a type (`alloc`, `io`, `argv`, `a`,
-  `expression`, `doc`, `term`, `ok`, `size_str`, `msg`, `var child`); `alloc`, `a`, `b`,
-  `f`, `x`, `n`, `buf`, `eq` are abbreviations; the flag parsing is an open
-  `if`/`else if` chain with no final `else` (an unknown flag is silently skipped; a
-  `stringToEnum` + `switch` gives it a branch); `run` and `main` call `std.process.exit`
-  from a helper, so no `defer` runs; the `dvipng` argument list is a hand-counted `[16]`
-  buffer (an `ArrayList`); allocations are never freed or arena- scoped; the comments
-  say "Zig port of the C texExpToPng CLI"; there is no `build.zig`, `build.zig.zon`, or
-  any `test` block, and `format.sh` runs `zig fmt src/main.zig` (rewriting, not
-  `--check`) with no build or test step.
+github.com/billsix/billsEmacsConfigs `zig/` conforms (2026-12-16): `build.zig` and
+`build.zig.zon` (minimum 0.16.0), every binding typed, `parseArgs` dispatching through a
+`StaticStringMap` and an exhaustive `switch`, an `ArrayList` for the `dvipng` arguments,
+arena allocation, errors returned to `main`, and three `test` blocks the gate runs after
+`zig fmt --check` and the build.
 
 ## Cross-links
 
