@@ -634,6 +634,14 @@ alternatives (read on demand): `~/.config/crush/reference/llm-overused-phrases.m
   `deno lint`/`deno fmt` — one binary, no `node_modules`, npm lifecycle scripts off);
   npm + `tsc` + `eslint-plugin-jsdoc` (`npm ci --ignore-scripts`) is the documented
   fallback for already-npm repos.
+- **Thirteen more languages each have a guide in the same shape:**
+  `~/.config/crush/reference/<language>-coding-standard.md` for `csharp`, `go`, `java`,
+  `kotlin`, `nushell`, `ocaml`, `racket`, `ruby`, `scala`, `shell` (bash, with ksh and
+  zsh as deltas), `swift`, `typescript` and `zig`. Each carries the house rules into
+  that language (an explicit type on every binding the language allows, total dispatch,
+  inline tests where the language has them), names its format, lint and type gate, and
+  says where the language bends a rule. Read the language's guide **before** writing or
+  reviewing it.
 - **`~/.config/crush/reference/reimplementing-third-party-libraries.md`** — read
   **before** writing your own in-tree version of a third-party library (tailored,
   trimmed, under the upstream licence with upstream links) instead of depending on it —

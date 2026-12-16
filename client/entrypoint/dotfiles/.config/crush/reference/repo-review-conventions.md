@@ -215,7 +215,7 @@ and by whom (main thread or a reader).
 ## Lifecycle
 
 - **Format the record once, when it is written** (`mdformat <record>`, the repo's
-  `.mdformat.toml`), then freeze it. Every `.mdformat.toml` excludes `tasks/review/**`,
+  `.mdformat.toml`), then freeze it. Every `.mdformat-exclude` lists `tasks/review/**`,
   so `make format` never edits a record afterwards (William Emerison Six
   <billsix@gmail.com>, 2026-12-02; `tasks/reference/soft-line-length.md`).
 - **Never edit a record after it is written.** Act on it by making tasks that cite it by

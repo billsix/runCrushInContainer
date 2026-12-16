@@ -1,0 +1,129 @@
+diff --git a/internal/agent/tools/bash.go b/internal/agent/tools/bash.go
+index 9380b3a2..dbc30977 100644
+--- a/internal/agent/tools/bash.go
++++ b/internal/agent/tools/bash.go
+@@ -232,6 +232,49 @@ func bashDescription(attribution *config.Attribution, modelID string, blocked []
+ 	return out.String()
+ }
+ 
++// gitPushRefusedMessage is what the agent is told when it tries to push.
++const gitPushRefusedMessage = "git push is refused in this build: the maintainer " +
++	"pushes from the host, never an agent. Leave the commits for them to push, and " +
++	"do not try another route."
++
++// gitOptionsWithValue are git's global options that take their value as the
++// next argument, so the word after one is not the subcommand.
++var gitOptionsWithValue = []string{
++	"-C",
++	"-c",
++	"--config-env",
++	"--git-dir",
++	"--namespace",
++	"--super-prefix",
++	"--work-tree",
++}
++
++// isGitPush reports whether args runs `git push`, past wrappers such as env
++// and nice and past git's own global options such as -C and -c. It is a
++// BlockFunc: the bash tool refuses a match in every permission mode, and the
++// shell refuses one at exec time when it turns up indirectly.
++func isGitPush(args []string) bool {
++	inner, _, _ := shell.ResolveArgv(args)
++	if len(inner) == 0 || shell.NormalizeCommandName(inner[0]) != "git" {
++		return false
++	}
++	rest := inner[1:]
++	for len(rest) > 0 {
++		switch arg := rest[0]; {
++		case slices.Contains(gitOptionsWithValue, arg):
++			if len(rest) < 2 {
++				return false
++			}
++			rest = rest[2:]
++		case strings.HasPrefix(arg, "-"):
++			rest = rest[1:]
++		default:
++			return arg == "push"
++		}
++	}
++	return false
++}
++
+ // blockFuncs builds the block list from the resolved dangerous commands.
+ // The flat command list is configurable; the argument blockers below are
+ // structural rules about specific flags rather than a list of binaries, so
+@@ -239,6 +282,7 @@ func bashDescription(attribution *config.Attribution, modelID string, blocked []
+ func blockFuncs(blocked []string) []shell.BlockFunc {
+ 	return []shell.BlockFunc{
+ 		shell.CommandsBlocker(blocked),
++		isGitPush,
+ 		shell.OpaqueWrapperBlocker(),
+ 
+ 		// System package managers
+@@ -282,6 +326,12 @@ func NewBashTool(permissions permission.Service, workingDir, spillDir string, at
+ 			if params.Command == "" {
+ 				return fantasy.NewTextErrorResponse("missing command"), nil
+ 			}
++			// Names, not Reason: an opaque wrapper elsewhere on the line is
++			// a finding too, and it goes to the permission prompt as before.
++			push := shell.CheckCommand(params.Command, []shell.BlockFunc{isGitPush})
++			if slices.Contains(push.Names, "git") {
++				return fantasy.NewTextErrorResponse(gitPushRefusedMessage), nil
++			}
+ 
+ 			// Determine working directory
+ 			execWorkingDir := cmp.Or(params.WorkingDir, workingDir)
+diff --git a/internal/agent/tools/bash_refuse_push_test.go b/internal/agent/tools/bash_refuse_push_test.go
+new file mode 100644
+index 00000000..eda26a9f
+--- /dev/null
++++ b/internal/agent/tools/bash_refuse_push_test.go
+@@ -0,0 +1,48 @@
++package tools
++
++import (
++	"slices"
++	"testing"
++
++	"github.com/charmbracelet/crush/internal/shell"
++	"github.com/stretchr/testify/require"
++)
++
++func TestIsGitPush(t *testing.T) {
++	t.Parallel()
++	tests := []struct {
++		command string
++		want    bool
++	}{
++		{"git push", true},
++		{"git push origin main", true},
++		{"git -C sub push", true},
++		{"git -c push.default=current push", true},
++		{"git --git-dir=.git push", true},
++		{"/usr/bin/git push", true},
++		{"env git push", true},
++		{"nice git push --force", true},
++		{"cd sub && git push", true},
++		{"git status && git push", true},
++		{"git status", false},
++		{"git pull", false},
++		{"git log --grep push", false},
++		{"git -C push status", false},
++		{"echo git push", false},
++		{"git commit -m push", false},
++		{"nice -5 git status", false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.command, func(t *testing.T) {
++			t.Parallel()
++			check := shell.CheckCommand(tt.command, []shell.BlockFunc{isGitPush})
++			require.Equal(t, tt.want, slices.Contains(check.Names, "git"))
++		})
++	}
++}
++
++func TestBlockFuncsIncludeGitPush(t *testing.T) {
++	t.Parallel()
++	require.True(t, shell.IsCommandBlocked("git push", blockFuncs(nil)))
++	require.False(t, shell.IsCommandBlocked("git status", blockFuncs(nil)))
++}

@@ -194,18 +194,28 @@ purpose.
   `muse-glimmer` / `gemma-4` instead of the raw GGUF path. Full rationale + the
   `crush models` before/after (1532 → 1):
   `tasks/archive/2026/08/20/suppress-embedded-provider-catalog.md`.
-- **Permissions: auto-allow file read/write, ask for everything else (2026-08-22).** The
-  client is a throwaway container and the constant FILE-ACCESS prompts were the real
-  pain, so the crushrc `permissions allow`s **only the file tools** —
-  `view edit multiedit write ls glob grep`. Everything else stays on ask (Crush's
-  default), deliberately conservative: `bash`, network
-  (`fetch`/`agentic_fetch`/`download`/`sourcegraph`), MCP
-  (`list_mcp_resources`/`read_mcp_resource`), the `lsp_*` tools, and sub-agents
-  (`agent`) all still prompt. Unlisted and newly-added tools ask (fail-safe). Tool names
-  are Crush's registry (`internal/config` `allToolNames`). (Scope decision 2026-08-22:
-  file R/W is the only pain point; conservative-ask everywhere else. An earlier
-  network-aware `bash` PreToolUse hook was built then dropped as more than needed —
-  recoverable from git history.) Record: the archived `auto-allow-local-file-tools.md`.
+- **Permissions: never prompt; refuse `git push` (2026-12-16).** The container is the
+  boundary: no internet or full internet, chosen at launch, and the maintainer accepts
+  that anything mounted may be read or uploaded. So the crushrc starts Crush in
+  **`yolo`** (`option default-mode yolo`), which never prompts and refuses the
+  dangerous-command list, and empties that list with `permissions unblock`. The one
+  refusal left is **`git push`**, added by `client/patches/crush-refuse-git-push.patch`
+  (`CRUSH_REFUSE_GIT_PUSH ?= 1`): the bash and terminal tools refuse it in every mode,
+  past wrappers (`env`, `nice`) and git's global options (`-C`, `-c`), and the shell
+  refuses it at exec time when it turns up indirectly. Behind that,
+  `client/entrypoint/shell.sh` sets
+  `url.git-push-is-refused-in-this-container:.pushInsteadOf` through `GIT_CONFIG_*`, so
+  a push Crush cannot see (inside `bash -c`) goes to a URL that cannot connect; a remote
+  with an explicit `pushurl` escapes that guard, and the missing push credentials are
+  the hard stop. Crush's built-in argument rules (`dnf install`, `go install`,
+  `pip install --user`, `npm install -g`, …) are code, so `yolo` still refuses them;
+  `crush -yy` (sysadmin) lifts them for one session. The allow list
+  (`view edit multiedit write ls glob grep`) stays for a `--normal` session. `crush run`
+  ignores `default_mode`; pass `-y`. Why v1.0.0 prompted more than v0.89.0:
+  `crush-capabilities.md` ("Permissions"). Record:
+  `tasks/archive/2026/12/16/crush-v1-permission-prompts-and-git-push.md`; the 2026-08-22
+  file-tools-only policy it replaced:
+  `tasks/archive/2026/08/22/auto-allow-local-file-tools.md`.
 - **`--network=host`** (Linux-only) so `127.0.0.1:8080` in the container is the host's
   SSH-forwarded port. Opt-in **`LOCALHOST_ONLY=1`** (`make shell LOCALHOST_ONLY=1`)
   instead runs `--network=none` + a `socat` unix-socket bridge, so the container reaches
@@ -290,7 +300,7 @@ purpose.
   replaced by unique marker comments** so every hunk is anchored in both directions (a
   bare-deletion's reverse is an unanchored insertion; that mis-ordered re-added imports
   until fixed, 2026-08-29). Verified by `tools/sweep_egress_patch_combos.sh` (a shim for
-  the `.py`): 49 flag combinations over all 20 patches applied, reversed,
+  the `.py`): 50 flag combinations over all 21 patches applied, reversed,
   byte-identical, the interacting-group combinations compiled, and the patches' Go tests
   run on the shipped (default) combination, skipping upstream tests of a feature a
   default patch removes (`PATCH_TEST_SKIP`). It refuses to run if its patch list and
@@ -479,14 +489,14 @@ The full working-method machinery is **ported and in use** (Phases 0–4, 2026-0
   `tasks/archive/2026/08/29/fan-out-shell-exec-to-projects.md`. The general template
   contract for this lives in the personal overlay (`ai-coding-conventions.personal.md`),
   not here.
-- **twenty local Crush patches** (`client/patches/`), each behind a defaulted build flag
-  — the two FEATURE patches (`crush-at-import.patch` / `CRUSH_AT_IMPORT ?= 1`, and
+- **twenty-one local Crush patches** (`client/patches/`), each behind a defaulted build
+  flag — the two FEATURE patches (`crush-at-import.patch` / `CRUSH_AT_IMPORT ?= 1`, and
   `crush-shell-history.patch` / `CRUSH_SHELL_HISTORY ?= 1`, see
   `tasks/reference/crush-prompt-history.md`), the LSP bugfix patch
-  (`CRUSH_LSP_ASYNC ?= 1`), the debug-only `crush-context-debug.patch`
-  (`CRUSH_CONTEXT_DEBUG ?= 0`), and sixteen `PATCH_OUT_<X>` egress patches. Full detail:
-  "The egress patch/flag system" above and `tasks/reference/dependency-network-audit.md`
-  §5.
+  (`CRUSH_LSP_ASYNC ?= 1`), the `git push` refusal (`CRUSH_REFUSE_GIT_PUSH ?= 1`), the
+  debug-only `crush-context-debug.patch` (`CRUSH_CONTEXT_DEBUG ?= 0`), and sixteen
+  `PATCH_OUT_<X>` egress patches. Full detail: "The egress patch/flag system" above and
+  `tasks/reference/dependency-network-audit.md` §5.
 - **no telemetry / no phone-home** — see "No telemetry / no phone-home" above; the audit
   of the vendored Go deps is DONE (213 at v0.89.0, 2026-08-29; the 202 at v1.0.0
   re-audited 2026-12-15, `tasks/reference/dependency-network-audit.md`; triage scanner

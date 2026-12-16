@@ -49,6 +49,9 @@
 #                                 the prompt just sent, history spans sessions, same-second
 #                                 entries keep their order, and ctrl+r reverse-searches
 #                                 (see tasks/reference/crush-prompt-history.md)
+#   CRUSH_REFUSE_GIT_PUSH        0/1, DEFAULT 1 — applies crush-refuse-git-push.patch: the
+#                                 bash and terminal tools refuse `git push` in every
+#                                 permission mode, since the maintainer pushes from the host
 #   CRUSH_LSP_ASYNC              0/1, DEFAULT 1 (a mandatory BUGFIX, not an optional feature) —
 #                                 applies crush-lsp-async.patch: wraps powernap's handler in
 #                                 jsonrpc2.AsyncHandler so a server that gates on a server->client
@@ -178,6 +181,7 @@ apply_patch() {
 apply_patch "$CRUSH_AT_IMPORT" "crush-at-import.patch"
 apply_patch "$CRUSH_SHELL_HISTORY" "crush-shell-history.patch"
 apply_patch "$CRUSH_LSP_ASYNC" "crush-lsp-async.patch"
+apply_patch "${CRUSH_REFUSE_GIT_PUSH:-1}" "crush-refuse-git-push.patch"
 apply_patch "$CRUSH_CONTEXT_DEBUG" "crush-context-debug.patch"
 apply_patch "$PATCH_OUT_UPDATE_CHECK" "crush-no-update-check.patch"
 apply_patch "$PATCH_OUT_TELEMETRY" "no-telemetry.patch"
