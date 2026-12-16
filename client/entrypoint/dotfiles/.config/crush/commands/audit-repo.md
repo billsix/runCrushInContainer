@@ -77,9 +77,9 @@ Steps:
    - numbered open questions.
 
    Then format it once with `mdformat <record>` (the repo's `.mdformat.toml`, so 88
-   columns), the only time a formatter touches it: the config excludes `tasks/review/`
-   so a later `make format` never edits a frozen record. A repo without mdformat set up
-   is left as written.
+   columns), the only time a formatter touches it: `.mdformat-exclude` lists
+   `tasks/review/`, so a later `make format` never edits a frozen record. A repo without
+   mdformat set up is left as written.
 
 6. **Add or update the one-line "latest review" pointer** in the project's `CLAUDE.md`.
 

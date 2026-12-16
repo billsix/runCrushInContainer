@@ -1,12 +1,8 @@
 # Markdown formatting differs on the mirrored network
 
-**Status:** in progress — decisions made by the agent, 2026-12-16
-
-**Priority:** 3
-
-**Difficulty:** 2
-
-**Created:** 2026-12-16 (William Emerison Six <billsix@gmail.com>)
+**Done:** 2026-12-16. Requested and authorized by William Emerison Six
+<billsix@gmail.com>; the open questions were decided by the agent at the maintainer's
+direction, and he will review the decisions here.
 
 ## What was asked
 
@@ -17,46 +13,50 @@
 > version they use, and determine if we can make a guess as to why it formats
 > differently, and then fix it.
 
-## BLUF
+## Outcome
 
-Both repositories format Markdown with the same pinned mdformat and the same
-`.mdformat.toml`, so they should agree byte for byte. They don't, on the mirrored
-network. This task finds why and fixes it. Done means a session-end sweep on the RHEL 9
-UBI image formats this repository's Markdown exactly as runClaudeInContainer's image
-does, with a check that would catch a regression.
+The formatting was never two versions of mdformat disagreeing. Both repositories pin the
+same mdformat 0.7.22 with the same plugins and the same `.mdformat.toml`; what differs
+is the Python, and on the UBI 9 image (the mirrored network's, Python 3.11) the pinned
+mdformat **could not run at all**, for two reasons found one after the other:
 
-## Context
+1. **A dangling venv:** `client/Dockerfile` made `/opt/mdformat` through a `python3`
+   symlink in `/tmp/python311` and then deleted it, so the venv's interpreter was gone
+   and every run failed with `bad interpreter`.
+2. **The `exclude` key:** with the venv fixed, mdformat refused `.mdformat.toml`'s
+   `exclude` list (`'exclude' patterns are only available on Python 3.13+`). The Fedora
+   image's Python 3.15 accepts it, which is why only the mirrored network saw a
+   difference.
 
-**What is the same in both repositories (checked 2026-12-16):**
+A sweep that cannot run the pinned formatter falls back to something else (an unpinned
+mdformat, a hand reflow), and that is what differed.
 
-- `.mdformat.toml` is identical (wrap 88, compact tables).
-- `mdformat-requirements.txt` is identical: mdformat 0.7.22, mdformat-gfm 1.0.0 and
-  mdformat-frontmatter 2.1.2, every transitive package pinned.
-- `install-mdformat.sh` and `format-markdown.sh` are identical; runClaudeInContainer
-  holds the canonical copies.
+**The fix** (canonical in github.com/billsix/runClaudeInContainer, byte-identical here):
 
-**Where they differ:** the Python that runs mdformat.
+- `client/entrypoint/install-mdformat.sh` makes the venv from `$PYTHON` (default
+  `python3`); `client/Dockerfile` passes `PYTHON=python3.11` on an EL9 base.
+- `client/entrypoint/format-markdown.sh` stops with a "rebuild the image" message when
+  mdformat cannot start, and reads the excluded paths from a root `.mdformat-exclude`
+  (one git glob per line, passed to `git ls-files` as exclude pathspecs).
+- The excludes moved from `.mdformat.toml` to `.mdformat-exclude`.
+- `tasks/reference/soft-line-length.md` (both copies) records the cause;
+  `repo-review-conventions.md` (both copies) and the `audit-repo` command name the new
+  file.
 
-- runClaudeInContainer, and this client's Fedora image, run it on the base's `python3`.
-  That was 3.15.2 in the Fedora image built 2026-12-15.
-- On an EL9 base (`make image BASE=…ubi9/ubi`, the mirrored network's image),
-  `client/Dockerfile` puts a `python3` symlink to `python3.11` in `/tmp/python311`, runs
-  `install-mdformat.sh` with that directory first on `PATH`, then deletes it.
+**Checks run:** both images rebuilt (Fedora 45: Python 3.15.2; UBI 9: Python 3.11.13,
+`pyvenv.cfg` `home = /usr/bin`), each reporting mdformat 0.7.22. A copy of this
+repository's tree, formatted with the new script in each image, came out the same: both
+rewrote the same two files (this task's own unformatted edits) and nothing else.
 
-**The likely cause, found while writing this task:** the venv records the interpreter it
-was made with. `/opt/mdformat/pyvenv.cfg` in the UBI 9 image built 2026-12-15 reads
-`home = /tmp/python311`, and `/opt/mdformat/bin/` has no `python3`, so every `mdformat`
-run fails with `bad interpreter: No such file or directory`. A sweep on that image then
-cannot run the pinned formatter. The agent may then fall back to another one, such as an
-unpinned mdformat from pip or a hand reflow, and the output differs. The Fedora image
-formats this repository's whole tree with no change.
+**Follow-up:** the other repositories carry copies of the two scripts and an `exclude`
+key; runClaudeInContainer `tasks/recopy-markdown-scripts-and-exclude-file.md` brings
+them up to date.
 
 ## Decisions
 
 Made by the agent at the maintainer's direction (William Emerison Six
 <billsix@gmail.com>, 2026-12-16: "ask yourself the open questions, answer them using
-your discretion, and commit the decision and why in the task"). The maintainer will
-review them in this task and correct any.
+your discretion, and commit the decision and why in the task").
 
 1. **Make the venv with `python3.11` itself.** `install-mdformat.sh` takes the Python to
    use from a `PYTHON` variable (default `python3`), and `client/Dockerfile` passes
@@ -70,14 +70,7 @@ review them in this task and correct any.
 3. **The sweep never substitutes another formatter.** The failure message says so, and
    tells the reader to rebuild the image instead.
 
-After the fix, format the whole tree in the UBI 9 image. If anything still changes, the
-Python version matters after all, and that difference gets recorded here and fixed.
-
-## Plan
-
-1. Change `install-mdformat.sh` and `format-markdown.sh` in runClaudeInContainer and
-   copy them here; change `client/Dockerfile`.
-2. Rebuild the UBI 9 image; run the format gate in it on a clean copy of the tree;
-   expect no change.
-3. Record the cause in `tasks/reference/soft-line-length.md` (runClaudeInContainer, and
-   this repository's copy if it has one).
+**Changed in the doing:** the second cause (the `exclude` key) was not in the decisions;
+it surfaced when the rebuilt UBI 9 image ran mdformat for the first time, and was fixed
+by moving the list to `.mdformat-exclude` rather than by installing a newer Python, for
+decision 1's reason.

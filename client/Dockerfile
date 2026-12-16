@@ -69,14 +69,12 @@ ENV PATH="/root/.elan/bin:${PATH}"
 
 # mdformat, the Markdown formatter `make format` runs (entrypoint/format-markdown.sh), in
 # its own pinned venv: tasks/reference/soft-line-length.md. Its pins need Python 3.10 or
-# newer; an EL9 base's python3 is 3.9 (and dnf runs under it, so it stays the system python3),
-# so there the shared script sees python3.11 first on PATH as python3 for this one step.
+# newer; an EL9 base's python3 is 3.9 (and dnf runs under it, so it stays the system
+# python3), so there the shared script makes the venv from python3.11 (PYTHON).
 RUN --mount=type=bind,source=entrypoint/install-mdformat.sh,target=/usr/local/bin/install-mdformat.sh \
     --mount=type=bind,source=entrypoint/mdformat-requirements.txt,target=/usr/local/bin/mdformat-requirements.txt \
     if grep -q '^PLATFORM_ID="platform:el9"' /etc/os-release; then \
-        dnf install -y python3.11 && mkdir -p /tmp/python311 && \
-        ln -sf /usr/bin/python3.11 /tmp/python311/python3 && \
-        PATH="/tmp/python311:$PATH" /usr/local/bin/install-mdformat.sh && rm -rf /tmp/python311; \
+        PYTHON=python3.11 /usr/local/bin/install-mdformat.sh; \
     else \
         /usr/local/bin/install-mdformat.sh; \
     fi
