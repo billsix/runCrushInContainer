@@ -1,21 +1,9 @@
 # Write a coding standard for each language that has none (mirror)
 
 **Mirror of:** github.com/billsix/runClaudeInContainer
-`tasks/coding-standards-for-the-remaining-languages.md`; this repository holds two
-copies of each guide (`tasks/reference/` and
-`client/entrypoint/dotfiles/.config/crush/reference/`) and the Crush conventions file
-that lists them.
+`tasks/archive/2026/12/16/coding-standards-for-the-remaining-languages.md`.
 
-**Status:** proposed — needs go-ahead
-
-**Priority:** 4
-
-**Difficulty:** 6
-
-**Created:** 2026-12-16 (William Emerison Six <billsix@gmail.com>)
-
-## BLUF
-
-The canonical task writes 13 new language guides from the house rules and the
-billsEmacsConfigs examples. Here, done means this repository carries what the canonical
-task decides for it; the plan, questions and decisions are all in the canonical task.
+**Done:** 2026-12-16. The thirteen guides are byte-identical here in `tasks/reference/`
+and in `client/entrypoint/dotfiles/.config/crush/reference/`, each has its row in
+`tasks/reference/container-file-layout.md`, and
+`client/entrypoint/dotfiles/.config/crush/CLAUDE.md` lists them in one bullet.
