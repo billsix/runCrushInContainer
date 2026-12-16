@@ -64,6 +64,9 @@ CRUSH_AT_IMPORT ?= 1
 # Default ON here; `make image CRUSH_SHELL_HISTORY=0` builds stock behaviour.
 # Re-verify the patch on every CRUSH_TAG bump (see the task docs).
 CRUSH_SHELL_HISTORY ?= 1
+# Refuse `git push` in every permission mode (client/patches/crush-refuse-git-push.patch):
+# the maintainer pushes from the host. `make image CRUSH_REFUSE_GIT_PUSH=0` builds without it.
+CRUSH_REFUSE_GIT_PUSH ?= 1
 
 # DEBUG-only diagnostic patch (client/patches/crush-context-debug.patch): logs a per-source
 # token/byte breakdown of the assembled system prompt (each context file @-expanded, skills
@@ -378,6 +381,7 @@ image: ## build the client image: full toolchain + Crush built from source (pinn
 		--build-arg CRUSH_TAG=$(CRUSH_TAG) \
 		--build-arg CRUSH_AT_IMPORT=$(CRUSH_AT_IMPORT) \
 		--build-arg CRUSH_SHELL_HISTORY=$(CRUSH_SHELL_HISTORY) \
+		--build-arg CRUSH_REFUSE_GIT_PUSH=$(CRUSH_REFUSE_GIT_PUSH) \
 		--build-arg CRUSH_CONTEXT_DEBUG=$(CRUSH_CONTEXT_DEBUG) \
 		--build-arg CRUSH_LSP_ASYNC=$(CRUSH_LSP_ASYNC) \
 		--build-arg ELAN_VERSION=$(ELAN_VERSION) \

@@ -141,8 +141,24 @@ roadmap).
   `bash terminal crush_info crush_logs job_output job_kill job_list question todos`). A
   PreToolUse hook can override per-call: stdout `{"decision":"allow"}` skips the prompt,
   `"deny"` blocks, `"none"`/omit falls through to the normal prompt; the command is in
-  `$CRUSH_TOOL_INPUT_COMMAND`. runCrush uses `permissions allow` for the file tools (see
-  `architecture.md` "Permissions").
+  `$CRUSH_TOOL_INPUT_COMMAND`.
+  - **Modes and command lists (v1.0.0, read from source 2026-12-16).**
+    `option default-mode normal|yolo|sysadmin|plan` (`options.default_mode`): `yolo`
+    never prompts and refuses dangerous commands; `sysadmin` never prompts and refuses
+    nothing; `-y`, `-yy` and `--normal` outrank it, and `crush run` ignores it.
+    `permissions safe "<exact line>"` skips the prompt for that exact command;
+    `permissions block <name>` adds to the dangerous list (`defaultBlockedCommands`,
+    `internal/agent/tools/bash.go`: network tools, `sudo`, package managers, system
+    tools), and `permissions unblock <name>` removes from it, defaults included. Both
+    match a command **name** only; subcommand rules (`dnf install`, `go install`,
+    `npm install -g`, …) are built into `blockFuncs` and no setting lifts them.
+  - **Why v1.0.0 prompts more than v0.89.0.** v0.89.0 skipped the prompt for any shell
+    command that *began with* an entry of its safe list (`ls`, `git diff`, …), so
+    `ls -la` or `git log --oneline` ran unasked. v1.0.0 (`internal/agent/tools/safe.go`)
+    matches exact argument tokens, restricts flags per entry, requires every command in
+    a pipeline to be safe, and drops `env`, `kill`, `set` and others from the list; and
+    16 of its 35 tools are new and were in no allow list. runCrush's answer is
+    `default-mode yolo` (`architecture.md`, "Permissions").
 - **MCP — SUPPORTED:** stdio/sse/http transports, per-server tool allow/deny, OAuth for
   http.
 - **LSP — SUPPORTED, first-class:** `lsp add …`, `option auto-lsp`, LSP-backed edit/view

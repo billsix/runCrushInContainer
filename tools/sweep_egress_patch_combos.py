@@ -56,6 +56,7 @@ ALL: list[str] = [
     "crush-at-import.patch",
     "crush-shell-history.patch",
     "crush-lsp-async.patch",
+    "crush-refuse-git-push.patch",
     "crush-context-debug.patch",
     "crush-no-update-check.patch",
     "no-telemetry.patch",
@@ -77,11 +78,13 @@ ALL: list[str] = [
 
 # The audit-default set, i.e. the shipped image (flags at their defaults: the two feature
 # patches -- at-import and shell-history -- ON via Makefile, the LSP bugfix patch ON via
-# CRUSH_LSP_ASYNC, context-debug OFF, web-tools + sourcegraph kept, everything else patched out).
+# CRUSH_LSP_ASYNC, the git-push refusal ON via CRUSH_REFUSE_GIT_PUSH, context-debug OFF,
+# web-tools + sourcegraph kept, everything else patched out).
 DEFAULT: list[str] = [
     "crush-at-import.patch",
     "crush-shell-history.patch",
     "crush-lsp-async.patch",
+    "crush-refuse-git-push.patch",
     "crush-no-update-check.patch",
     "no-telemetry.patch",
     "no-update-providers-cmd.patch",
@@ -102,11 +105,13 @@ DEFAULT: list[str] = [
 BUILD_COMBOS: list[str] = [" ".join(DEFAULT), " ".join(ALL), ""]
 
 # The Go packages whose tests the patches add (at_import_test.go, history_test.go x2,
-# session_busy_test.go). They run against the DEFAULT combination, the shipped image.
+# session_busy_test.go, bash_refuse_push_test.go). They run against the DEFAULT
+# combination, the shipped image.
 PATCH_TEST_PACKAGES: list[str] = [
     "./internal/agent/prompt/",
     "./internal/ui/model/",
     "./internal/ui/dialog/",
+    "./internal/agent/tools/",
 ]
 
 # Upstream tests in those packages that exercise a feature a DEFAULT patch removes, so they

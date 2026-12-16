@@ -154,7 +154,7 @@ patches apply in `client/entrypoint/03-build-crush.sh`.
   (`go build ./internal/app/` → exit 0), gofmt-clean, and `bash -n vendor-crush.sh`
   passes. PENDING (real machine): a full client-image rebuild + confirm `crush` starts
   with no egress to `data.charm.land` / `api.github.com` and the model still works.
-  Folds naturally into `verify-auto-allow-file-tools.md` (needs a rebuild anyway) and
+  Folds naturally into `verify-no-prompt-permissions.md` (needs a rebuild anyway) and
   `verify-vendored-airgap-rebuild.md` (exercises the vendored patch path). Not attempted
   here: the client image is ~22 GB and nested three-deep — real-machine territory per
   this repo's workflow.

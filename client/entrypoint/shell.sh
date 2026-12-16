@@ -36,6 +36,14 @@ if [ -n "$(ls -A "$HOME/.gnupg/private-keys-v1.d" 2>/dev/null)" ] || [ -s "$HOME
     exit 1
 fi
 
+# A second guard behind Crush's own refusal (the crush-refuse-git-push patch), for a push the
+# agent runs where Crush cannot see it, such as inside `bash -c`: git rewrites every push URL to
+# one that cannot connect. Fetch is unchanged. A remote with an explicit pushurl is not covered,
+# and the variables can be unset; the missing push credentials above are the hard stop.
+export GIT_CONFIG_COUNT=1
+export GIT_CONFIG_KEY_0=url.git-push-is-refused-in-this-container:.pushInsteadOf
+export GIT_CONFIG_VALUE_0=
+
 cd /work 2>/dev/null || cd /
 
 # Localhost-only mode (make LOCALHOST_ONLY=1): the container runs --network=none, so it has

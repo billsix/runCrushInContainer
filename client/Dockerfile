@@ -127,6 +127,7 @@ ARG GO_VERSION=1.27.5
 ARG GO_SHA256=174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
 ARG CRUSH_AT_IMPORT=0
 ARG CRUSH_SHELL_HISTORY=0
+ARG CRUSH_REFUSE_GIT_PUSH=1
 # DEBUG-only: 1 applies crush-context-debug.patch (per-source system-prompt token
 # breakdown logged to <data-dir>/logs/crush.log). Default 0; keep it 0 in shipped
 # images. See tasks/archive/2026/09/14/investigate-context-bloat-geometricalgebra.md.
@@ -169,6 +170,7 @@ RUN --mount=type=bind,source=entrypoint/03-build-crush.sh,target=/usr/local/bin/
     CRUSH_TAG="$CRUSH_TAG" CRUSH_VENDORED="$CRUSH_VENDORED" CRUSH_AT_IMPORT="$CRUSH_AT_IMPORT" \
     GO_VERSION="$GO_VERSION" GO_SHA256="$GO_SHA256" \
     CRUSH_SHELL_HISTORY="$CRUSH_SHELL_HISTORY" \
+    CRUSH_REFUSE_GIT_PUSH="$CRUSH_REFUSE_GIT_PUSH" \
     CRUSH_CONTEXT_DEBUG="$CRUSH_CONTEXT_DEBUG" \
     CRUSH_LSP_ASYNC="$CRUSH_LSP_ASYNC" \
     PATCH_OUT_UPDATE_CHECK="$PATCH_OUT_UPDATE_CHECK" \

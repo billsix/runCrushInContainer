@@ -185,12 +185,19 @@ lsp add sh --command bash-language-server --args start --filetypes sh --filetype
 lsp add glsl --command glsl_analyzer --filetypes glsl --filetypes vert --filetypes frag --filetypes comp \
     --root-markers .
 
-# --- Permissions: auto-allow file read/write, ask for everything else ---
-# The client is a throwaway container and the constant prompts for FILE ACCESS (read/write) are the
-# real pain — so auto-allow just the file tools. EVERYTHING ELSE stays on ask (Crush's default),
-# deliberately conservative: `bash`, network (`fetch`/`agentic_fetch`/`download`/`sourcegraph`), MCP
-# (`list_mcp_resources`/`read_mcp_resource`), the `lsp_*` tools, sub-agents (`agent`), etc. all still
-# prompt. `permissions allow` skips the prompt ONLY for the listed tools; unlisted and any
-# newly-added tools ask (fail-safe). Tool names are Crush's registry (internal/config allToolNames).
-# See the archived task auto-allow-local-file-tools.md.
+# --- Permissions: never prompt; refuse only `git push` ---
+# The container is the boundary (no internet, or full internet, chosen at launch), and the files
+# mounted into it may go anywhere, so Crush asks about nothing. It starts in yolo mode, which never
+# prompts and refuses the dangerous-command list; the list is emptied here, and the
+# crush-refuse-git-push patch refuses `git push` in every mode. Crush's built-in argument rules
+# (`dnf install`, `go install`, `pip install --user`, `npm install -g`, ...) are code, not
+# configuration, so yolo still refuses those; `crush -yy` (sysadmin) lifts them for a session.
+# The allow list covers the file tools for a session started with --normal. Record:
+# the archived crush-v1-permission-prompts-and-git-push.md task.
+option default-mode yolo
 permissions allow view edit multiedit write ls glob grep
+permissions unblock alias aria2c axel chrome curl curlie firefox http-prompt httpie links lynx nc \
+    safari scp ssh telnet w3m wget xh doas su sudo env eval nohup xargs apk apt apt-cache apt-get \
+    dnf dpkg emerge home-manager makepkg opkg pacman paru pkg pkg_add pkg_delete portage rpm yay \
+    yum zypper at batch chkconfig crontab fdisk mkfs mount parted service systemctl umount \
+    firewall-cmd ifconfig ip iptables netstat pfctl route ufw
