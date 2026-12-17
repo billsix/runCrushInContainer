@@ -192,6 +192,12 @@ as of 1.27), and adding a project helper package for them is not idiomatic Go. S
 - **Recursion** is for recursive data (trees, nested structures); Go has no tail calls,
   so a list is walked with a loop.
 
+### Modules — commit `go.sum`, download into a layer
+
+Commit `go.sum` beside `go.mod`. In a Dockerfile, `go mod download` in a committed
+layer, not under a cache mount: a cache mount is gone when the build ends, so gopls and
+`go build` in `make shell` would need the network.
+
 ### Naming
 
 - **Casing is mechanical (MixedCaps; exported starts upper-case)**; initialisms keep one
@@ -237,8 +243,10 @@ as of 1.27), and adding a project helper package for them is not idiomatic Go. S
   package's `_test.go` file, ending in an `// Output:` comment that `go test` compares
   against stdout (`// Unordered output:` for map iteration). `go doc` and pkg.go.dev
   show it on the function it names (`Example`, `ExampleF`, `ExampleT_M`, a lower-case
-  `_suffix` for several). An example without an output comment is only compiled, so
-  always write one.
+  `_suffix` for several). An unexported function's example is `Example_name`
+  (`Example_dvipngArgs` for `dvipngArgs`); `go vet` rejects `ExampleDvipngArgs`, which
+  names no exported identifier. An example without an output comment is only compiled,
+  so always write one.
 - **Go allows no test in the source file**: test code lives in `_test.go`, which a
   normal build excludes. The example file sits beside its source file (`render.go` →
   `render_test.go`), the nearest Go gets to an inline test.
@@ -266,18 +274,16 @@ fmt.Fprintf(
 
 ## What the billsEmacsConfigs example does today
 
-github.com/billsix/billsEmacsConfigs `go/main.go` (a pflag CLI, gofmt-only gate):
+github.com/billsix/billsEmacsConfigs `go/main.go` (a pflag CLI) with its example test
+`go/main_test.go`; the lint tools are pinned by `go/entrypoint/install-go-tools.sh`
+(staticcheck 2026.2.2, revive v1.17.1, exhaustive v0.18.0).
 
-- **Conforms:** gofmt-clean; no unused names; errors checked; a package comment and a
-  doc comment on `run`; full-word flag names.
-- **Needs changing:** every `:=` single-value binding (`expression`, `file`, `size`,
-  `expr`, `doc`, `dvipng`, …) becomes `var name Type = …`; `const template` gains
-  `string`; `run` returns an error instead of calling `os.Exit`, and `main` exits; `doc`
-  is used once and is inlined; the "mirrors the C original" comments move out of the
-  source; the doc comment on the package names the command (`// Texexptopng …`);
-  `format.sh` runs only `gofmt -w`, with no vet, staticcheck, revive, exhaustive or
-  `go test`, and no `revive.toml`; there are no `Example` tests (the argument building
-  for `dvipng` would be the first, once pulled out of `main`).
+- **Conforms:** every binding is `var name Type = …`; helpers return an `error` and only
+  `main` prints one and exits 1; `Example_dvipngArgs` with an `// Output:` comment tests
+  the argument building; the gate runs `gofmt -d`, `go vet`, staticcheck (`ST1003` on,
+  in `go/staticcheck.conf`), revive (`go/revive.toml`), `exhaustive -defrequire` and
+  `go test`, every step even after a failure; `go.sum` is committed and the module
+  download is in an image layer.
 
 ## Cross-links
 

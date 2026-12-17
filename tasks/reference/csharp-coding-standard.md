@@ -40,7 +40,17 @@ so `dotnet format` writes the explicit types for you.
   `<AnalysisLevel>latest-recommended</AnalysisLevel>` (the `CA` quality rules at the
   "recommended" level instead of the small default set). Pin the SDK in `global.json`
   and the target framework in `<TargetFramework>`, so an image with a newer SDK does not
-  change the rules silently.
+  change the rules silently. `global.json` names the SDK the image actually has
+  (`dotnet --version`) with `"rollForward": "latestPatch"`.
+
+- **An image that compiles the source before the format gate runs publishes with
+  `-p:EnforceCodeStyleInBuild=false`.** Otherwise a style finding `dotnet format` would
+  fix (a `var`) fails the image build, and `make format`, which needs the image, never
+  runs. The gate's own `dotnet build` still enforces style, and compiler and `CA`
+  warnings still fail the publish.
+
+- **A `dotnet tool` that targets an older major runtime than the image ships needs
+  `DOTNET_ROLL_FORWARD=Major`**; pinning its version cannot fix that.
 
 - **`.editorconfig` holds every style decision, in one place** — formatter and analyzers
   both read it, so they cannot disagree. The house settings:
@@ -243,27 +253,13 @@ part of the gate.)
 
 ## What the billsEmacsConfigs example does today
 
-github.com/billsix/billsEmacsConfigs `csharp/` (input to the follow-on task
-`tasks/apply-language-coding-standards.md` there; nothing here edits it):
-
-- **Conforms:** `<Nullable>enable</Nullable>`; `dotnet format` as the formatter via
-  `entrypoint/format.sh`; `using var` for the process; explicit `string?` on the first
-  local; one error message per failing tool.
-- **Needs changing:**
-  - Four `var` locals (`dvipng`, `psi`, `a`, `p`) become explicit types; add the
-    `.editorconfig` above and `dotnet format` does most of it.
-  - The `.csproj` lacks `TreatWarningsAsErrors`, `EnforceCodeStyleInBuild` and
-    `AnalysisLevel`, and there is no `global.json`.
-  - The image installs `dotnet-sdk-10.0` while the `.csproj` targets `net8.0` and the
-    example's `CLAUDE.md` says .NET 8: pick one.
-  - `Run` calls `Environment.Exit` from a helper; throw, and map to exit code 1 in
-    `Main`/`Execute`.
-  - `Process.Start(psi)!` uses `!` with no comment.
-  - Short names `o`, `a`, `p`, `psi` should be spelled out.
-  - The template is `+` concatenation; a raw string literal reads as the file it writes.
-  - `format.sh` rewrites but nothing verifies (`--verify-no-changes`), and the Makefile
-    `format` target passes `-it` to a batch run.
-  - No tests.
+github.com/billsix/billsEmacsConfigs `csharp/` conforms (2026-12-16): `net10.0` with
+`Nullable`, `TreatWarningsAsErrors`, `EnforceCodeStyleInBuild` and `AnalysisLevel`; the
+`.editorconfig` above; `global.json` pinning SDK 10.0.115; explicit types on every
+local; errors thrown as a `ToolFailedException` and mapped to exit code 1 in one place.
+The gate is `dotnet format` then `dotnet build`, and it passes offline. The image runs
+csharp-ls 0.11.0 under `DOTNET_ROLL_FORWARD=Major`, because every newer csharp-ls
+release fails to install. No tests yet.
 
 ## Cross-links
 

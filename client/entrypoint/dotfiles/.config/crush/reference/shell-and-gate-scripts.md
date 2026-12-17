@@ -53,7 +53,10 @@ exit $status
   last iteration's (this was gltron's flaw).
 - **Safe by shape, no change needed:** a single-command script (its exit *is* the gate),
   and `find … -print0 | xargs -0 tool` (xargs exits 123 if any invocation failed —
-  spimulator/texExpToPng's shape).
+  spimulator/texExpToPng's shape). A `find` failure is still lost, though, and
+  ShellCheck's `check-extra-masked-returns` (SC2312, which `shell-coding-standard.md`
+  enables) reports it; under that check, use `shopt -s globstar nullglob` and
+  `tool dir/**/*.ext` instead.
 - **When writing or reviewing ANY gate script, check the exit-code story first:** "if
   step 1 fails and the last step passes, what does `make` see?" And don't trust a green
   gate over an error-bearing scroll — the 2026-07-29 case printed both.

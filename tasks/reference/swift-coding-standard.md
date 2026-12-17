@@ -90,9 +90,13 @@ Tier (b) is mostly the house rules the language leaves to taste.
     allow_redundancy: false
   ```
 
-  Run `swiftlint lint --strict`. SwiftLint is a separate install (not in the toolchain);
-  the follow-on task decides per image. Without it, the rule is review discipline, as in
-  Rust.
+  Run `swiftlint lint --strict`. SwiftLint is a separate install: the release's
+  `swiftlint_linux_amd64.zip` holds a statically linked `swiftlint-static`, installed
+  pinned by version and SHA-256 from a bind-mounted install script (`unzip` needed).
+  `swiftlint-static` cannot load SourceKit, so the rules that need it (for example
+  `statement_position`) are skipped with a warning; the run still passes. Its default
+  `identifier_name` rule (names of 3 to 40 characters) suits the spelled-out-names rule.
+  Without SwiftLint, the annotation rule is review discipline, as in Rust.
 
 - **Suppress narrowly with the reason at the site**:
   `// swiftlint:disable:next explicit_type_interface — result-builder body` or
@@ -168,10 +172,11 @@ declare at the point of use, nest and shadow"); the reasons are
    `ArgumentParser` command), or when it is a dispatch arm. Do neither when it would
    only reshape control flow: `guard` and a labelled `do` block give early exits without
    a function.
-5. **Shadow deliberately.** Swift lets an inner name hide an outer one; `if let file`
-   (the Swift 5.7 shorthand for `if let file = file`) is the idiom, rebinding the
-   optional to its unwrapped value. Never reuse a name for an unrelated value. No
-   first-party lint reports shadowing, so this is a review rule.
+5. **Shadow deliberately.** Swift lets an inner name hide an outer one:
+   `if let file: String = file` rebinds the optional to its unwrapped value under the
+   same name. The Swift 5.7 shorthand `if let file` cannot carry a type, so the house
+   rule writes the long form. Never reuse a name for an unrelated value. No first-party
+   lint reports shadowing, so this is a review rule.
 
 ### Total dispatch — exhaustive `switch`, written default only where it adds safety
 
@@ -214,7 +219,10 @@ name (a `CodingKeys` value, a CLI flag, a protocol requirement) wins
 
 - **`throws` for a failure with several causes; an `Optional` return for a single,
   obvious failure or an expected absence** (Google). Swift 6 typed throws
-  (`throws(ParseError)`) when the caller must switch on the error.
+  (`throws(ParseError)`) when the caller must switch on the error. Inside a `do` whose
+  body calls only `throws(E)` functions, the `catch` is already typed `E`: write
+  `catch { error.… }`. `catch let x as E` is an always-true cast, a warning that
+  `-warnings-as-errors` makes an error.
 - **`precondition`/`fatalError("why")` for a programmer error**, never for input.
 - **A command-line program turns errors into an exit status in one place** — the `run()`
   of an `ArgumentParser` command throws `ExitCode(1)` or a `ValidationError`; a helper
@@ -248,24 +256,12 @@ and dictionary literals.
 
 ## What the billsEmacsConfigs example does today
 
-github.com/billsix/billsEmacsConfigs `swift/` (input to the follow-on task
-`tasks/apply-language-coding-standards.md` there; nothing here edits it):
-
-- **Conforms:** stored properties are typed; `if let` unwrapping; errors leave `run()`
-  as `ExitCode(1)`; a thin, one-target package; swift-format as the formatter.
-- **Needs changing:**
-  - Untyped locals: `var expression`, `let doc`, `var dvipng`, `let p`.
-  - `expression!` force-unwraps with no comment; a `guard let` after the
-    `--exp`/`--file` check removes it.
-  - `exec` calls `TexExpToPng.exit` from a helper; throw instead.
-  - Several `@Option` lines exceed 100 columns, so swift-format will rewrap them.
-  - `if let file = file` can use the shorthand; the name `p` should be spelled out.
-  - `format.sh` prints "skipping" when swift-format is absent, and nothing runs
-    `swift format lint --strict`.
-  - There is no `.swift-format` or `.swiftlint.yml`.
-  - `swift-tools-version:5.9` keeps Swift 5 language mode on a 6.1.2 toolchain.
-  - The Makefile `format` target passes `-it` to a batch run.
-  - No tests, and no library target to test.
+github.com/billsix/billsEmacsConfigs `swift/` conforms (2026-12-16): swift-tools 6.1,
+swift-argument-parser pinned exact at 1.8.2 with `Package.resolved` committed,
+`-warnings-as-errors`, every binding typed, and a gate of swift-format (its full
+`.swift-format`, dumped from the image's toolchain) and SwiftLint 0.65.1 with
+`explicit_type_interface`. The two-letter names became `background` and `foreground`;
+the `--bg`/`--fg` flags keep their spelling. There is still no library target to test.
 
 ## Cross-links
 

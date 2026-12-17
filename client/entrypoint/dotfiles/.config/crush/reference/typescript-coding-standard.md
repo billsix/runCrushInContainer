@@ -106,6 +106,11 @@ For a project that must stay on Node and npm (a bundler, a published npm package
 - **prettier** formats (`prettier --check` in the gate).
 - **Install safely:** `npm ci --ignore-scripts` from a committed `package-lock.json`,
   baked into the image (the JavaScript guide, "Fallback (npm)").
+- **ESM:** `verbatimModuleSyntax` rejects `import` syntax in a CommonJS module, so a
+  Node project on this path sets `"type": "module"` with `"module"` and
+  `"moduleResolution"` both `"nodenext"`. commander 13 and later is ESM-only anyway.
+- **Pin `typescript` inside typescript-eslint's peer range**, not to npm's `latest` tag:
+  typescript-eslint 8.76.0 accepts `>=4.8.4 <6.1.0` while `latest` is 7.x.
 
 Suppress one line with `// @ts-expect-error <reason>` or
 `// deno-lint-ignore <rule> -- <reason>` (ESLint:
@@ -271,33 +276,12 @@ not fit into one argument per line.
 
 ## What the billsEmacsConfigs example does today
 
-github.com/billsix/billsEmacsConfigs `typescript/` (input to the follow-on task
-`tasks/apply-language-coding-standards.md` there; nothing here edits it):
-
-- **Conforms:** `"strict": true` in `tsconfig.json`; typed `run` signature with a
-  `: void` return; one typed local (`expression`); `const` throughout except where
-  reassigned; errors reported once per failing tool.
-- **Needs changing:**
-  - **The toolchain.** npm + `tsc` + prettier through `npx`, with caret ranges and no
-    committed lockfile, so each image build may resolve different versions. Two ways to
-    reconcile with the house Deno gate:
-    - **(preferred) move to Deno:** `deno.json` above with `commander` as a pinned
-      `npm:` import, `node:` builtins as they are, `deno check`/`lint`/`fmt`/`test` as
-      the gate, `deno run --allow-read --allow-write --allow-run src/main.ts` (or
-      `deno compile`) instead of a `tsc` build, and no `node_modules`, `package.json` or
-      prettier;
-    - **(fallback) stay on Node:** commit `package-lock.json`, install with
-      `npm ci --ignore-scripts`, pin exact versions, and add typescript-eslint.
-  - `program.opts()` returns an untyped bag, so `opts.exp`, `opts.file` and the rest are
-    effectively `any`; declare an `Options` interface and use `program.opts<Options>()`.
-  - Untyped locals: `program`, `opts`, `result`, `dvipng`.
-  - `expression!` asserts with no comment.
-  - The `dvipng` array is mutated by three `push` calls; build it as one expression.
-  - The main flow runs at module top level; put it in a `main()` so a test can import
-    the module, and keep `process.exit` out of `run`.
-  - `format.sh` rewrites but nothing verifies (`--check`), and the Makefile `format`
-    target passes `-it` to a batch run.
-  - No tests.
+github.com/billsix/billsEmacsConfigs `typescript/` follows the npm fallback
+(2026-12-16): ESM with `nodenext`, exact pins (typescript 5.9.3, eslint 10.17.0,
+typescript-eslint 8.76.0) in a committed `package-lock.json` installed with
+`npm ci --ignore-scripts`, an `Options` interface for `program.opts<Options>()`, every
+local typed, the flow in `main()`, and a gate of prettier, `tsc --noEmit` and ESLint.
+Moving it to Deno, the house default, is still open. No tests yet.
 
 ## Cross-links
 
