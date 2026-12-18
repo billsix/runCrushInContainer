@@ -255,6 +255,8 @@ Copy it from Craft's `entrypoint/dotfiles/.emacs.d/preferences.el`. What it sets
 - eglot for **emacs-lisp only**, with the comment explaining the one-client rule.
 - `global-company-mode` with `company-idle-delay 0` and
   `company-minimum-prefix-length 1`.
+- `which-key-mode`: after a prefix key (`C-x`, `C-c @`, ...), a pause lists the keys
+  that can follow. The package is built into Emacs 31; no config vendors MELPA's copy.
 
 The Python projects' variant also binds `C-c C-SPC` to `company-complete`.
 
