@@ -133,21 +133,50 @@ go-ahead, per point 2 above.
 - **Inner image store is ephemeral** — pulled/built images don't survive the session;
   expect re-pulls. (Disk-backed dir by default since 2026-09-27; RAM tmpfs is opt-in via
   `NESTED_PODMAN_STORE=tmpfs`.)
-- **Manage inner images by RAM pressure only in the opt-in tmpfs mode.** With the
-  default on-disk store this juggling is mostly moot (disk is plentiful). In
-  `NESTED_PODMAN_STORE=tmpfs` mode the store is a small **RAM-backed** tmpfs
-  (`/var/lib/containers`, sized by `NESTED_PODMAN_TMPFS_SIZE`, **default 8g**), so every
-  pulled/built image costs real memory. **Don't** `rmi` an image the moment you're done
-  with it — keeping it avoids an expensive rebuild if you need it again this session.
-  Instead, **before building or pulling a new image**, estimate its size (a
-  Fedora/full-toolchain image is multiple GB; a slim base is hundreds of MB) and check
-  headroom with `df -h /var/lib/containers`. Only if there isn't enough room, **evict**
-  — `podman rmi` an existing image that seems unlikely to be needed again soon (and
+- **Manage inner images by RAM pressure in the opt-in tmpfs mode** (for the default
+  on-disk store, see the next item). In `NESTED_PODMAN_STORE=tmpfs` mode the store is a
+  small **RAM-backed** tmpfs (`/var/lib/containers`, sized by
+  `NESTED_PODMAN_TMPFS_SIZE`, **default 8g**), so every pulled/built image costs real
+  memory. **Don't** `rmi` an image the moment you're done with it — keeping it avoids an
+  expensive rebuild if you need it again this session. Instead, **before building or
+  pulling a new image**, estimate its size (a Fedora/full-toolchain image is multiple
+  GB; a slim base is hundreds of MB) and check headroom with
+  `df -h /var/lib/containers`. Only if there isn't enough room, **evict** — `podman rmi`
+  an existing image that seems unlikely to be needed again soon (and
   `podman image prune -f` for dangling layers) to make space. (`--rm` removes the
   *container*; the *image* persists until you `rmi` it.) The goal is fewest rebuilds
   within the RAM budget, not a clean store. Also: when validating in a throwaway image,
   install the baseline tools your check depends on first — a minimal base (e.g.
   `ubuntu:24.04`) ships no `python3`, which can make a check *silently pass*.
+- **Manage inner images by disk headroom in the default on-disk mode**, by the same
+  logic. The store shares its disk (`NESTED_PODMAN_STORE_BASE`) with whatever else is on
+  it, so "disk is plentiful" is an assumption to check, not a fact.
+  - **Before a large build or a `make ci-local`**, run `df -h /var/lib/containers` and
+    compare it with the largest image the run will make
+    (`podman images --format '{{.Size}} {{.Repository}}'` shows the last one built).
+    Saving an image needs more free space than the image's size: the layer is written to
+    a temporary file and then copied into the store.
+  - **Keep images while there is room**; a rebuild costs more than the space.
+  - **Only if there isn't enough room, evict, and first the images this session built.**
+    They are the writable ones created after the session started
+    (`podman images -a --format '{{.ID}} {{.CreatedAt}} {{.Repository}} ro={{.ReadOnly}}'`,
+    `ro=false`); confirm each against the build log before removing it, and remove by id
+    (`podman rmi <id> …`), never `podman image prune -a` or `podman system prune`, which
+    would also take images another session or the maintainer is using.
+  - **A no-cache build leaves the previous image behind, untagged.** `make ci-local`
+    builds the project's image once per CI job, so each job after the first strands a
+    full-size image. Remove those between jobs or before the largest one.
+  - **Images this session did not build are the maintainer's to remove.** `ro=true`
+    images are the host's store, mounted read-only. If the session's own images are not
+    enough, report the shortfall and stop.
+  - **A build that fails with `no space left on device` at `COMMIT` did not fail on the
+    project.** Free space and re-run that job alone
+    (`python3 tools/ci_local.py --only <file>:<job>`); if it still does not fit, run the
+    job's command against an existing image and report the fresh build as unverified.
+  - Incident (William Emerison Six <billsix@gmail.com>, 2026-12-17): a geometricalgebra
+    `make ci-local` passed four jobs and failed the Lean job twice at `COMMIT`, the
+    second time with 34 GB free for a 17 GB image; no headroom check was made first, and
+    the four earlier jobs had each left a 3.75 GB image.
 - **Storage is native kernel overlay**;
   `podman info --format '{{index .Store.GraphStatus "Native Overlay Diff"}}'` reports
   `true` (see "Storage speed").
