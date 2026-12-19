@@ -9,7 +9,7 @@ tunnel to the Mac (blocking until it is up), starts the container with your proj
 
 ```sh
 # [MAC]    serve a model (leave it running)
-cd server && make serve                                    # Muse Glimmer on 127.0.0.1:8080 (MODEL=gemma etc. for the others)
+cd server && make serve                                    # Muse Glimmer 1.5 on 127.0.0.1:8087 (MODEL=gemma etc. for the others)
 
 # [LINUX]  from the project you want Crush to work on — pick one:
 cd /path/to/your/project
@@ -77,14 +77,14 @@ pulled/served/offered is gated by **`MODEL_COUNTRIES`** — a country allowlist,
 
 | `make serve MODEL=` | model | org / country | GGUF | port |
 | -- | -- | -- | -- | -- |
-| `glimmer` (default) | [Muse Glimmer 30B](https://huggingface.co/blog/muse-glimmer), agentic coding model | Meta / 🇺🇸 US | Q4_K_M, ~16.8 GB | `8080` |
+| `glimmer` | [Muse Glimmer 30B](https://huggingface.co/blog/muse-glimmer), agentic coding model | Meta / 🇺🇸 US | Q4_K_M, ~16.8 GB | `8080` |
 | `gemma` | [Gemma 4 26B-A4B](https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf), MoE (3.8B active) | Google / 🇺🇸 US | official QAT Q4_0, ~14.4 GB | `8081` |
 | `granite` | [Granite 34B Code Instruct](https://huggingface.co/ibm-granite/granite-34b-code-instruct-8k-GGUF) | IBM / 🇺🇸 US | Q4_K_M, ~21.4 GB | `8082` |
 | `devstral` | [Devstral Small 2507](https://huggingface.co/mistralai/Devstral-Small-2507_gguf), agentic coder | Mistral / 🇫🇷 FR | Q4_K_M, ~14.3 GB | `8083` |
 | `qwen` | [Qwen3-Coder 30B-A3B](https://huggingface.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF), MoE (~3.3B active) | Alibaba / 🇨🇳 CN | Q4_K_M, ~18.6 GB | `8084` |
 | `inkling` | [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini), looped MoE (3.4B active), text+image in | Thinking Machines Lab / 🇺🇸 US | Unsloth UD-Q4_K_M, ~16.6 GB | `8085` |
 | `qwen4` | [Qwen 4 35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B), MoE (3B active), text+image+video in | Alibaba / 🇨🇳 CN | AtomicChat AD-Q4-Quality, 2 shards, ~35.9 GB (~23.6 GB on the GPU) | `8086` |
-| `glimmer15` | [Muse Glimmer 1.5 30B](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF), agentic coding model, text+image+video in (served text-only) | Meta / 🇺🇸 US | Meta's INT4 weights as Q4_K, ~15.7 GB | `8087` |
+| `glimmer15` (default) | [Muse Glimmer 1.5 30B](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF), agentic coding model, text+image+video in (served text-only) | Meta / 🇺🇸 US | Meta's INT4 weights as Q4_K, ~15.7 GB | `8087` |
 
 Any one fits a 36 GB Mac with room for a 64k context (the two Glimmers serve 128k: their
 KV cache is small); **serve one at a time** (several at once won't fit).
@@ -127,7 +127,7 @@ make deps      # check the prerequisites above (Xcode CLT + cmake) are installed
 make llama     # clone + build llama.cpp for Metal, pinned to a known-good tag
 make pull      # download the ACTIVE models' GGUFs (default US: glimmer+gemma+granite+inkling+glimmer15, ~88 GB) into ./models
 make checksums-refresh    # pin MD5+SHA-256+BLAKE2b for the downloaded GGUFs -> models.CHECKSUMS
-make serve                # verify checksum, then start llama-server for Muse Glimmer on :8080 (OpenAI /v1) ...
+make serve                # verify checksum, then start llama-server for Muse Glimmer 1.5 on :8087 (OpenAI /v1) ...
 make serve MODEL=gemma    # ... or Gemma 4 on :8081 -- one at a time on a 36 GB Mac
 make probe [MODEL=gemma]  # (in another terminal) does it ANSWER? -- lists the model alias + live context size
 make smoke [MODEL=gemma]  # (in another terminal) does it GENERATE? -- one chat round-trip that must reply "OK"
@@ -214,7 +214,7 @@ on the port of the model you `make serve`d means you're wired end-to-end (8080 g
 glimmer15):
 
 ```sh
-curl -s http://127.0.0.1:8080/v1/models     # Muse Glimmer  -> {"data":[{"id":"muse-glimmer",...
+curl -s http://127.0.0.1:8087/v1/models     # Glimmer 1.5   -> {"data":[{"id":"muse-glimmer-1-5",...
 curl -s http://127.0.0.1:8081/v1/models     # Gemma 4       -> {"data":[{"id":"gemma-4",...
 ```
 

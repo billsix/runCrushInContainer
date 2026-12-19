@@ -22,14 +22,14 @@ The set as of 2026-12-19 — **all Apache-2.0 weights** (see the OSI policy belo
 
 | MODEL= | HF repo | country | port | weights license |
 | -- | -- | -- | -- | -- |
-| glimmer (default) | meta-models/Muse-Glimmer-30B-GGUF | US | 8080 | Apache-2.0 (Meta) |
+| glimmer | meta-models/Muse-Glimmer-30B-GGUF | US | 8080 | Apache-2.0 (Meta) |
 | gemma | google/gemma-4-26B-A4B-it-qat-q4_0-gguf | US | 8081 | Apache-2.0 (Gemma 4 only; 1–3 are NOT OSI) |
 | granite | ibm-granite/granite-34b-code-instruct-8k-GGUF | US | 8082 | Apache-2.0 (IBM) |
 | devstral | mistralai/Devstral-Small-2507_gguf | FR | 8083 | Apache-2.0 (Mistral) |
 | qwen | unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF | CN | 8084 | Apache-2.0 (Qwen upstream + unsloth GGUF) |
 | inkling | unsloth/Inkling-2-Mini-GGUF | US | 8085 | Apache-2.0 (Thinking Machines Lab), plus a separate Model AUP |
 | qwen4 | AtomicChat/Qwen4-35B-A3B-GGUF | CN | 8086 | Apache-2.0 (Qwen upstream + AtomicChat GGUF) |
-| glimmer15 | meta-models/Muse-Glimmer-1.5-30B-GGUF | US | 8087 | Apache-2.0 (Meta), plus a separate Usage Policy |
+| glimmer15 (default since 2026-12-19) | meta-models/Muse-Glimmer-1.5-30B-GGUF | US | 8087 | Apache-2.0 (Meta), plus a separate Usage Policy |
 
 Ports are sequential and **fixed** (the first five US, then FR, then CN; Inkling, added
 2026-12-02, took the next free port, 8085, rather than renumbering the others, and Qwen
@@ -74,9 +74,10 @@ glimmer+gemma+granite+inkling+glimmer15; `US,FR` → + devstral; `ALL` → all e
 coders are non-US (Qwen/Devstral), so peak coding uses `US,FR` or `ALL`.
 
 > **Known gap (see the follow-up task):** the opt-in `MODEL_FILES` extras-download loop
-> uses the selected `MODEL=` (glimmer by default), **not** `ACTIVE_MODELS`, so it is NOT
-> country-gated — a country filter can be bypassed for *extra* files. The default path
-> (empty `MODEL_FILES`) is unaffected.
+> uses the selected `MODEL=` (glimmer15 by default; `FULL=1 ./vendor.sh` passes
+> `MODEL=glimmer`), **not** `ACTIVE_MODELS`, so it is NOT country-gated — a country
+> filter can be bypassed for *extra* files. The default path (empty `MODEL_FILES`) is
+> unaffected.
 
 ## Checksum integrity (`server/tools/checksum.py` + `server/models.CHECKSUMS`)
 
