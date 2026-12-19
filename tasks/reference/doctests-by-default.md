@@ -1,4 +1,4 @@
-# Doctests by default (Python, Rust and C++)
+# Doctests by default (Python, Rust, Haskell and C++)
 
 > **SHARED doc.** Canonical copy: github.com/billsix/runClaudeInContainer
 > `tasks/reference/doctests-by-default.md`; kept **byte-identical** in the
@@ -151,6 +151,26 @@ migrate only the subset that has a single home, and leave the regression.
 - Show the `use` lines an example needs, or hide pure setup with a leading `#` on the
   line.
 
+## Haskell
+
+- **Wiring:** the `doctest` program (github.com/sol/doctest; Fedora `ghc-doctest-devel`)
+  runs every `>>>` example in a Haddock comment. On a plain-`ghc` project the gate is
+  `doctest -isrc src/*.hs`; on a Cabal one, `cabal build` and then
+  `cabal repl --with-compiler=doctest`. Put it in a script the test target runs; it
+  exits 1 when an example fails.
+- **It reaches more than the Python and Rust runners do:** an example calls private
+  functions, because it is typed into GHCi with the module loaded (a Rust doc test sees
+  `pub` items only), and standard error and direct writes to the file descriptors are
+  part of the expected output (neither of the other two captures them). So "it prints"
+  and "it is private" are not reasons for a plain test in Haskell.
+- **Shared setup is the module's `-- $setup` chunk**, run before each comment's
+  examples; an extension an example needs is turned on there with `:seti`, since the
+  module's `LANGUAGE` pragmas do not reach GHCi.
+- **A blank comment line (`--`) follows a `:{ ... :}` block and its output**, or the
+  next examples are read as that output and the block fails.
+- The style rules (typed bindings, what not to write as an example) are in
+  `haskell-coding-standard.md`, "Runnable examples".
+
 ## C++
 
 C++ has no built-in doctest, but the **`doctest` framework** (github.com/doctest/doctest
@@ -209,3 +229,8 @@ lessons above.
   the inverse `__main__` guard (an import-time `sys.exit`) and the exclusion-list
   `testpaths` above; factory-built attributes have no doctest home; a rounded doctest
   retires a tolerance test.
+- **spimulator** (github.com/billsix/spimulator, 2026-12-19) — its three engine ports
+  (Python, Rust, Haskell) each got a comment and an example on every item where one was
+  feasible. The Haskell port is the source of the `## Haskell` section above: 1,166
+  examples in a plain-`ghc` program, with no plain tests added, because `doctest`
+  reaches private functions and captures printed output.

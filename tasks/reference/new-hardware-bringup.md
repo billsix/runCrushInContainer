@@ -13,13 +13,13 @@ wires it into the README is `tasks/new-hardware-bringup-runbook.md`. Commands ar
 | Target | What it does | What a pass proves | What it cannot tell you |
 | -- | -- | -- | -- |
 | `make probe` `[ANY]` | `curl http://127.0.0.1:$PORT/v1/models` | the server process is up, the port is right, the model **alias** the client expects is what it reports (`muse-glimmer` on 8080, `gemma-4` on 8081), and the live `meta.n_ctx` | that it can generate at all |
-| `make smoke` `[ANY]` | one `/v1/chat/completions` asking for the word `OK`, `max_tokens 16` | the model loaded fully and **generates** — weights, KV cache and the Metal/CUDA path all work | speed, or that a real context fits |
+| `make smoke` `[ANY]` | one `/v1/chat/completions` asking for the word `OK`, `max_tokens 256` | the model loaded fully and **generates** — weights, KV cache and the Metal/CUDA path all work | speed, or that a real context fits |
 
 Run them in this order, every time, on every new box: `probe` first (cheap, catches
 wrong port/alias/tunnel), then `smoke` (catches a model that lists but cannot run — an
 over-committed KV cache fails *here*, not at `probe`). Both take `MODEL=<m>` (default
 `glimmer`; the port follows the model — 8080 glimmer, 8081 gemma, 8082 granite, 8083
-devstral, 8084 qwen, 8085 inkling, 8086 qwen4).
+devstral, 8084 qwen, 8085 inkling, 8086 qwen4, 8087 glimmer15).
 
 ## 1. The bring-up sequence
 
@@ -38,7 +38,7 @@ waits for it, and drops you in the container, where
 `curl http://127.0.0.1:<port>/v1/models` is the `probe` through the tunnel
 (`tasks/reference/client-network-modes-and-launchers.md`). By hand, the tunnel is one
 command even for several models —
-`ssh -N -L 8080:127.0.0.1:8080 … -L 8086:127.0.0.1:8086 you@mac-studio` (one `-L` per
+`ssh -N -L 8080:127.0.0.1:8080 … -L 8087:127.0.0.1:8087 you@mac-studio` (one `-L` per
 port; an unserved port's forward is harmless).
 
 Then read the **`llama-server` log** from `make serve` — three lines decide everything
@@ -61,8 +61,8 @@ GPU-accessible memory on Apple Silicon.
    fit: drop to a smaller quant rather than partial offload (CPU layers make a coding
    agent unusably slow).
 3. **`CTX`** (context window) — the lever that trades RAM for room to work. It defaults
-   to the model row's `MODEL_CTX_<m>` (Glimmer 131072, the others 65536). Size it from
-   the GGUF header before serving:
+   to the model row's `MODEL_CTX_<m>` (the two Glimmers 131072, the others 65536). Size
+   it from the GGUF header before serving:
    `python3 tools/gguf_header.py models/<file>.gguf --ctx <sizes>` prints the KV cost
    per context (`tasks/reference/llama-server-memory-and-flags.md` §1). On the 36 GB Mac
    Studio, Glimmer Q4_K_M at 131072 is estimated at ~20 GB in all, under macOS's default

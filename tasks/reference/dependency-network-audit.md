@@ -621,7 +621,7 @@ insertion, which mis-placed re-added import lines until fixed on 2026-08-29). Ap
 
 At the audited tag, with the recommended defaults applied and the standing config
 (`option default-providers false`, `CRUSH_DISABLE_METRICS=1`, `DO_NOT_TRACK=1`,
-providers pointed at the loopback ports `127.0.0.1:8080`–`8086`):
+providers pointed at the loopback ports `127.0.0.1:8080`–`8087`):
 
 - **Unsolicited egress: zero.** The only unsolicited path in the entire module tree —
   PostHog → `data.charm.land/batch/` — is triple-killed (env, config, D4 patch); the

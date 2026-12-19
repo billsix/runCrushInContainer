@@ -18,7 +18,7 @@ llama-server reports at `/v1/models`, and the crushrc provider id), `MODEL_PORT_
 (fixed), **`MODEL_COUNTRY_<m>`** (ISO-3166 alpha-2), and `MODEL_SHARDS_<m>` (a split
 GGUF's shard 2 onward: `-m` gets shard 1, which `MODEL_FILE_<m>` names, and llama.cpp
 finds the rest beside it; `pull` fetches the shards and the checksum targets pin them).
-The set as of 2026-12-09 — **all Apache-2.0 weights** (see the OSI policy below):
+The set as of 2026-12-19 — **all Apache-2.0 weights** (see the OSI policy below):
 
 | MODEL= | HF repo | country | port | weights license |
 | -- | -- | -- | -- | -- |
@@ -29,13 +29,15 @@ The set as of 2026-12-09 — **all Apache-2.0 weights** (see the OSI policy belo
 | qwen | unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF | CN | 8084 | Apache-2.0 (Qwen upstream + unsloth GGUF) |
 | inkling | unsloth/Inkling-2-Mini-GGUF | US | 8085 | Apache-2.0 (Thinking Machines Lab), plus a separate Model AUP |
 | qwen4 | AtomicChat/Qwen4-35B-A3B-GGUF | CN | 8086 | Apache-2.0 (Qwen upstream + AtomicChat GGUF) |
+| glimmer15 | meta-models/Muse-Glimmer-1.5-30B-GGUF | US | 8087 | Apache-2.0 (Meta), plus a separate Usage Policy |
 
 Ports are sequential and **fixed** (the first five US, then FR, then CN; Inkling, added
 2026-12-02, took the next free port, 8085, rather than renumbering the others, and Qwen
-4, added 2026-12-09, took 8086 the same way); keep the port/alias tables in
-`server/Makefile`, `client/entrypoint/crushrc`, and `client/entrypoint/shell.sh` in sync
-(their comments say so). Each GGUF is ~Q4 and fits the 36 GB Mac **one at a time** (not
-concurrently). DeepSeek-Coder is deliberately absent — see the OSI policy.
+4, added 2026-12-09, took 8086 the same way, and Muse Glimmer 1.5, added 2026-12-19,
+took 8087); keep the port/alias tables in `server/Makefile`,
+`client/entrypoint/crushrc`, and `client/entrypoint/shell.sh` in sync (their comments
+say so). Each GGUF is ~Q4 and fits the 36 GB Mac **one at a time** (not concurrently).
+DeepSeek-Coder is deliberately absent — see the OSI policy.
 
 ## The OSI-only policy (a hard selection rule)
 
@@ -54,7 +56,10 @@ Apache-2.0 (its card and Hugging Face metadata); Thinking Machines also publishe
 Model Acceptable Use Policy, a separate document that binds by use. The maintainer asked
 whether the weights are Apache-2.0 and, on confirmation, admitted it. The DeepSeek and
 Llama licenses differ: their use restrictions are written into the weights license
-itself. Record: `tasks/archive/2026/12/02/add-inkling-2-mini-model.md`.
+itself. Record: `tasks/archive/2026/12/02/add-inkling-2-mini-model.md`. Muse Glimmer 1.5
+was admitted by the same rule on 2026-12-19: its `LICENSE` is the unmodified Apache-2.0
+text and its restrictions are in a separate `USAGE_POLICY.md`
+(`tasks/reference/muse-glimmer-1-5.md`, "Licence and usage policy").
 
 ## The country gate — `MODEL_COUNTRIES`
 
@@ -64,9 +69,9 @@ disables the filter. It derives `ACTIVE_MODELS` = the models whose `MODEL_COUNTR
 is in the allowlist, and **gates pull, vendor, serve, and offer together**:
 `pull`/`vendor`/`checksums` walk `ACTIVE_MODELS`; `serve`/`serve-mlx` refuse a `MODEL=`
 outside it (exit nonzero with a clear message). Examples: unset/`US` →
-glimmer+gemma+granite+inkling; `US,FR` → + devstral; `ALL` → all seven; `China` → qwen
-and qwen4. The default `US` is the safe baseline; the strongest *agentic* coders are
-non-US (Qwen/Devstral), so peak coding uses `US,FR` or `ALL`.
+glimmer+gemma+granite+inkling+glimmer15; `US,FR` → + devstral; `ALL` → all eight;
+`China` → qwen and qwen4. The default `US` is the safe baseline; the strongest *agentic*
+coders are non-US (Qwen/Devstral), so peak coding uses `US,FR` or `ALL`.
 
 > **Known gap (see the follow-up task):** the opt-in `MODEL_FILES` extras-download loop
 > uses the selected `MODEL=` (glimmer by default), **not** `ACTIVE_MODELS`, so it is NOT
