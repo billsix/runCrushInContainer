@@ -7,9 +7,9 @@
 #  NOT in a container.  Builds llama.cpp for Metal, pulls the model GGUFs from
 #  Hugging Face, and serves an OpenAI-compatible endpoint on loopback.
 #
-#  SEVEN models, ONE way to run each: `MODEL=<m>` where <m> is glimmer (default),
-#  gemma, granite, devstral, qwen, inkling or qwen4.  Each has a FIXED, non-configurable
-#  port (8080..8086) so the client discovers whichever is live -- see the table below.
+#  EIGHT models, ONE way to run each: `MODEL=<m>` where <m> is glimmer (default),
+#  gemma, granite, devstral, qwen, inkling, qwen4 or glimmer15.  Each has a FIXED, non-configurable
+#  port (8080..8087) so the client discovers whichever is live -- see the table below.
 #
 #  Which models are pulled/served/offered is gated by MODEL_COUNTRIES, a country
 #  allowlist (default `US`; override `US,FR` or `ALL`).  See the MODEL_COUNTRIES block.
@@ -20,12 +20,12 @@
 #    make pull               download the ACTIVE models' GGUFs from Hugging Face (portable: needs only python3)
 #    make checksums-refresh  compute the MD5+SHA-256+BLAKE2b manifest for the downloaded GGUFs
 #    make serve MODEL=<m>    [MAC] verify the model's checksum, then run llama-server on 127.0.0.1:<its port> (OpenAI /v1)
-#    make serve DRAFT=1      [MAC] the same, plus speculative decoding with the model's drafter (Glimmer only)
+#    make serve DRAFT=1      [MAC] the same, plus speculative decoding with the model's drafter (glimmer and glimmer15)
 #    make serve-mlx          [MAC] run the MLX backend instead (Glimmer only; often faster on Apple Silicon)
 #    make probe MODEL=<m>    curl that model's server to confirm it answers
 #    make smoke MODEL=<m>    one chat round-trip -- confirms it GENERATES
 #
-#  "ACTIVE" = the models whose country is in MODEL_COUNTRIES (default US -> glimmer, gemma, granite, inkling).
+#  "ACTIVE" = the models whose country is in MODEL_COUNTRIES (default US -> glimmer, gemma, granite, inkling, glimmer15).
 #  Only `deps`, `llama`, `serve`, `serve-mlx` require macOS/Metal.  `pull`, `checksums-*` and the
 #  venv `pull` uses are plain python3 and run anywhere (handy for testing the download).
 # ============================================================================
@@ -48,6 +48,9 @@
 # 35B-A3B: its `model: qwen4` support (#33626) first shipped in b12969, the Atomic Chat guide
 # asks for b12973 or newer, and v1.1.1 is 4 commits past b12973 with notes that say it adds
 # Qwen4-35B-A3B (tasks/archive/2026/12/09/add-qwen4-35b-model.md).  Not yet built on the Mac.
+# Muse Glimmer 1.5 (glimmer15) serves text and its DFlash-2 drafter at v1.1.1; its vision
+# projector needs b13468 or later (PR #35153), which no non-pre-release has as of 2026-12-19,
+# and this file loads no projector (tasks/reference/muse-glimmer-1-5.md).
 LLAMACPP_TAG  ?= v1.1.1
 LLAMACPP_REPO ?= https://github.com/ggml-org/llama.cpp
 LLAMACPP_DIR  ?= ./llama.cpp
@@ -101,7 +104,14 @@ SERVER_BIN    ?= $(LLAMACPP_DIR)/build/bin/llama-server
 #           pages shard 2, the n-gram table, from disk), Apache-2.0.  CN.  Qwen publishes no
 #           GGUF.  Sampling is Qwen's thinking-mode set, from the Atomic Chat guide.  Needs
 #           llama.cpp >= b12973.  CTX=131072 is the guide's 36 GB figure; 65536 until a Mac run.
-MODELS := glimmer gemma granite devstral qwen inkling qwen4
+# glimmer15: Meta's Muse Glimmer 1.5 30B (dense, 29.6B; text, image and video in), the one text
+#           GGUF Meta publishes: its quantization-aware-trained INT4 weights stored as Q4_K
+#           (~15.7 GB), Apache-2.0 weights with a separate Usage Policy beside them.  US.  Same
+#           architecture and KV-cache cost as glimmer, so 131072 context is ~18.5 GB in all;
+#           the model is trained to 1048576 (CTX=262144 is ~20.3 GB).  Meta's sampling, and the
+#           DFlash-2 drafter (1.9 GB) for DRAFT=1.  The mmproj vision file is not pulled.
+#           tasks/reference/muse-glimmer-1-5.md.
+MODELS := glimmer gemma granite devstral qwen inkling qwen4 glimmer15
 MODEL  ?= glimmer
 
 MODEL_REPO_glimmer    := meta-models/Muse-Glimmer-30B-GGUF
@@ -168,15 +178,24 @@ MODEL_CTX_qwen4     := 65536
 MODEL_ARGS_qwen4    := --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0
 MODEL_DRAFT_qwen4   :=
 
+MODEL_REPO_glimmer15    := meta-models/Muse-Glimmer-1.5-30B-GGUF
+MODEL_FILE_glimmer15    := Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+MODEL_ALIAS_glimmer15   := muse-glimmer-1-5
+MODEL_PORT_glimmer15    := 8087
+MODEL_COUNTRY_glimmer15 := US
+MODEL_CTX_glimmer15     := 131072
+MODEL_ARGS_glimmer15    := --jinja --temp 1.0 --top-p 0.95 --top-k 64
+MODEL_DRAFT_glimmer15   := dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+
 # ---- MODEL_COUNTRIES: the country allowlist that gates pull / vendor / serve TOGETHER ----
 # A comma-separated allowlist of countries.  DEFAULT `US` when unset (safe default: only US-origin
 # models are pulled/served/offered -- opt into others explicitly).  Special value `ALL` = every
 # country (no filter).  Friendly aliases normalize to ISO-3166 alpha-2: USA->US, France->FR,
 # China->CN (canonical US/FR/CN pass through).  Examples:
-#   make pull                       -> US only (glimmer, gemma, granite, inkling)
+#   make pull                       -> US only (glimmer, gemma, granite, inkling, glimmer15)
 #   make pull MODEL_COUNTRIES=US,FR -> adds Devstral (FR)
 #   make pull MODEL_COUNTRIES=CN    -> Qwen3-Coder and Qwen 4 (CN)
-#   make pull MODEL_COUNTRIES=ALL   -> all seven
+#   make pull MODEL_COUNTRIES=ALL   -> all eight
 MODEL_COUNTRIES ?= US
 
 comma := ,
@@ -248,20 +267,21 @@ MLX_REPO ?= RadixArk/Muse-Glimmer-q4-MLX
 # tunnel.  `override` ignores a command-line HOST=... and an exported HOST (`?=` would take either).
 override HOST := 127.0.0.1
 # CTX: the KV-cache / context window, `-c`.  Defaults to the selected row's MODEL_CTX_<m>: 131072
-# (the trained maximum) for Glimmer, 65536 for the others.  64k is the floor for real work: the
-# always-loaded conventions plus Crush's own ~18k-token system prompt and tools overflowed 32k.
-# Glimmer's KV cache is ~1.85 GB at 131072 (~0.97 GB at 65536), so on the 36 GB Mac the whole
-# server is estimated at ~20 GB, under macOS's default GPU working-set limit (the serve log prints
-# it as recommendedMaxWorkingSetSize).  Dial back with `make serve CTX=65536`.  KEEP IN SYNC with
-# that model's crushrc `--context-window` (Crush auto-summarizes at ~80% of it).  Sizing method
-# and budget: tasks/reference/llama-server-memory-and-flags.md.
+# for glimmer (its trained maximum) and glimmer15 (trained to 1048576), 65536 for the others.
+# 64k is the floor for real work: the always-loaded conventions plus Crush's own ~18k-token
+# system prompt and tools overflowed 32k.  A Glimmer row's KV cache is ~1.85 GB at 131072
+# (~0.97 GB at 65536), so on the 36 GB Mac the whole server is estimated at ~20 GB, under
+# macOS's default GPU working-set limit (the serve log prints it as
+# recommendedMaxWorkingSetSize).  Dial back with `make serve CTX=65536`.  KEEP IN SYNC with that
+# model's crushrc `--context-window` (Crush auto-summarizes at ~80% of it).  Sizing method and
+# budget: tasks/reference/llama-server-memory-and-flags.md.
 CTX  ?= $(MODEL_CTX)
 NGL  ?= 999          # offload all layers to the GPU (Metal)
 NP   ?= 1            # parallel slots. 1 = the whole KV cache serves ONE client (Crush), so
                      # prompt caching works and the context isn't split across slots. Raise
                      # only to serve multiple concurrent clients.
-# DRAFT=1: speculative decoding with the selected row's MODEL_DRAFT_<m> (Glimmer's DFlash drafter;
-# ~1.6 GB more memory).  Off by default until a Mac run shows a real speed-up at the row's
+# DRAFT=1: speculative decoding with the selected row's MODEL_DRAFT_<m> (a Glimmer row's DFlash
+# drafter; 1.6 to 1.9 GB more memory).  Off by default until a Mac run shows a real speed-up at the row's
 # sampling temperature.  DRAFT_N_MAX is the draft length per step: DFlash yields at most
 # block_size - 1 = 15 tokens, and llama.cpp's own default (3) would waste most of each block.
 DRAFT       ?= 0
@@ -385,7 +405,7 @@ serve-country-guard:
 	esac
 
 .PHONY: serve
-serve: serve-country-guard ## [MAC] verify checksum + run llama-server for MODEL=<glimmer|gemma|granite|devstral|qwen|inkling|qwen4> on its port (OpenAI /v1)
+serve: serve-country-guard ## [MAC] verify checksum + run llama-server for MODEL=<glimmer|gemma|granite|devstral|qwen|inkling|qwen4|glimmer15> on its port (OpenAI /v1)
 	@# Integrity gate: re-verify the selected model's file against models.CHECKSUMS BEFORE launching.
 	@# On a mismatch (on-disk bit-rot, a bad copy, tampering) this exits nonzero and llama-server is
 	@# never started; a missing or empty models.CHECKSUMS also refuses.  An unpinned ad-hoc quant
@@ -420,7 +440,7 @@ probe: ## curl the selected MODEL's server (list models) to confirm it answers -
 smoke: ## one chat-completion round-trip against the selected MODEL -- confirms it actually GENERATES, not just lists
 	curl -sS http://$(HOST):$(PORT)/v1/chat/completions \
 		-H 'Content-Type: application/json' \
-		-d '{"messages":[{"role":"user","content":"Reply with exactly the word: OK"}],"max_tokens":16,"temperature":0}'
+		-d '{"messages":[{"role":"user","content":"Reply with exactly the word: OK"}],"max_tokens":256,"temperature":0}'
 	@echo
 
 .PHONY: help
