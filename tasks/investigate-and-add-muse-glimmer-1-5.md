@@ -29,7 +29,8 @@ does not fit, the reference doc says why and nothing else changes.
 
 ## Context
 
-- Read first: `CLAUDE.md`, `tasks/reference/model-registry-and-country-gating.md`,
+- Read first: `CLAUDE.md`,
+  `tasks/reference/model-registry-country-gate-and-checksums.md`,
   `tasks/reference/llama-server-memory-and-flags.md` (how a model's memory on the 36 GB
   Mac is estimated), `tasks/reference/glimmer-models-and-airgap-quant-selection.md` (the
   survey of the first Glimmer and its quants), and
@@ -62,9 +63,52 @@ does not fit, the reference doc says why and nothing else changes.
 
 ## Open questions
 
+Answered by the agent on 2026-12-19, under the maintainer's instruction to use
+discretion while away (William Emerison Six <billsix@gmail.com>, 2026-12-19). The
+research can refine a reason; a decision changes only if the facts force it, and the
+record will say so.
+
 1. Does 1.5 replace the `glimmer` row, or is it a new row beside it?
+
+   **Decision: a new row beside `glimmer`**, on the next free fixed port, 8087, country
+   US. The maintainer's words were "added to the US models" and "a port added", and
+   adding takes nothing away. Inkling (8085) and Qwen 4 (8086) took the next free port
+   the same way.
+
 2. Which quant?
+
+   **Decision: `Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf`**, the only text quant in Meta's
+   official GGUF repo (Hugging Face's API, read 2026-12-19). The DFlash drafter is
+   treated as the `glimmer` row treats its drafter: named in `MODEL_DRAFT_<m>`, pulled
+   and pinned, used only with `DRAFT=1`. The vision projector (mmproj) is treated as the
+   server treats it for the other multimodal rows; the research step records what that
+   is. Every file the row can pull gets pinned checksums.
+
 3. Which context size does it serve by default?
+
+   **Decision: sized by the method of
+   `tasks/reference/llama-server-memory-and-flags.md`** (`server/tools/gguf_header.py`
+   on the pulled GGUF) against the 36 GB Mac's budget: the largest of the project's
+   usual sizes (65536, 131072) that leaves the margin that document asks for. Not the
+   model's advertised maximum.
+
 4. Is the licence still one this project accepts for a US model?
+
+   **Decision: yes only if the weights' LICENSE is Apache-2.0.** A separate usage policy
+   beside an Apache-2.0 licence does not fail the bar (the maintainer's 2026-12-02
+   ruling for Inkling 2 Mini, in
+   `tasks/reference/model-registry-country-gate-and-checksums.md`); use restrictions
+   written into the weights licence itself do. If the latter is found, the model is not
+   added and the task ends as "does not qualify".
+
 5. If llama.cpp's pin has to move, may this task move it?
+
+   **Decision: yes**, to the newest non-pre-release that supports 1.5, as the Inkling
+   and Qwen 4 tasks did. The other models are then unverified on the new pin until a Mac
+   run.
+
 6. Does 1.5 become the default model?
+
+   **Decision: no.** `glimmer` on 8080 stays the default and the crushrc's fallback pin.
+   The maintainer asked for a model and a port, not a new default; the done-record
+   leaves "make 1.5 the default" as a question for the maintainer.
