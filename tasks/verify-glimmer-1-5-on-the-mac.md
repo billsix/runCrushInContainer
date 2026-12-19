@@ -67,9 +67,11 @@ pin, v1.1.1. Done here means the Results section holds the Mac's numbers and
 
 Left for the maintainer by the agent, 2026-12-19; none blocks the steps above.
 
-1. Should `glimmer15` become the default model (port 8080's place as `MODEL ?=` and the
-   crushrc's fallback pin), once the Mac run shows it works? The agent left `glimmer` as
-   the default.
+1. Answered (William Emerison Six <billsix@gmail.com>, 2026-12-19): `glimmer15` is the
+   default model now (`MODEL ?=` in `server/Makefile`, and the crushrc's pin when no
+   port answers), before the Mac run. It goes back to `glimmer` only if the run on the
+   36 GB Mac Studio shows it does not work well. `FULL=1 ./vendor.sh` still fetches the
+   first Glimmer's quants and full weights; it passes `MODEL=glimmer`.
 2. Should the first Glimmer's row be removed once 1.5 is verified, as
    `tasks/decide-granite-keep-or-remove.md` asks for Granite?
 3. Should the server load the vision projector for 1.5? It needs a llama.cpp pre-release

@@ -40,13 +40,15 @@ name="$(sed -n 's/^CONTAINER_NAME *[:?]*= *//p' "$here/client/Makefile" | head -
 # server/Makefile defaults apply (one GGUF per active model; MODEL_COUNTRIES=US gives Glimmer, Gemma 4, Granite). Explicit
 # MODEL_FILES/FULL_MODEL_FILES/FULL_MODEL_REPO in the env still win over the FULL=1 presets.
 if [ "${FULL:-0}" = "1" ]; then
-    MODEL_FILES="${MODEL_FILES:-*.gguf}"                               # all Glimmer quant GGUFs (MODEL=glimmer is the Makefile default)
+    MODEL="${MODEL:-glimmer}"                                          # the extras below come from the first Glimmer, not the Makefile default
+    MODEL_FILES="${MODEL_FILES:-*.gguf}"                               # all Glimmer quant GGUFs
     FULL_MODEL_FILES="${FULL_MODEL_FILES:-*.safetensors}"              # full-precision weights
     FULL_MODEL_REPO="${FULL_MODEL_REPO:-meta-models/Muse-Glimmer-30B}" # base (non-GGUF) repo; verify on HF
 fi
 # Forward only the vars that are actually set, so unset ones fall through to server/Makefile's
 # defaults (an empty `-e MODEL_FILES=` would wrongly blank the default).
 model_env=()
+[ -n "${MODEL:-}" ] && model_env+=(-e "MODEL=$MODEL")
 [ -n "${MODEL_FILES:-}" ] && model_env+=(-e "MODEL_FILES=$MODEL_FILES")
 [ -n "${FULL_MODEL_FILES:-}" ] && model_env+=(-e "FULL_MODEL_FILES=$FULL_MODEL_FILES")
 [ -n "${FULL_MODEL_REPO:-}" ] && model_env+=(-e "FULL_MODEL_REPO=$FULL_MODEL_REPO")

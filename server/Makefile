@@ -7,8 +7,8 @@
 #  NOT in a container.  Builds llama.cpp for Metal, pulls the model GGUFs from
 #  Hugging Face, and serves an OpenAI-compatible endpoint on loopback.
 #
-#  EIGHT models, ONE way to run each: `MODEL=<m>` where <m> is glimmer (default),
-#  gemma, granite, devstral, qwen, inkling, qwen4 or glimmer15.  Each has a FIXED, non-configurable
+#  EIGHT models, ONE way to run each: `MODEL=<m>` where <m> is glimmer,
+#  gemma, granite, devstral, qwen, inkling, qwen4 or glimmer15 (default).  Each has a FIXED, non-configurable
 #  port (8080..8087) so the client discovers whichever is live -- see the table below.
 #
 #  Which models are pulled/served/offered is gated by MODEL_COUNTRIES, a country
@@ -112,7 +112,7 @@ SERVER_BIN    ?= $(LLAMACPP_DIR)/build/bin/llama-server
 #           DFlash-2 drafter (1.9 GB) for DRAFT=1.  The mmproj vision file is not pulled.
 #           tasks/reference/muse-glimmer-1-5.md.
 MODELS := glimmer gemma granite devstral qwen inkling qwen4 glimmer15
-MODEL  ?= glimmer
+MODEL  ?= glimmer15
 
 MODEL_REPO_glimmer    := meta-models/Muse-Glimmer-30B-GGUF
 MODEL_FILE_glimmer    := Muse-Glimmer-30B-KQuant-17GB-Q4_K_M.gguf
@@ -248,7 +248,7 @@ CHECKSUM_TOOL ?= tools/checksum.py
 
 # OPT-IN extra downloads from the SELECTED model's repo (empty by default): exact filenames or
 # `hf --include` globs, pulled in addition to the row's GGUF.  `make pull MODEL_FILES="*.gguf"`
-# grabs every Glimmer quant (the vendor.sh FULL=1 preset); `make pull MODEL=gemma
+# grabs every GGUF in the default model's repo (vendor.sh FULL=1 passes MODEL=glimmer for every Glimmer quant); `make pull MODEL=gemma
 # MODEL_FILES="*mmproj*"` adds Gemma's vision projector.  `make check-repo` lists real filenames.
 MODEL_FILES ?=
 
