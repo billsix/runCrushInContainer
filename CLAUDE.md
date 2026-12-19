@@ -208,6 +208,9 @@ reused from the cache; see `tasks/reference/llama-server-memory-and-flags.md`.
   (`make probe`/`make smoke`, then quant → `NGL` → `CTX` → `NP`).
 - `tasks/reference/crush-prompt-history.md` — how Crush's prompt history works at
   `v1.0.0` and what `crush-shell-history.patch` changes.
+- `tasks/reference/muse-glimmer-1-5.md` — Muse Glimmer 1.5 (the `glimmer15` row): the
+  model, its Apache-2.0 licence and separate usage policy, what llama.cpp supports, the
+  36 GB memory estimate and the sandbox CPU measurements, each beside its source.
 - `tasks/reference/glimmer-models-and-airgap-quant-selection.md` — survey of Muse
   Glimmer + the quant landscape, for deciding which GGUF to vendor to an airgap box.
 - `tasks/reference/dependency-network-audit.md` — the vendored-Go-dep audit (202 modules
