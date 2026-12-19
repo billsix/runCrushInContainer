@@ -131,7 +131,8 @@ the text model plus the projector (15.69 + 1.66 GB), and the drafter.
 - **Text, with or without the drafter: the pinned `v1.1.1` has what the header asks
   for.** The architecture `muse-glimmer` has been supported since b10353, the
   pre-tokenizer `inkling2` is in `src/llama-vocab.cpp` at `v1.1.1`, and so are the
-  `rope.freq_base_swa` key and the DFlash-2 keys.
+  `rope.freq_base_swa` key and the DFlash-2 keys. A CPU run in the sandbox loaded both
+  files and generated with them ("Measured in the sandbox" below).
 - **Vision and video need a newer build than any release.** The `muse-glimmer-1.5`
   projector type was added by https://github.com/ggml-org/llama.cpp/pull/35153, merged
   2026-12-18T21:20:24Z. It changes only `tools/mtmd/`, the converter and `gguf-py`. The
@@ -197,6 +198,43 @@ The budget at the row's default, `-c 131072`:
   minutes and a cold 1M-token prompt about 100.
 - No report of anyone running 1.5 on Apple Silicon was found on 2026-12-19, one day
   after release; the web searches returned only pages about the first Glimmer.
+
+## Measured in the sandbox
+
+A CPU run on 2026-12-19, on Linux x86-64 (16 cores, 30 GB of RAM), not on the Mac: the
+server is native macOS and has no project container. llama.cpp `v1.1.1` (commit
+`1579b02`) was built for CPU and started through
+`make serve MODEL=glimmer15 CTX=8192 NGL=0` with `SERVER_BIN` pointing at the CPU build.
+
+- **Checksums.** `make pull` fetched the text model and the drafter;
+  `make checksums-refresh` pinned them, and both SHA-256s equal the Hugging Face LFS
+  hashes in the table above.
+- **Load.** The text model loaded in 53 s and answered `/v1/models` as
+  `muse-glimmer-1-5`. Resident memory peaked at 26.0 GiB (15.1 GiB anonymous, 8.7 GiB
+  file-backed) at `-c 8192`. That is not a GPU figure: the CPU backend keeps its own
+  copy of what it touches.
+- **Plain request.** "Reply with exactly the word: OK" returned `OK`
+  (`finish_reason: stop`), at 17 to 20 tokens/s of prompt processing and 3.8 tokens/s of
+  generation. The prompt was 159 tokens: the chat template adds its own preamble.
+- **Reasoning uses output tokens.** With the default effort (xhigh) the same request
+  took 83 output tokens, nearly all of them reasoning, so a `max_tokens` of 16 ended
+  with `finish_reason: length` and empty content. `make smoke` asks for 256.
+- **Tool call.** A request with one `bash` tool and
+  `chat_template_kwargs: {"reasoning_effort": "low"}` returned
+  `finish_reason: tool_calls` with `{"command":"ls -la /tmp"}`.
+- **Drafter.** With `DRAFT=1` the server detected the drafter as `draft-dflash`, loaded
+  it as `draft-dflash2` (`block_size=16`, `n_max=15`) and printed the expected
+  `failed to measure the memory of the extra model` warning. A 109-token answer had 86
+  tokens accepted from 330 drafted (acceptance 0.26, mean accepted run 4.9) and ran at
+  4.9 tokens/s against 3.8 without the drafter. CPU numbers say nothing about the
+  speed-up on Metal.
+
+## The alias has no dot
+
+The row's alias, and so the crushrc's provider and model id, is `muse-glimmer-1-5`, not
+`muse-glimmer-1.5`. Crush addresses a provider's settings by a dotted key path built
+from the id (`fmt.Sprintf("providers.%s.api_key", provider)` in `internal/cmd/logout.go`
+at `v1.0.0`), so a dot inside the id would split the path.
 
 ## Not verified
 

@@ -21,7 +21,7 @@ container while the SSH forward is up. Usage::
     python3 tools/watch_prefix_reuse.py [--host 127.0.0.1] [--ports 8080 8081 ...]
         [--interval 0.5]
 
-With no ``--ports`` it watches 8080-8086, the server's fixed model ports, and skips
+With no ``--ports`` it watches 8080-8087, the server's fixed model ports, and skips
 the ones that do not answer.
 """
 
@@ -36,7 +36,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Sequence
 
-DEFAULT_PORTS: list[int] = list(range(8080, 8087))
+DEFAULT_PORTS: list[int] = list(range(8080, 8088))
 
 
 @dataclasses.dataclass(frozen=True)
