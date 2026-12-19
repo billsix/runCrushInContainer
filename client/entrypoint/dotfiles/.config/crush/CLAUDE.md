@@ -273,9 +273,13 @@ RUN or SKIPPED; name the not-run steps as unverified. It reads the CI files each
 (the shared `ci_local.py`, vendored into the project's `tools/`; what it runs and leaves
 out is in its docstring, `~/.config/crush/reference/ci_local.py`), so it cannot fall
 behind them. It is slow (an image per job), so run it once per batch; the per-commit
-gate stays `make format`. A project with CI but no `ci-local` target: run each CI `make`
-line yourself, fresh, and say so. An older image hides drift in any gate tool it does
-not pin (geometricalgebra's CI format job failed on three pushes because Fedora's
+gate stays `make format`. A project's target may run a faster stand-in for one slow job
+and say so in its summary (geometricalgebra runs `make test` for `make test-full` unless
+the code the slow tests exercise changed); repeat that in the request
+(github.com/billsix/runClaudeInContainer `tasks/reference/git-workflow-conventions.md`,
+"Run every CI job locally"). A project with CI but no `ci-local` target: run each CI
+`make` line yourself, fresh, and say so. An older image hides drift in any gate tool it
+does not pin (geometricalgebra's CI format job failed on three pushes because Fedora's
 unpinned `ty` renamed a rule, while the older local image passed; record:
 github.com/billsix/geometricalgebra
 `tasks/archive/2026/12/01/fix-ci-format-ty-rule-renamed.md`). Say so when a gate tool is
