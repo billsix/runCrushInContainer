@@ -66,6 +66,19 @@ Glimmer's DFlash drafter (`dflash-Muse-Glimmer-30B-Q4_K_M.gguf`, architecture `d
 has 5 layers, 8 KV heads of 128, all windowed at 2048: about 0.05 GB of KV at any
 context. Its header also carries `dflash.block_size = 16`.
 
+### Muse Glimmer 1.5 30B (`MODEL=glimmer15`)
+
+The header has the first Glimmer's shape: architecture `muse-glimmer`, 52 layers, 13
+full and 39 windowed at 2048, `head_count_kv = 2`, key and value length 128. So the
+table above holds for it unchanged: 0.97 GB of KV at 65,536 and 1.85 GB at 131,072. Its
+`context_length` is 1,048,576, where the KV cache would be 14.06 GB; 262,144 costs 3.59
+GB. The weights file is 15.69 GB, so the text-only estimate at 131,072 is about 18.5 GB,
+1.1 GB under the first Glimmer's. Its DFlash-2 drafter
+(`dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf`, 1.88 GB) has the first drafter's KV shape
+(5 layers, 8 KV heads, all windowed: about 0.05 GB) and `block_size = 16`, so
+`DRAFT_N_MAX = 15` suits it too. The full budget and what is not measured:
+`tasks/reference/muse-glimmer-1-5.md`.
+
 ### Qwen 4 35B-A3B (`MODEL=qwen4`)
 
 `server/tools/gguf_header.py` misreads this architecture (`qwen4exp`). It counts all 41

@@ -54,6 +54,11 @@ Written for both humans and AI agents: each rule is a statement and a one-line r
   (`ImportQualifiedPost`), so changing a project's `default-language` means a reformat
   commit of every qualified import. Files outside `hs-source-dirs` (a `tools/` program)
   keep `import qualified X as Y`.
+- **`doctest`** (Fedora `ghc-doctest-devel`, which holds the executable; `ghc-doctest`
+  alone is only its library; both sandboxes install it) runs the examples in Haddock
+  comments. Where a project has examples it is a gate, not advice: an example that no
+  longer matches the code is a false statement in the documentation. The rules for
+  writing them are in (b), "Runnable examples".
 - GHC does **not** check local bindings for signatures. `-Wmissing-local-signatures`
   covers only polymorphic ones, and nothing checks do-binds. The rule in (b) needs a
   project checker (below).
@@ -164,7 +169,83 @@ program can read those and list each binding of the required kinds that lacks a 
   (`!`) on long-lived records and loop state. Lazy accumulation leaks space without any
   warning.
 - **Haddock every top-level binding and type:** `-- |` above it, and `-- ^` after a
-  constructor or field. Describe what it does now; history goes in the commit message.
+  constructor or field. Describe what it does now; history goes in the commit message. A
+  type's only constructor is described by the type's comment.
+
+### Runnable examples — a `>>>` in a comment is run by `doctest`
+
+A unit test is an example in the Haddock comment of the function it tests, unless one of
+the reasons in `~/.claude/reference/doctests-by-default.md` keeps it a plain test.
+
+```haskell
+-- | The word at an address, most significant byte first.
+--
+-- >>> writeWord memory 0x10010000 7
+-- >>> readWord memory 0x10010000
+-- 7
+readWord :: Memory -> Word32 -> IO Int32
+```
+
+The same module's setup chunk, with a helper of several lines:
+
+```haskell
+-- $setup
+-- >>> import Numeric (showHex)
+-- >>> :{
+-- let hex :: Word32 -> String
+--     hex word = showHex word ""
+-- :}
+--
+-- >>> memory :: Memory <- newMemory
+```
+
+- **The tool is `doctest`** (github.com/sol/doctest), from the distribution's package.
+  It loads the modules in GHCi and types each example in, so it needs no Cabal package,
+  an example calls private functions, and what an action prints is part of the expected
+  output. `doctest-parallel` and `cabal-docspec` need a Cabal package and see exported
+  names only. The comparison, with sources: github.com/billsix/spimulator
+  `tasks/reference/haskell-doctests.md`.
+- **An example is `>>>` and, under it, exactly what GHCi prints:** the `show` of a
+  value, and whatever the action wrote to standard output or standard error. Write
+  `<BLANKLINE>` for an empty output line, and `...` for text that varies (alone on a
+  line it matches any number of lines). An exception is written as GHCi prints it:
+  `*** Exception: ...`.
+- **A binding in an example has its type**, as in code:
+  `>>> cell :: IORef Int <- newIORef 7`, `>>> let mask = 0xff :: Word32`. A total
+  constructor pattern can be bound the same way; a partial one (`Just x <- ...`) is not
+  written, in an example or anywhere else.
+- **Examples in one comment run in order and share their bindings.** Each comment starts
+  again from the module's scope, so no example depends on another comment's.
+- **What several comments need goes in the module's `-- $setup` chunk**, after the
+  imports: the imports only examples use, a fresh piece of state, a helper. `doctest`
+  runs it before each comment's examples, and Haddock does not print it.
+- **Several lines go between `:{` and `:}`**, and a blank comment line (`--`) follows
+  the block and its output. Without that line the next `>>>` lines are read as the
+  block's output.
+- **An example gets the module's names, not its `LANGUAGE` pragmas.** It sees every
+  top-level name of its module, exported or not, and the module's imports. An extension
+  an example needs is turned on in `$setup` with `:seti`
+  (`>>> :seti -XRecordWildCards`); a name from elsewhere is imported there, and must
+  come from a module that the loaded ones import.
+- **Do not write as an example** anything whose output changes from run to run or
+  machine to machine (the clock, the environment, a path, an address the allocator
+  chose, a number that comes from a generated table: name the constructor instead, or
+  match it with `...`), anything that reads standard input (it is the pipe `doctest`
+  drives GHCi with), and anything that writes a file into the source tree. An item left
+  without an example for such a reason is still tested by something else; say by what in
+  the project's docs.
+- **A property (`prop>`) needs QuickCheck** in the image. Add it when a project has
+  properties worth stating, not for one.
+- **Running it on a plain-`ghc` project:** `doctest -isrc src/*.hs`, from the directory
+  that holds `src/`, with `HOME` set. It takes GHC's options; it does not need the
+  project built and writes nothing into the tree.
+- **On a Cabal project:** `cabal build`, then `cabal repl --with-compiler=doctest`,
+  which gives `doctest` the package's own flags, extensions and dependencies.
+- **The gate** is a script that runs that command and passes its exit status on (1 when
+  an example fails), wired into the project's test target. Generated modules get their
+  examples from their generator, which computes the expected values from its data.
+- Worked example: github.com/billsix/spimulator `port/haskell/`, 1,166 examples in 23
+  modules of a plain-`ghc` program, run by `port/haskell/tests/check-examples.sh`.
 
 ### Records — build by field name; never `{..}` in a pattern
 
@@ -306,6 +387,10 @@ single-use binding or a one-caller top-level function, so rules 1 to 4 are revie
 - `~/.claude/reference/python-coding-standard.md`: the annotate-every-binding rule this
   one mirrors, and its exemption for targets that cannot be annotated.
 - `~/.claude/reference/recursive-design.md`: recursion schemes.
+- `~/.claude/reference/doctests-by-default.md`: when a test is an example in a comment
+  and when it stays a plain test; its `## Haskell` section has the wiring.
+- github.com/billsix/spimulator `tasks/reference/haskell-doctests.md`: the doctest tools
+  compared, with sources, and what was measured of `doctest`.
 - github.com/billsix/spimulator
   `tasks/archive/2026/11/11/haskell-port-annotate-every-binding.md`: the typing work
   this doc's rules come from, and the checker.
