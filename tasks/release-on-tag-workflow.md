@@ -19,8 +19,8 @@ reports `"conclusion": "success"` and the Release carries the three files.
 
 ## BLUF
 
-The maintainer wants this repository to show, as a convention other projects copy, how
-a project releases its work products on a version tag: push the container image to the
+The maintainer wants this repository to show, as a convention other projects copy, how a
+project releases its work products on a version tag: push the container image to the
 GitHub container registry and attach built files (a book's PDF, EPUB and HTML, or other
 outputs) to a GitHub Release. Done means a reference doc describing the pattern, with
 the tested workflow and `make` targets as its example, and a pointer from the
@@ -48,11 +48,11 @@ conventions that projects follow.
 1. Wait for the first real run; record what it needed (fixes, package visibility on
    ghcr.io, runner disk space).
 2. The reference doc is written first in github.com/billsix/runClaudeInContainer (its
-   `tasks/release-on-tag-workflow.md`); here, copy it into the client's baked
-   references (`client/entrypoint/dotfiles/.config/crush/reference/`) as the other
-   shared docs are, so a Crush session sees it. Its content: the `make` targets, the workflow, the
-   permissions block, what is GitHub-only, how to test locally (`make
-   release-artifacts RELEASE_VERSION=v0.0.0-test < /dev/null`), and the first-run
+   `tasks/release-on-tag-workflow.md`); here, copy it into the client's baked references
+   (`client/entrypoint/dotfiles/.config/crush/reference/`) as the other shared docs are,
+   so a Crush session sees it. Its content: the `make` targets, the workflow, the
+   permissions block, what is GitHub-only, how to test locally
+   (`make release-artifacts RELEASE_VERSION=v0.0.0-test < /dev/null`), and the first-run
    checklist.
 3. Point at it from the client's baked `CLAUDE.md`, as runClaudeInContainer's
    `CLAUDE.md` does.
