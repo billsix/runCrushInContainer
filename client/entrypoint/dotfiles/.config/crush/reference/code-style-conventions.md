@@ -122,6 +122,38 @@ example: gacalc `is_parallel_to` (2026-10-02) — the first fix narrated the old
 `cos θ == 1` behavior in the docstring; it was rewritten to state only the current
 wedge-zero criterion, with the change recorded in `CHANGELOG.md`.
 
+## A regular expression gets a comment above it
+
+Every regular expression in code the maintainer owns has a comment directly above it, in
+plain words, saying what it matches and, when that is not obvious, why: the reader
+remembers how regular expressions work but should not have to decode this one to learn
+what it is for (William Emerison Six <billsix@gmail.com>, 2026-12-21). The rule is
+language-agnostic: a Python `re.compile`, a `grep -E` or `sed -E` in shell, a bash
+`[[ … =~ … ]]`, an Emacs Lisp `string-match`, a Rust `Regex::new`, a C++ `std::regex`.
+
+- **Say what it matches, with an example string** when one helps, and name what each
+  capture group holds. A long pattern also gets a token-by-token breakdown; a short one
+  does not need it.
+- **Put it on the statement, not inside it.** Where a line ends in a continuation (`\`
+  in shell or Make, an open pipeline), the comment goes above the whole statement: a `#`
+  line between a trailing `\` and the next line ends the command.
+- **Out of scope:** vendored and other third-party code (never edited), patterns in
+  Markdown examples, and frozen `tasks/review/` records.
+
+Bad (the reader has to decode it):
+
+```python
+SECTION_RE: re.Pattern[str] = re.compile(r"^#{2,3} (\d+(?:\.\d+)*)\.? (.+)$")
+```
+
+Good:
+
+```python
+# A "##" or "###" heading that starts with a section number, e.g.
+# "## 3.2. Build and CI": group 1 is "3.2", group 2 the title.
+SECTION_RE: re.Pattern[str] = re.compile(r"^#{2,3} (\d+(?:\.\d+)*)\.? (.+)$")
+```
+
 ## An externally-defined name always wins over a naming convention
 
 **If a name is dictated by something outside the code — a framework superclass method

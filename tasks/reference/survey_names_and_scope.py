@@ -88,14 +88,23 @@ def binding_pattern(language: Language) -> re.Pattern[str]:
     """
     match language:
         case Language.RUST:
+            # A Rust `let` binding, e.g. "let mut count: u32 = 0": group 1 is the name.
             return re.compile(r"^\s*let (?:mut )?(\w+)\s*[:=]")
         case Language.CPP | Language.C:
+            # An indented C or C++ local declared with a value, e.g.
+            # "  const std::size_t count = 0;" or "  int *p{nullptr};": a type, then
+            # group 1 the name, then '=' or '{', ending in ';'.
             return re.compile(r"^\s+(?:const )?[\w:<>,\*& ]+?[ \*&](\w+)\s*(?:=|\{).*;\s*$")
         case Language.HASKELL:
+            # An indented Haskell binding: a do-bind "x <- action", a let or where
+            # "x = value", optionally strict ("!x") and typed ("x :: Int = ..."),
+            # but not a comparison "x == y". Group 1 is the name.
             return re.compile(r"^\s+(?:let\s+)?!?([a-z_]\w*)\s*(?:::[^=<]*)?(?:<-|=)(?!=)")
         case Language.BASH:
+            # A bash assignment, e.g. "count=0" or "local -r count=0": group 1 is the name.
             return re.compile(r"^\s*(?:local |declare |readonly )?(?:-\w+ )?(\w+)=")
         case Language.JAVASCRIPT:
+            # A JavaScript `const` or `let`, e.g. "const total = 0": group 1 is the name.
             return re.compile(r"^\s*(?:const|let) (\w+)\s*=")
         case _:
             raise ValueError(language)
@@ -198,6 +207,7 @@ def survey(language: Language, root: pathlib.Path, tracked: list[str]) -> None:
     }
     # word_counts: how often each identifier occurs across the language's files.
     word_counts: collections.Counter[str] = collections.Counter(
+        # Every identifier-like word (letters, digits, '_') on every line.
         word for lines in lines_of.values() for line in lines for word in re.findall(r"\w+", line)
     )
     functions: list[Function] = with_ends(functions_in(list(lines_of)))
@@ -217,6 +227,7 @@ def survey(language: Language, root: pathlib.Path, tracked: list[str]) -> None:
             # A Haskell signature line (`name :: Type`) names the binding without using it.
             signature: re.Pattern[str] = re.compile(rf"^\s*(?:let\s+)?{found.group(1)}\s*::[^=]*$")
             uses: int = sum(
+                # Each whole-word occurrence of the name in the row.
                 len(re.findall(rf"\b{found.group(1)}\b", row))
                 for row in body
                 if not (language is Language.HASKELL and signature.match(row))
@@ -245,6 +256,7 @@ def main() -> None:
             ["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True
         ).stdout.strip()
     )
+    # The user's --exclude pattern, matched against each file path.
     exclude: re.Pattern[str] = re.compile(arguments.exclude)
     tracked: list[str] = [
         path

@@ -680,6 +680,11 @@ alternatives (read on demand): `~/.config/crush/reference/llm-overused-phrases.m
   control flow.** Lift to shared scope when >1 caller needs it; nest when it has one
   caller or closes over the enclosing params. A single-use helper that only avoids a
   mutation isn't worth it.
+- **A regular expression gets a comment above it** saying, in plain words, what it
+  matches (an example string, what each group holds), in every language (`re.compile`,
+  `grep -E`/`sed -E`, `=~`, `string-match`, `Regex::new`). Put it above the whole
+  statement, never between a trailing `\` and its continuation; leave third-party code
+  alone. Examples: `~/.config/crush/reference/code-style-conventions.md`.
 - **Never orphan a word on its own comment line** — reflow the whole paragraph, not the
   offending line. Don't reflow lists, tables, aligned literals, commented-out code, or
   line-structure that is load-bearing (macro `\`, Make TABs, embedded other-language

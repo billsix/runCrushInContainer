@@ -26,6 +26,8 @@ for repo in "$@"; do
             ;;
         *) ;;
         esac
+    # Only .el files directly inside a .emacs.d folder, so not those in elpa/; one
+    # match is "entrypoint/dotfiles/.emacs.d/init.el".
     done < <(git -C "$repo" ls-files | grep -E '(^|/)\.emacs\.d/[^/]+\.el$')
 done
 echo "checked $checked files"

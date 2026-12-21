@@ -46,11 +46,17 @@ import re
 import sys
 from collections.abc import Iterable, Sequence
 
+# A "##" or "###" heading that starts with a section number, e.g.
+# "## 3.2. Build and CI": group 1 is "3.2", group 2 the title.
 SECTION_RE: re.Pattern[str] = re.compile(r"^#{2,3} (\d+(?:\.\d+)*)\.? (.+)$")
+# A section reference such as "§3.2": group 1 is the number.
 SECTION_REF_RE: re.Pattern[str] = re.compile(r"§(\d+(?:\.\d+)*)")
+# A task's "**Source:**" line: group 1 is everything after the label.
 SOURCE_RE: re.Pattern[str] = re.compile(r"^\*\*Source:\*\*(.*)$")
 
 
+# The start of any bold field label, e.g. "**Status:**", which ends the
+# previous field's continuation lines.
 FIELD_START_RE: re.Pattern[str] = re.compile(r"^\*\*[^*\n]+:\*\*")
 
 
@@ -83,7 +89,10 @@ def logical_lines(text: str) -> list[str]:
     return lines
 
 
+# A follow-up id as a whole word, e.g. "F12".
 FOLLOW_UP_ID_RE: re.Pattern[str] = re.compile(r"\bF\d+\b")
+# A bullet that opens with a bracketed follow-up id, e.g. "[F12] text":
+# group 1 is the id; the match includes the spaces after it.
 BULLET_ID_RE: re.Pattern[str] = re.compile(r"^\[(F\d+)\]\s*")
 FOLLOW_UPS_HEADING: str = "## Suggested follow-ups"
 STATES: tuple[str, ...] = ("done", "open", "untracked")
@@ -190,7 +199,10 @@ def parse_follow_ups(lines: Sequence[str]) -> list[FollowUp]:
             continue
         if line.startswith("#"):
             break
+        # A top-level bullet with a bold label, e.g. "- **Done:**": group 1 is the
+        # label without the colon.
         tier_match: re.Match[str] | None = re.match(r"^- \*\*([^*:]+):\*\*", line)
+        # A nested bullet (indented two or more spaces): group 1 is its text.
         bullet_match: re.Match[str] | None = re.match(r"^\s{2,}- (.*)$", line)
         match (tier_match, bullet_match, line.strip()):
             case (re.Match() as found, _, _):
@@ -326,6 +338,7 @@ def latest_record(repo: pathlib.Path) -> pathlib.Path:
     records: list[pathlib.Path] = sorted(
         record
         for record in (repo / "tasks" / "review").glob("*/*/*/*.md")
+        # Only records filed under a YYYY/MM/DD folder, e.g. "2026/12/21".
         if re.fullmatch(r"\d{4}/\d{2}/\d{2}", "/".join(record.parts[-4:-1]))
     )
     if not records:

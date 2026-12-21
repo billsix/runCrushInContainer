@@ -1,41 +1,32 @@
-# A comment above every regular expression, saying what it matches
+# A comment above every regular expression
 
-**Status:** in progress (William Emerison Six <billsix@gmail.com>, 2026-12-21: "it's
-always helpful to have a comment above a regular expression explaining its usage. While
-I remember the gist of how they work, a reminder in the form of an explanation is
-invaluable. Mirror this task in runCrush. Once it's done in both, make a follow-up task
-in runClaude to fan this out to all projects of mine in /mnt/sda1". Away batch.)
+**Completed:** 2026-12-21, on branch `cgroups-and-regex-comments` (William Emerison Six
+<billsix@gmail.com>: "it's always helpful to have a comment above a regular expression
+explaining its usage … Mirror this task in runCrush"), mirroring the sibling task in
+github.com/billsix/runClaudeInContainer (archived there as
+`tasks/archive/2026/12/21/comment-above-every-regex.md`).
 
-**Priority:** 4
+## What was done
 
-**Difficulty:** 3
+- **The rule** in the client's baked conventions: a bullet under "Code conventions" in
+  `client/entrypoint/dotfiles/.config/crush/CLAUDE.md`, and the new section of
+  `client/entrypoint/dotfiles/.config/crush/reference/code-style-conventions.md` (a
+  byte-identical copy of runClaudeInContainer's).
+- **The mirrored shared tools** (`ci_local.py`, `nest_one_caller.py`,
+  `review_status.py`, `source_coverage.py`, `survey_names_and_scope.py` in
+  `tasks/reference/` and the client's baked `reference/`, and
+  `tools/check_lexical_binding_cookie.sh`) re-copied from runClaudeInContainer, which
+  commented them; each was byte-identical to the old canonical before the copy.
+- **This repository's own code:** `tasks/adhoc/comment-above-every-regex/discover.sh`
+  (the sibling's, unchanged) lists 79 sites; comments were added in
+  `tools/measure_context.py` (6), `tools/triage_dependency_egress.py` (6) and
+  `tasks/adhoc/verify-language-servers-on-rhel9/check_fedora_servers.sh` (1). The other
+  sites were the copied tools or already had a comment
+  (`client/entrypoint/01-install-base-el9.sh`, `IMPORT_LINE`, `URL_RE`/`URL_NOISE`, the
+  plain import-path signals under their dict's comment).
 
-## BLUF
+## Verification
 
-Make it a convention: every regular expression in code the maintainer owns has a comment
-directly above it, in plain words, saying what it matches and why (with an example of a
-matching string when that helps). Done means the rule is in the shared conventions and
-the code-style reference doc, and every regular expression in this repository's own code
-has such a comment. The sibling repository carries the same task; once both are done, a
-follow-up task here fans the rule out to the maintainer's other projects.
-
-## Plan
-
-1. Mirror the rule from github.com/billsix/runClaudeInContainer (its
-   `tasks/comment-above-every-regex.md`) into the client's baked
-   `client/entrypoint/dotfiles/.config/crush/reference/code-style-conventions.md` and
-   its `CLAUDE.md`.
-2. Find every regular expression in this repository's own code (`git grep` for
-   `re.compile`, `re.search`/`match`/`sub`/`findall`, `grep -E`, `sed -E`, `=~`,
-   `[[ … =~ … ]]`, `regex` in Rust and C++), and comment the ones that lack it.
-3. The fan-out task lives in runClaudeInContainer, made once both are done.
-
-## Decisions (agent, 2026-12-21, away)
-
-1. The comment explains the pattern's intent, not each token; a long pattern also gets a
-   token-by-token breakdown. Vendored code is left alone (never edit third-party code).
-2. Regular expressions in Markdown examples and in frozen records are out of scope.
-
-## Open questions
-
-None.
+`python3 -m py_compile` on every Python file; `bash -n` on the changed shell scripts
+(one comment sits inside a single-quoted `bash -c` payload, and holds no apostrophe);
+ruff passes on the two changed tools, as before.
