@@ -1,38 +1,33 @@
-# Why nested runs turn cgroups off, how to turn them back on, and what that would cost
+# Why nested podman runs turn cgroups off, and how to turn them back on
 
-**Status:** in progress (William Emerison Six <billsix@gmail.com>, 2026-12-21: "Figure
-out why cgroups stuff is turned off and how to turn it back on, and what we would lose".
-Away batch: questions answered by the agent, logged below.)
+**Completed:** 2026-12-21, on branch `cgroups-and-regex-comments` (William Emerison Six
+<billsix@gmail.com>: "Figure out why cgroups stuff is turned off and how to turn it back
+on, and what we would lose"), mirroring the sibling task in
+github.com/billsix/runClaudeInContainer.
 
-**Priority:** 5
+## What was done
 
-**Difficulty:** 4
+The investigation ran once, in a runClaudeInContainer sandbox, and its answer is that
+repository's `tasks/reference/nested-podman-design.md`, "What `--cgroups=disabled`
+costs, and turning cgroups back on (measured 2026-12-21)" (archived task:
+`tasks/archive/2026/12/21/nested-cgroups-why-off-and-how-to-restore.md` there). The
+Crush client runs the same nested podman, so the answer holds here:
 
-## BLUF
+- this repository's `tasks/reference/nested-podman-design.md` and its baked copy in
+  `client/entrypoint/dotfiles/.config/crush/reference/` say what the flag costs and
+  point at the measurements and at the proposed fleet change;
+- `client/Makefile`'s nested-podman comment no longer claims the sandbox's
+  `/sys/fs/cgroup` is read-only.
 
-Every project Makefile passes `--cgroups=disabled` to `podman run` when
-`NESTED_PODMAN=1` (`PODMAN_RUN_FLAGS`). Find out exactly why the nested podman cannot
-use cgroups, what it would take to give it cgroups again (host flags, cgroup delegation,
-a cgroup namespace), and what each way would cost or gain (resource limits,
-`podman stats`, systemd in containers, security). Done means a section in
-`tasks/reference/nested-podman-design.md` with the answer, tested where the sandbox can
-test it, and a follow-up task if turning them on is worth doing.
+## Decisions
 
-## Context (read first)
+1. No separate measurement in a Crush client: the client's nested flags match
+   runClaudeInContainer's, and the question is about the inner podman.
+2. The fleet change (add the flag only when the tree is not writable) is tracked once,
+   in runClaudeInContainer `tasks/nested-cgroups-probe-instead-of-flag.md` (proposed),
+   which names this repository's `client/Makefile` among the places to change.
 
-- `tasks/reference/nested-podman-design.md` (the flags, "the two read-only walls"
-  `/proc/sys` and `/sys/fs/cgroup`, the `PODMAN_RUN_FLAGS` convention).
-- `tasks/reference/nested-run-and-gates.md`.
-- The `shell` target's `NESTED_PODMAN` flags in `client/Makefile`.
-- The sibling task in github.com/billsix/runClaudeInContainer
-  (`tasks/nested-cgroups-why-off-and-how-to-restore.md`): the answer is written there
-  first and mirrored here.
+## Verification
 
-## Decisions (agent, 2026-12-21, away)
-
-1. The answer goes into the existing nested-podman reference doc, not a new one.
-2. Anything that needs a host change is described and labelled `[HOST]`, not done.
-
-## Open questions
-
-None.
+`make -C client -n help` parses; the two reference copies were formatted with the pinned
+mdformat.

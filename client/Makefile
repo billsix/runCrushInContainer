@@ -290,8 +290,10 @@ STACK_MOUNT := $(shell mkdir -p $(STACK_DIR) && { [ -f $(STACK_FILE) ] || printf
 
 # Nested podman (opt-in: `make shell NESTED_PODMAN=1`): run podman INSIDE the client so Crush can
 # build/run a project's own containers nested (make image/run/shell for container-per-project repos).
-# Inner storage uses native kernel overlay (entrypoint/dotfiles/.config/containers/storage.conf). Every
-# INNER `podman run` still needs `--cgroups=disabled` (the sandbox /sys/fs/cgroup is read-only).
+# Inner storage uses native kernel overlay (entrypoint/dotfiles/.config/containers/storage.conf). Inner
+# `podman run`s get `--cgroups=disabled` from each project's PODMAN_RUN_FLAGS; on the current host stack
+# the sandbox /sys/fs/cgroup is writable and they would also run without it (it was read-only before
+# 2026-08-29).
 # See tasks/reference/nested-podman-design.md. NOTE the client is often itself run nested, so a
 # project build inside it is podman-in-podman-in-podman — run the client on the host (or an
 # outer sandbox with NESTED_PODMAN=1) for a clean single level.
