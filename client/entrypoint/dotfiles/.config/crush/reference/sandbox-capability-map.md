@@ -136,9 +136,9 @@ that before nested work. Which project images fit the nested store, and the opt-
 
 - No host root, ever — the ceiling is host UID 1000 (rootless host podman).
 - `/sys/fs/cgroup` (historically ro; rw on the current stack) and (by default)
-  `/proc/sys` restricted; no resource limiting of inner containers (inner runs use the
-  PODMAN_RUN_FLAGS convention; the cgroups-ro wall is gone on the current stack but the
-  flag is kept as belt-and-braces).
+  `/proc/sys` restricted; inner containers keep their own cgroup, so `--memory`/`--cpus`
+  limits work (the PODMAN_RUN_FLAGS convention adds `--cgroups=disabled` only where the
+  tree is read-only).
 - No udev events (hotplug of any device won't be seen mid-session).
 - Nothing in the container survives exit except what's on a host mount.
 - systemd is not PID 1 — services start manually (`postgres -D …`, `redis-server`), not
