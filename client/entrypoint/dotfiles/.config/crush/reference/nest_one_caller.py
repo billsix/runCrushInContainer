@@ -179,6 +179,8 @@ def nest_once(
                 check=False,
             )
             own: str = path.relative_to(root).as_posix()
+            # A line elsewhere that uses the helper: an import naming it, an attribute
+            # access `.helper`, or a line holding only the name (a multi-line import list).
             uses: re.Pattern[str] = re.compile(
                 rf"(\bimport\b.*\b{helper}\b|\.{helper}\b|^\s*{helper},?\s*$)"
             )

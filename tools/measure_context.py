@@ -63,7 +63,10 @@ TOOL_SCHEMA_TOKENS: int = 8_000
 SKILLS_XML_TOKENS: int = 304
 GIT_STATUS_TOKENS: int = 650
 
+# A "#" or "##" Markdown heading: group 1 is the hashes, group 2 the title,
+# e.g. "## Reference docs".
 HEADING: re.Pattern[str] = re.compile(r"^(#{1,2}) +(.+?)\s*$")
+# A line opening or closing a fenced code block (``` or ~~~), indented or not.
 FENCE: re.Pattern[str] = re.compile(r"^\s*(```|~~~)")
 
 
@@ -264,6 +267,8 @@ def crush_default_context_paths() -> list[str]:
         list[str]: the project instruction-file names Crush looks for in its cwd.
     """
     source: str = (CRUSH_SOURCE / "internal" / "config" / "config.go").read_text()
+    # The body of the Go slice literal `var defaultContextPaths = []string{ ... }`,
+    # up to the closing brace at the start of a line (group 1).
     block: re.Match[str] | None = re.search(
         r"var defaultContextPaths = \[\]string\{(.*?)\n\}",
         source,
@@ -271,6 +276,7 @@ def crush_default_context_paths() -> list[str]:
     )
     if block is None:
         raise RuntimeError("defaultContextPaths not found in the vendored Crush")
+    # Each double-quoted string in that body, without its quotes.
     return re.findall(r'"([^"]+)"', block.group(1))
 
 
@@ -280,6 +286,7 @@ def crushrc_global_context_paths() -> list[pathlib.PurePosixPath]:
     Returns:
         list[pathlib.PurePosixPath]: the container paths, sorted as Crush sorts them.
     """
+    # Each "option global-context-path PATH" line of the crushrc: group 1 is PATH.
     found: list[str] = re.findall(
         r"(?m)^\s*option\s+global-context-path\s+(\S+)",
         CRUSHRC.read_text(),
@@ -301,6 +308,8 @@ def crushrc_context_windows() -> list[int]:
         list[int]: the windows, largest first.
     """
     crushrc: str = CRUSHRC.read_text()
+    # Windows written as "--context-window 131072", and the last field of a
+    # `try_model 8080 glimmer "Muse Glimmer" 131072` line.
     found: list[str] = re.findall(r"--context-window\s+(\d+)", crushrc) + re.findall(
         r'^try_model\s+\d+\s+\S+\s+"[^"]*"\s+(\d+)\s*$', crushrc, re.MULTILINE
     )

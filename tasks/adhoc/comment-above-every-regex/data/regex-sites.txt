@@ -1,0 +1,80 @@
+client/entrypoint/01-install-base-el9.sh:56:    sed -nE 's/^    ([A-Za-z0-9][A-Za-z0-9_.+-]*)( \\)?$/\1/p' "$fedora_script" |
+client/entrypoint/dotfiles/.config/crush/reference/ci_local.py:82:OS_CONDITION: re.Pattern[str] = re.compile(
+client/entrypoint/dotfiles/.config/crush/reference/ci_local.py:207:    if lines and all(re.match(r"make(\s|$)", line) for line in lines):
+client/entrypoint/dotfiles/.config/crush/reference/ci_local.py:538:            re.sub(r"[^\w.-]+", "_", f"{job.source}-{job.name}-{index}") + ".log"
+client/entrypoint/dotfiles/.config/crush/reference/nest_one_caller.py:184:            uses: re.Pattern[str] = re.compile(
+client/entrypoint/dotfiles/.config/crush/reference/review_status.py:51:SECTION_RE: re.Pattern[str] = re.compile(r"^#{2,3} (\d+(?:\.\d+)*)\.? (.+)$")
+client/entrypoint/dotfiles/.config/crush/reference/review_status.py:53:SECTION_REF_RE: re.Pattern[str] = re.compile(r"§(\d+(?:\.\d+)*)")
+client/entrypoint/dotfiles/.config/crush/reference/review_status.py:55:SOURCE_RE: re.Pattern[str] = re.compile(r"^\*\*Source:\*\*(.*)$")
+client/entrypoint/dotfiles/.config/crush/reference/review_status.py:60:FIELD_START_RE: re.Pattern[str] = re.compile(r"^\*\*[^*\n]+:\*\*")
+client/entrypoint/dotfiles/.config/crush/reference/review_status.py:93:FOLLOW_UP_ID_RE: re.Pattern[str] = re.compile(r"\bF\d+\b")
+client/entrypoint/dotfiles/.config/crush/reference/review_status.py:96:BULLET_ID_RE: re.Pattern[str] = re.compile(r"^\[(F\d+)\]\s*")
+client/entrypoint/dotfiles/.config/crush/reference/review_status.py:204:        tier_match: re.Match[str] | None = re.match(r"^- \*\*([^*:]+):\*\*", line)
+client/entrypoint/dotfiles/.config/crush/reference/review_status.py:206:        bullet_match: re.Match[str] | None = re.match(r"^\s{2,}- (.*)$", line)
+client/entrypoint/dotfiles/.config/crush/reference/review_status.py:342:        if re.fullmatch(r"\d{4}/\d{2}/\d{2}", "/".join(record.parts[-4:-1]))
+client/entrypoint/dotfiles/.config/crush/reference/source_coverage.py:58:TAG_RE: re.Pattern[str] = re.compile(r"covers:\s*(.+)$")
+client/entrypoint/dotfiles/.config/crush/reference/source_coverage.py:60:SOURCE_RE: re.Pattern[str] = re.compile(r"^\*\*Source:\*\*(.*)$")
+client/entrypoint/dotfiles/.config/crush/reference/source_coverage.py:65:FIELD_START_RE: re.Pattern[str] = re.compile(r"^\*\*[^*\n]+:\*\*")
+client/entrypoint/dotfiles/.config/crush/reference/source_coverage.py:99:ENTRY_ID_RE: re.Pattern[str] = re.compile(
+client/entrypoint/dotfiles/.config/crush/reference/source_coverage.py:225:            for token in (t.strip("`.;") for t in re.split(r"[,\s]+", match.group(1)))
+client/entrypoint/dotfiles/.config/crush/reference/source_coverage.py:290:            for token in (t.strip("`.") for t in re.split(r"[,;\s]+", refs))
+client/entrypoint/dotfiles/.config/crush/reference/survey_names_and_scope.py:92:            return re.compile(r"^\s*let (?:mut )?(\w+)\s*[:=]")
+client/entrypoint/dotfiles/.config/crush/reference/survey_names_and_scope.py:97:            return re.compile(r"^\s+(?:const )?[\w:<>,\*& ]+?[ \*&](\w+)\s*(?:=|\{).*;\s*$")
+client/entrypoint/dotfiles/.config/crush/reference/survey_names_and_scope.py:102:            return re.compile(r"^\s+(?:let\s+)?!?([a-z_]\w*)\s*(?:::[^=<]*)?(?:<-|=)(?!=)")
+client/entrypoint/dotfiles/.config/crush/reference/survey_names_and_scope.py:105:            return re.compile(r"^\s*(?:local |declare |readonly )?(?:-\w+ )?(\w+)=")
+client/entrypoint/dotfiles/.config/crush/reference/survey_names_and_scope.py:108:            return re.compile(r"^\s*(?:const|let) (\w+)\s*=")
+client/entrypoint/dotfiles/.config/crush/reference/survey_names_and_scope.py:211:        word for lines in lines_of.values() for line in lines for word in re.findall(r"\w+", line)
+client/entrypoint/dotfiles/.config/crush/reference/survey_names_and_scope.py:228:            signature: re.Pattern[str] = re.compile(rf"^\s*(?:let\s+)?{found.group(1)}\s*::[^=]*$")
+client/entrypoint/dotfiles/.config/crush/reference/survey_names_and_scope.py:231:                len(re.findall(rf"\b{found.group(1)}\b", row))
+client/entrypoint/dotfiles/.config/crush/reference/survey_names_and_scope.py:260:    exclude: re.Pattern[str] = re.compile(arguments.exclude)
+tasks/adhoc/verify-language-servers-on-rhel9/check_fedora_servers.sh:22:        # grep -E "^/usr/bin/" keeps only those), on one line.
+tasks/adhoc/verify-language-servers-on-rhel9/check_fedora_servers.sh:23:        printf "%-28s %s   %s\n" "$p" "$(rpm -q --qf "%{version}" "$p")" "$(rpm -ql "$p" | grep -E "^/usr/bin/" | tr "\n" " ")"
+tasks/reference/ci_local.py:82:OS_CONDITION: re.Pattern[str] = re.compile(
+tasks/reference/ci_local.py:207:    if lines and all(re.match(r"make(\s|$)", line) for line in lines):
+tasks/reference/ci_local.py:538:            re.sub(r"[^\w.-]+", "_", f"{job.source}-{job.name}-{index}") + ".log"
+tasks/reference/nest_one_caller.py:184:            uses: re.Pattern[str] = re.compile(
+tasks/reference/review_status.py:51:SECTION_RE: re.Pattern[str] = re.compile(r"^#{2,3} (\d+(?:\.\d+)*)\.? (.+)$")
+tasks/reference/review_status.py:53:SECTION_REF_RE: re.Pattern[str] = re.compile(r"§(\d+(?:\.\d+)*)")
+tasks/reference/review_status.py:55:SOURCE_RE: re.Pattern[str] = re.compile(r"^\*\*Source:\*\*(.*)$")
+tasks/reference/review_status.py:60:FIELD_START_RE: re.Pattern[str] = re.compile(r"^\*\*[^*\n]+:\*\*")
+tasks/reference/review_status.py:93:FOLLOW_UP_ID_RE: re.Pattern[str] = re.compile(r"\bF\d+\b")
+tasks/reference/review_status.py:96:BULLET_ID_RE: re.Pattern[str] = re.compile(r"^\[(F\d+)\]\s*")
+tasks/reference/review_status.py:204:        tier_match: re.Match[str] | None = re.match(r"^- \*\*([^*:]+):\*\*", line)
+tasks/reference/review_status.py:206:        bullet_match: re.Match[str] | None = re.match(r"^\s{2,}- (.*)$", line)
+tasks/reference/review_status.py:342:        if re.fullmatch(r"\d{4}/\d{2}/\d{2}", "/".join(record.parts[-4:-1]))
+tasks/reference/source_coverage.py:58:TAG_RE: re.Pattern[str] = re.compile(r"covers:\s*(.+)$")
+tasks/reference/source_coverage.py:60:SOURCE_RE: re.Pattern[str] = re.compile(r"^\*\*Source:\*\*(.*)$")
+tasks/reference/source_coverage.py:65:FIELD_START_RE: re.Pattern[str] = re.compile(r"^\*\*[^*\n]+:\*\*")
+tasks/reference/source_coverage.py:99:ENTRY_ID_RE: re.Pattern[str] = re.compile(
+tasks/reference/source_coverage.py:225:            for token in (t.strip("`.;") for t in re.split(r"[,\s]+", match.group(1)))
+tasks/reference/source_coverage.py:290:            for token in (t.strip("`.") for t in re.split(r"[,;\s]+", refs))
+tasks/reference/survey_names_and_scope.py:92:            return re.compile(r"^\s*let (?:mut )?(\w+)\s*[:=]")
+tasks/reference/survey_names_and_scope.py:97:            return re.compile(r"^\s+(?:const )?[\w:<>,\*& ]+?[ \*&](\w+)\s*(?:=|\{).*;\s*$")
+tasks/reference/survey_names_and_scope.py:102:            return re.compile(r"^\s+(?:let\s+)?!?([a-z_]\w*)\s*(?:::[^=<]*)?(?:<-|=)(?!=)")
+tasks/reference/survey_names_and_scope.py:105:            return re.compile(r"^\s*(?:local |declare |readonly )?(?:-\w+ )?(\w+)=")
+tasks/reference/survey_names_and_scope.py:108:            return re.compile(r"^\s*(?:const|let) (\w+)\s*=")
+tasks/reference/survey_names_and_scope.py:211:        word for lines in lines_of.values() for line in lines for word in re.findall(r"\w+", line)
+tasks/reference/survey_names_and_scope.py:228:            signature: re.Pattern[str] = re.compile(rf"^\s*(?:let\s+)?{found.group(1)}\s*::[^=]*$")
+tasks/reference/survey_names_and_scope.py:231:                len(re.findall(rf"\b{found.group(1)}\b", row))
+tasks/reference/survey_names_and_scope.py:260:    exclude: re.Pattern[str] = re.compile(arguments.exclude)
+tasks/reference/update_dep_common.sh:86:#   Print the first line of a vendored header matching <pattern> (a grep -E
+tools/check_lexical_binding_cookie.sh:31:    done < <(git -C "$repo" ls-files | grep -E '(^|/)\.emacs\.d/[^/]+\.el$')
+tools/measure_context.py:56:IMPORT_LINE: re.Pattern[str] = re.compile(r"(?m)^[ \t]*@(\S+)[ \t]*$")
+tools/measure_context.py:68:HEADING: re.Pattern[str] = re.compile(r"^(#{1,2}) +(.+?)\s*$")
+tools/measure_context.py:70:FENCE: re.Pattern[str] = re.compile(r"^\s*(```|~~~)")
+tools/measure_context.py:272:    block: re.Match[str] | None = re.search(
+tools/measure_context.py:280:    return re.findall(r'"([^"]+)"', block.group(1))
+tools/measure_context.py:290:    found: list[str] = re.findall(
+tools/measure_context.py:313:    found: list[str] = re.findall(r"--context-window\s+(\d+)", crushrc) + re.findall(
+tools/triage_dependency_egress.py:49:    "net/http": re.compile(r'"net/http"'),
+tools/triage_dependency_egress.py:50:    "net(raw)": re.compile(r'"net"'),
+tools/triage_dependency_egress.py:51:    "crypto/tls": re.compile(r'"crypto/tls"'),
+tools/triage_dependency_egress.py:53:    "grpc": re.compile(r'"google\.golang\.org/grpc[/"]'),
+tools/triage_dependency_egress.py:55:    "x/net": re.compile(r'"golang\.org/x/net/(http2|proxy|websocket)'),
+tools/triage_dependency_egress.py:57:    "websocket": re.compile(
+tools/triage_dependency_egress.py:60:    "net/smtp": re.compile(r'"net/smtp"'),
+tools/triage_dependency_egress.py:65:    "http-client": re.compile(
+tools/triage_dependency_egress.py:69:    "dial": re.compile(r"\b(net|tls)\.(Dial|DialTimeout|Dialer)\b"),
+tools/triage_dependency_egress.py:71:    "grpc-dial": re.compile(r"\bgrpc\.(Dial|DialContext|NewClient)\b"),
+tools/triage_dependency_egress.py:75:URL_RE: re.Pattern[str] = re.compile(r"https?://[a-zA-Z0-9._-]+")
+tools/triage_dependency_egress.py:76:URL_NOISE: re.Pattern[str] = re.compile(

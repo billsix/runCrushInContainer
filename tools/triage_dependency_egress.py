@@ -49,18 +49,25 @@ IMPORT_SIGNALS: dict[str, re.Pattern[str]] = {
     "net/http": re.compile(r'"net/http"'),
     "net(raw)": re.compile(r'"net"'),
     "crypto/tls": re.compile(r'"crypto/tls"'),
+    # The grpc module or any package under it.
     "grpc": re.compile(r'"google\.golang\.org/grpc[/"]'),
+    # The x/net packages that open connections: http2, proxy, websocket.
     "x/net": re.compile(r'"golang\.org/x/net/(http2|proxy|websocket)'),
+    # Any of the three common Go websocket libraries.
     "websocket": re.compile(
         r'"(github\.com/coder/websocket|github\.com/gorilla/websocket|nhooyr\.io/websocket)'
     ),
     "net/smtp": re.compile(r'"net/smtp"'),
 }
 CALL_SIGNALS: dict[str, re.Pattern[str]] = {
+    # A call that makes an HTTP request or client: http.Get, http.Post,
+    # http.NewRequest, http.DefaultClient, a http.Client{...} literal, etc.
     "http-client": re.compile(
         r"\bhttp\.(Get|Post|PostForm|Head|NewRequest|DefaultClient|Client\{)"
     ),
+    # A raw or TLS dial: net.Dial, tls.Dial, net.DialTimeout, a net.Dialer.
     "dial": re.compile(r"\b(net|tls)\.(Dial|DialTimeout|Dialer)\b"),
+    # Opening a gRPC client connection: grpc.Dial, DialContext, NewClient.
     "grpc-dial": re.compile(r"\bgrpc\.(Dial|DialContext|NewClient)\b"),
 }
 # Hardcoded endpoint literals. Exclude the noise classes that are provably not egress:

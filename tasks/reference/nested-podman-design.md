@@ -64,9 +64,15 @@ passthrough is ever added to the client, re-introduce that flag (see runClaude's
   (2026-08-29).** Historically the sandbox `/sys/fs/cgroup` was read-only and every
   inner run died with `cgroup.subtree_control: Read-only file system`; on the current
   host stack cgroup2 mounts rw and flagless inner runs work (verified in runClaude), but
-  the flag stays as harmless belt-and-braces. The standing convention: the sandbox
-  exports `NESTED_PODMAN=1` into nested-capable sessions (this client's Makefile always
-  did; runClaude's does as of 2026-08-29), and converted project Makefiles carry
+  the flag stays as harmless belt-and-braces. The flag is not free: under it every
+  `--memory`/`--cpus`/`--pids-limit` is silently ignored and `podman stats`/`top` fail.
+  The measurements and a tested line that keeps cgroups where the tree is writable:
+  runClaudeInContainer `tasks/reference/nested-podman-design.md`, "What
+  `--cgroups=disabled` costs, and turning cgroups back on" (2026-12-21); the fleet
+  change is its proposed `tasks/nested-cgroups-probe-instead-of-flag.md`. The standing
+  convention: the sandbox exports `NESTED_PODMAN=1` into nested-capable sessions (this
+  client's Makefile always did; runClaude's does as of 2026-08-29), and converted
+  project Makefiles carry
   `PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),--cgroups=disabled)` threaded
   into their `run` lines (never `build`) — so containerized targets Just Work nested and
   are byte-identical on a host. This client's own Makefile follows the convention too

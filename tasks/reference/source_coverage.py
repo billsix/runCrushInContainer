@@ -53,10 +53,15 @@ from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 SOURCES_DIR: str = "tasks/sources"
+# A "covers:" tag in a product file's comment: group 1 is the rest of the
+# line, e.g. "pearson/lesson-3, pearson/lesson-4".
 TAG_RE: re.Pattern[str] = re.compile(r"covers:\s*(.+)$")
+# A task's "**Source:**" line: group 1 is everything after the label.
 SOURCE_RE: re.Pattern[str] = re.compile(r"^\*\*Source:\*\*(.*)$")
 
 
+# The start of any bold field label, e.g. "**Status:**", which ends the
+# previous field's continuation lines.
 FIELD_START_RE: re.Pattern[str] = re.compile(r"^\*\*[^*\n]+:\*\*")
 
 
@@ -89,6 +94,8 @@ def logical_lines(text: str) -> list[str]:
     return lines
 
 
+# An outline entry id: lower-case words of letters, digits, '.', '_' and '-',
+# optionally joined by "/", e.g. "pearson/lesson-3.2".
 ENTRY_ID_RE: re.Pattern[str] = re.compile(
     r"[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)*"
 )
@@ -214,6 +221,7 @@ def tagged_ids(line: str, keys: Iterable[str]) -> list[str]:
         if match is None
         else [
             token
+            # Split the tag's list at commas and whitespace.
             for token in (t.strip("`.;") for t in re.split(r"[,\s]+", match.group(1)))
             if "/" in token and token.split("/")[0] in known
         ]
@@ -278,6 +286,7 @@ def cited_ids(refs: str) -> tuple[str, ...]:
     return tuple(
         dict.fromkeys(
             token
+            # Split the Source line's references at commas, semicolons and whitespace.
             for token in (t.strip("`.") for t in re.split(r"[,;\s]+", refs))
             if ENTRY_ID_RE.fullmatch(token) is not None
         )

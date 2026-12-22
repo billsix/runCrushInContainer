@@ -18,6 +18,8 @@ podman run --rm $PODMAN_RUN_FLAGS -v "$here":/adhoc:ro,z registry.fedoraproject.
     dnf install -y -q python3 ty gopls rust-analyzer clang-tools-extra nodejs-bash-language-server glsl-analyzer >/dev/null || exit 1
     echo "== binaries per package"
     for p in ty gopls rust-analyzer clang-tools-extra nodejs-bash-language-server glsl-analyzer; do
+        # The package version, then the files it installs under /usr/bin/ (the
+        # grep -E "^/usr/bin/" keeps only those), on one line.
         printf "%-28s %s   %s\n" "$p" "$(rpm -q --qf "%{version}" "$p")" "$(rpm -ql "$p" | grep -E "^/usr/bin/" | tr "\n" " ")"
     done
     echo "== handshakes"
