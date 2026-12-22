@@ -533,8 +533,8 @@ def run_job(
             print(f"    not run: {step.name} ({step.not_run_reason})", flush=True)
             continue
         log: pathlib.Path = log_dir / (
-            # Each run of characters other than letters, digits, '_', '.' and '-' becomes
-            # one '_', so the log name is a safe file name.
+            # Each run of characters other than letters, digits, '_', '.' and '-'
+            # becomes one '_', so the log name is a safe file name.
             re.sub(r"[^\w.-]+", "_", f"{job.source}-{job.name}-{index}") + ".log"
         )
         print(f"    run: {step.command}  (in {step.directory}, log {log})", flush=True)

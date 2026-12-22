@@ -539,6 +539,10 @@ image-import: ## load an image from a tar: make image-import FILE=foo.tar
 	@[ -n "$(FILE)" ] || { echo 'usage: make image-import FILE=<image tar>'; exit 2; }
 	$(CONTAINER_CMD) load -i $(FILE)
 
+# Lists each target whose line carries a "## description" comment, such as
+# "image: ## Build the image". The pattern matches a target name (letters, digits,
+# "_", "-") and a colon, then "## " and the text; awk splits each match at
+# ":...## " into the name and the description.
 .PHONY: help
 help:
 	@grep --extended-regexp '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-14s\033[0m %s\n", $$1, $$2}'
