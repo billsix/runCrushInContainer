@@ -24,8 +24,9 @@ Crush client runs the same nested podman, so the answer holds here:
 1. No separate measurement in a Crush client: the client's nested flags match
    runClaudeInContainer's, and the question is about the inner podman.
 2. The fleet change (add the flag only when the tree is not writable) is tracked once,
-   in runClaudeInContainer `tasks/nested-cgroups-probe-instead-of-flag.md` (proposed),
-   which names this repository's `client/Makefile` among the places to change.
+   in runClaudeInContainer
+   `tasks/archive/2026/12/22/nested-cgroups-probe-instead-of-flag.md`, which names this
+   repository's `client/Makefile` among the places to change.
 
 ## Verification
 
