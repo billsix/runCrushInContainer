@@ -44,10 +44,10 @@ added without one.
 - **Mirror:** this task is mirrored in runCrushInContainer `tasks/`; work on both
   repositories from this copy.
 
-- **Update (2026-12-23):** the example launches (part of step 3) have a task of their
-  own in each repository: runClaudeInContainer
-  `tasks/example-run-script-lists-common-launches.md` and runCrushInContainer
-  `tasks/run-scripts-list-common-launches.md`.
+- **Update (2026-12-23):** the example scripts are done (step 3's examples):
+  `exampleRunClaude.sh`, and runCrushInContainer's two run scripts and
+  `server/exampleServe.sh`, list the typical launches. The README tables, `make help`
+  and the check remain. `launchers-as-make-targets` was closed as not wanted.
 
 ## Findings (2026-12-15)
 

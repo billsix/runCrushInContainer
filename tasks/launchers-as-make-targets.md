@@ -1,6 +1,7 @@
 # Fold the one-shot launchers into the client Makefile, documented at its top
 
-**Status:** proposed — needs go-ahead
+**Status:** closed 2026-12-23, not wanted: the scripts are the main way to run Crush
+(William Emerison Six <billsix@gmail.com>)
 
 **Priority:** 5
 
@@ -45,10 +46,6 @@ seven cases, and the README shows the `make` form.
   shims) stays shell (github.com/billsix/runClaudeInContainer
   `tasks/reference/script-language-choice.md`).
 
-- **Update (2026-12-23):** the maintainer described the scripts as the main way to run
-  Crush, "instead of the makefile directly". Whether this task is still wanted is an
-  open question in `tasks/run-scripts-list-common-launches.md`.
-
 ## Findings (2026-12-15)
 
 Moving the logic itself into Make recipes is possible, but it fights Make in four
@@ -80,26 +77,3 @@ door:
   is unchanged; it gains one case for the targets' argument passing.
 - **Option B:** the whole lifecycle as a `.ONESHELL` recipe, with the scripts removed
   and the gate rewritten around a `podman` shim.
-
-## Plan (Option A, once decided)
-
-1. Add the two targets to `client/Makefile`. `MAC` is required, and so is
-   `EXTRA_PODMAN_FLAGS`, as `$2` is today (an empty value is allowed). `PROJECT`
-   defaults to the user's directory. `make -C client` changes `CURDIR` but leaves the
-   inherited `PWD` environment variable alone, so `$(PWD)` is where the user ran make.
-   Check this against how `client/Makefile` sets `PROJECT` today.
-2. Write the header block at the top of `client/Makefile`: the two session targets,
-   `shell`/`shell-exec`, and the flags they honour, pointing at the README's flag
-   section.
-3. Add a case to `tools/check_launchers.sh` for each target's argument passing, and run
-   the gate.
-4. Change the README's launcher section to the `make` form, keeping the script form as
-   the equivalent.
-
-## Open questions
-
-1. Option A (thin targets that run the kept scripts) or Option B (the whole lifecycle in
-   the Makefile, scripts removed)? Recommended: A.
-2. Should runClaudeInContainer's `exampleRunClaude.sh` get the same treatment, as a
-   documented `make` target that holds the maintainer's usual flags? Recommended: no; it
-   holds machine-specific paths (`/mnt/sda1`), so it stays an example script.
