@@ -22,7 +22,13 @@ image builds and starts on an enforcing host.
 
 - `CLAUDE.md` and `README.md` already say to use `:z` or no label, never `:Z`, for extra
   mounts.
-- `client/Dockerfile` has 11 `RUN` bind mounts, none with a relabel option (2026-12-22).
+- **This repo is where the failure was seen** (William Emerison Six <billsix@gmail.com>,
+  2026-12-22): the first `RUN` of `client/Dockerfile`, which mounts
+  `entrypoint/00-install-minimal.sh`, needed `,z`. The committed file has 11 bind mounts
+  and has never had the option.
+- The likely cause: the files here are `unlabeled_t` (read 2026-12-22), a type confined
+  containers are normally refused. The container runs with `label=disable`, so nothing
+  ever relabels them. The other ten mounts would fail the same way.
 - `client/Makefile` passes the vendored sources to `podman build` as `--volume ...:ro`
   with no label (`CRUSH_VENDOR_FLAGS`). Check these on an enforcing host:
   runClaudeInContainer has no equivalent, so its task does not cover them.
@@ -34,10 +40,13 @@ image builds and starts on an enforcing host.
 
 - [ ] Mirror `tasks/reference/selinux-and-containers.md` once it exists; decide whether
   to bake it (the mapping table in `tasks/reference/container-file-layout.md`).
-- [ ] Apply the rules to `client/Dockerfile`, `client/Makefile` and the launchers.
+- [ ] Apply the build-mount rule to all 11 mounts, or to the one `build` line in
+  `client/Makefile`, whichever the runClaudeInContainer task settles. Then replace the
+  comment in the `Dockerfile` that says "no relabel option".
+- [ ] Check the launchers and `CRUSH_VENDOR_FLAGS` against the rules.
 - [ ] `[HOST]`, enforcing: build the image, including the vendored offline build, and
   start a launcher session.
 
 ## Open questions
 
-None here; the two in the runClaudeInContainer task decide this one too.
+None here; the one in the runClaudeInContainer task decides this one too.
