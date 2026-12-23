@@ -128,9 +128,9 @@ the drop-in `/etc/containers/storage.conf.d/50-crush-nested.conf`, and
 `tasks/reference/nested-podman-design.md` ("Which storage config the nested podman
 reads").
 
-### (c) No tmpfs over the host runtime dir's `libpod` state
+### (c) No tmpfs for a runtime directory
 
-Unlike runClaudeInContainer, the client mounts no tmpfs over `$XDG_RUNTIME_DIR/libpod`
+Unlike runClaudeInContainer, the client mounts no tmpfs at `/run/user/0`
 (`tasks/reference/nested-podman-design.md`). Nested inner runs need `--cgroups=disabled`
 and, for networking, `--network=host` — see that doc.
 
