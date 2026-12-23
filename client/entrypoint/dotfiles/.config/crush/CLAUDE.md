@@ -454,6 +454,15 @@ checkers (`ruff`, `ty`, `check_local_annotations.py`) on it too. (Incident 2026-
 in the Claude sandbox: two `tasks/adhoc/` scans written without opening the Python
 standard, so most bindings were unannotated.)
 
+**The code a script WRITES is held to the standard too.** After a codemod, a port or a
+generator writes code, check the result against that language's standard: run its
+formatter, linter and checkers (`c_designated_init_check.py`, `c_dispatch_check.py` and
+`check_local_annotations.py` in a project's `tools/`), then read one example of each
+kind of construct. Apply the corrections; they may be later commits. One-shot script:
+commit its output as it came, then correct it. A generator that runs again: correct the
+generator and regenerate, never the output. (William Emerison Six <billsix@gmail.com>,
+2026-12-22; a Lua-to-C port had left 447 positional struct initializers.)
+
 **Bulk op (find-many → fix-each)? Discover with a shell tool, don't tree-walk in
 Python** — one `rg -n` / `git grep -n` returns just the matches instead of spending the
 model's small context reading every file front-to-back. Log them to
@@ -734,6 +743,13 @@ per step. To prove a refactor changed nothing, **derive the "before" mechanicall
 (revert the one thing, diff outputs) — never hand-transcribe it. Hand-instrumentation
 (print/trace) recipes per language, on demand:
 `~/.config/crush/reference/print-debugging.md`.
+
+When gdb or lldb does not stop, step or start inside a project's container, rule out
+three things before blaming address randomization: the debug binary is hidden by the
+mounted checkout, the program was built without `-g`, or the function you break on does
+not exist. If the message is about `personality`, tell the debugger not to try (gdb
+`set disable-randomization off`, lldb `settings set target.disable-aslr false`). Detail:
+github.com/billsix/runCrushInContainer `tasks/reference/debuggers-in-containers.md`.
 
 **Integer types / conversions:** don't eyeball them — build under
 `-Wconversion -Wsign-conversion` for a per-site worklist (from→to types), and use
