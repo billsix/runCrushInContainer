@@ -1,101 +1,67 @@
 # Apply the naming and scope rules, per language (Python, bash)
 
-**Status:** in progress (branch `naming-and-scope-2026-12-23`)
-
-**Priority:** 7 (a readability sweep with no deadline)
-
-**Difficulty:** 5 (33 tracked files in the languages below; the judgment is in which
-leads to leave alone)
-
-**Created:** 2026-11-25 (William Emerison Six <billsix@gmail.com>: "make a task in all
-of my repos for my projects in /mnt/sda1 to apply them, per language", and the same day
-"make a task for all of them, but only start work on hanoi and spimulator").
+**Completed:** 2026-12-23 (William Emerison Six <billsix@gmail.com>), by the agent in an
+overnight batch, on branch `naming-and-scope-2026-12-23`. Created 2026-11-25.
 
 **Source:** github.com/billsix/towersofhanoi
 `tasks/apply-naming-and-scope-rules-per-language-across-repositories.md` (the fleet task
 that wrote this one).
 
-## BLUF
+## The rules
 
-Five naming and scope rules are written for every language in the shared coding
-standards. This task applies them to the code in github.com/billsix/runCrushInContainer
-that the maintainer wrote: survey for leads, apply by discretion, record what was left
-alone and why, and pass the repository's own gate. Done means each language in the table
-has been surveyed and either changed or recorded as left alone, with the gate green.
+Five naming and scope rules, written per language in the coding standards of
+github.com/billsix/runClaudeInContainer `tasks/reference/`: inline a binding used once;
+a binding used twice does not automatically earn a name; declare at the point of use;
+nest a one-caller helper in its caller (in C, a `static` function directly above it; not
+in bash); shadow deliberately where the language allows it.
 
-## Context
-
-**The five rules:** inline a binding used once (a comment above the expression names
-it); a binding used twice does not automatically earn a name; declare a name at the
-point of use; nest a helper with one caller inside that caller, where the language has a
-nested function; shadow deliberately when nesting, where the language allows it. Each
-language's standard says how the rule reads there and which bindings must stay.
-
-**Languages here** (tracked files, counted 2026-11-25 with `git ls-files`; paths
-matching `elpa/|/imgui/|doctest/|vendor|third_party|node_modules|^builddir/` left out; a
-`.h` file counts as C even in a C++ tree):
-
-| Language | Files | Where (top-level directory, files) | Section in github.com/billsix/runClaudeInContainer `tasks/reference/` | What differs from Python |
-| -- | -- | -- | -- | -- |
-| Python | 16 | `tasks` 7, `tools` 5, `client` 3, `server` 1 | `python-coding-standard.md`, "Inline a value used once…" and "What earns an extraction" | the baseline; `nest_one_caller.py --dry-run` lists and then nests the one-caller helpers |
-| bash | 17 | `client` 10, `tools` 4, `tasks` 3 | `shell-and-gate-scripts.md`, "Names and scope in bash" | rule 4 does not apply (functions are global); `local` at the point of use |
-
-**Read first:** this repository's `CLAUDE.md` if it has one (its gate, its vendored and
-generated trees, whose code each tree is), then the standard's section for each language
-above.
-
-**Whose code.** The cross-project rule is to sweep code the maintainer wrote and to
-leave another author's code alone: book examples, a game's original source, a vendored
-library and generated files are out of scope even when tracked. The first plan step
-settles this per tree.
-
-**The pattern to copy** is the Python batch of 2026-11-25,
-github.com/billsix/towersofhanoi
-`tasks/archive/2026/11/25/apply-2026-11-06-naming-and-scope-rules.md`: it surveyed
-first, applied by discretion, left GUI and GL construction blocks and tests alone, kept
-helpers that a test imports or that name a step of a teaching method, and recorded each
-group it left with the reason.
-
-**The survey tool.**
-`python3 ~/.claude/reference/survey_names_and_scope.py [--language rust] [--exclude REGEX]`
-(canonical in github.com/billsix/runClaudeInContainer `tasks/reference/`; Crush:
-`~/.config/crush/reference/`) lists functions named exactly twice and locals named
-exactly twice inside their function, for Rust, C++, C, Haskell, bash and JavaScript. Its
-counts are textual: a callback passed by name, a trait method and a name repeated in a
-comment are miscounted, so read every lead. For Python,
-`python3 ~/.claude/reference/nest_one_caller.py --dry-run FILE ...` lists the one-caller
-helpers and why it would skip each.
-
-**The `entrypoint/*.sh` scripts are done** (2026-11-26, in the fleet-wide pass recorded
-in github.com/billsix/runClaudeInContainer
-`tasks/archive/2026/11/26/survey-entrypoint-template-scripts-naming-and-scope.md`): no
-changes; none of this repository's leads was a single-use assignment the rule removes.
-This task keeps the repository's other shell scripts.
-
-## Plan
-
-- [ ] Settle scope: list the trees that are the maintainer's own code, and write the
-  excluded ones here with the reason.
-- [ ] Per language: run the survey, save its output under
-  `tasks/adhoc/apply-naming-and-scope-rules-per-language/data/`, and read the leads.
-- [ ] Per language: apply the rules by discretion, one commit-sized unit per language,
-  keeping the bindings the standard lists (guards and RAII objects, out-parameter
-  targets, values read before their source changes, calls made for a side effect, test
-  inputs and case tables, names that carry the lesson in teaching code).
-- [ ] Run the formatter on the changed files only, then the repository's gate (format,
-  type-check or build, tests), and record the result.
-- [ ] Write the done-record: what changed, what was left alone and why, per language.
-
-## Decisions (2026-12-23)
-
-Go-ahead from William Emerison Six <billsix@gmail.com>, 2026-12-23, with open questions
-left to the agent's discretion. The agent decided:
+## Decisions
 
 1. **In scope:** `tools/*.py`, `server/tools/*.py`, and the shell scripts in `tools/`
-   and `client/`. **Out:** `tasks/adhoc/` (one-shot scripts of their own tasks),
-   `client/entrypoint/` (done 2026-11-26), Emacs Lisp.
-2. **The mirrored tools are changed in github.com/billsix/runClaudeInContainer** and
-   copied here byte-identical, into `tasks/reference/`, `tools/` and the baked client
-   copy.
+   and `client/`. Out: `tasks/adhoc/` (one-shot scripts of their own tasks),
+   `client/entrypoint/` (done in the 2026-11-26 fleet pass), Emacs Lisp.
+2. **The mirrored tools were changed in github.com/billsix/runClaudeInContainer** and
+   copied here byte-identical; its record of this task says what changed in them and
+   which tools were left because other projects hold copies.
 3. **A helper nests only where its caller stays readable.** A named phase of a `main()`
    stays at module level.
+
+## What changed
+
+- **Mirrors:** `add_trailing_commas.py`, `review_status.py` and `source_coverage.py` in
+  `tasks/reference/` and in the baked client copy
+  (`client/entrypoint/dotfiles/.config/crush/reference/`), and
+  `tools/verify_history_copy.py`. `cmp` against the canonical files is clean.
+- `server/tools/checksum.py`: `name` and `size` in `load_manifest` inlined, with a
+  comment giving the manifest line's fields.
+- `tools/measure_context.py`: `body` and `source` inlined; a comment says why
+  `expanded_text` must stay a statement (the substitution fills `children`).
+- `tools/sweep_egress_patch_combos.py`: `digest` and `now` inlined.
+- `tools/ty_lsp_probe.py`: `caps`, bound sixty lines above its one use, inlined there.
+
+## Left alone
+
+- **Phases and documented steps with one caller:** the readers in `gguf_header.py`, the
+  table and path helpers in `measure_context.py`, `scan_module` and `classify` in
+  `triage_dependency_egress.py`, `finished_task` and `print_row` in
+  `watch_prefix_reuse.py`, `check_setup`, `_read`.
+- **`key` in `gguf_header.py`:** it reads the stream before the next read moves it.
+- **Values computed once for a loop, or that an f-string would hide:** `signals`,
+  `mounts`, `width`, `size_text`, `shares`, `share`, `mode`, `missing` and `extra`.
+- **bash:** every lead is a kept case: `status=$?`, named positional parameters, before
+  and after snapshots in `check_launchers.sh`, per-command environment assignments, and
+  one-caller functions that name a phase (`build_forward_flags`, `wait_for_tunnel`).
+
+## Verification
+
+Checked directly in the sandbox; the client image was not built, by decision, so the
+baked copies were compared with `cmp` but not run in the image. On the four files
+changed only here: `ty check` clean, `ruff check` clean, 7 doctests pass, and
+`ruff format` reports only the line in `sweep_egress_patch_combos.py` it reported
+before.
+
+The old and the new version of each printed identical output: `checksum.py` writing,
+verifying and refusing a manifest; `measure_context.py` with its estimate and against a
+stub `/tokenize` server; `sweep_egress_patch_combos.py --list` and its manifest of the
+vendored tree (the sweep itself, which builds Crush for each combination, was not run);
+`ty_lsp_probe.py` in its four modes, timings aside.
