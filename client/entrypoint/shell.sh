@@ -13,12 +13,18 @@ set -e
 
 # Push credentials never enter this container: the maintainer pushes from the host, an agent
 # never does (~/.config/crush/reference/container-file-layout.md, "What is never mounted").
-# Refuse to start, before any setup, with a forwarded ssh-agent socket or a private key under
-# ~/.ssh. client/Makefile refuses EXTRA_PODMAN_FLAGS that name one; this catches whatever got
-# past it.
-if [ -n "${SSH_AUTH_SOCK:-}" ] || grep -rqs -- 'PRIVATE KEY' "$HOME/.ssh"; then
+# Refuse to start, before any setup, with a forwarded ssh-agent socket, an ssh or gpg agent's
+# socket in a runtime directory, or a private key under ~/.ssh. client/Makefile refuses
+# EXTRA_PODMAN_FLAGS that name one; this catches whatever got past it.
+# (test -S, not find's -type s: for a socket mounted by itself, -type s reports the file it covers.)
+agent_socket=$(find /run/user "${XDG_RUNTIME_DIR:-/run/user}" -maxdepth 4 \
+    \( -name '*ssh*' -o -name 'S.gpg-agent*' -o -path '*/keyring/*' \) \
+    -exec test -S {} \; -print -quit 2>/dev/null || true)
+if [ -n "${SSH_AUTH_SOCK:-}" ] || [ -n "$agent_socket" ] || grep -rqs -- 'PRIVATE KEY' "$HOME/.ssh"; then
     if [ -n "${SSH_AUTH_SOCK:-}" ]; then
         found="an ssh-agent socket (SSH_AUTH_SOCK=$SSH_AUTH_SOCK)"
+    elif [ -n "$agent_socket" ]; then
+        found="an ssh or gpg agent's socket ($agent_socket)"
     else
         found="a private key under ~/.ssh"
     fi
