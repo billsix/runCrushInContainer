@@ -25,8 +25,10 @@ seven cases, and the README shows the `make` form.
   a second part, can't those scripts just be part of the Makefile, with them documented
   at the top?" ("those scripts" are the three above; the request called them
   `crush-session-*.sh`, a name no file has.)
+
 - **What the launchers do:** `tasks/reference/client-network-modes-and-launchers.md`,
   "The launchers" and "Why each design choice". In order:
+
   1. `make image`.
   2. A fresh `mktemp -d`.
   3. A blocking `ssh -f -N -o ExitOnForwardFailure=yes` with a ControlMaster socket.
@@ -34,12 +36,18 @@ seven cases, and the README shows the `make` form.
   5. `make shell` with `PROJECT=$PWD` and `NESTED_PODMAN` defaulting to 1.
   6. A trap that closes the tunnel (`ssh -O exit`) and removes the temp dir on every
      exit path, with exit codes 130/143/129 for INT/TERM/HUP.
+
 - **The regression gate:** `tools/check_launchers.sh` shims `ssh` and `make` on `PATH`
   and runs seven cases, including SIGINT under `set -m` and the `NESTED_PODMAN=0`
   opt-out.
+
 - **The rule on script language:** process and signal control (`trap`, job control, PATH
   shims) stays shell (github.com/billsix/runClaudeInContainer
   `tasks/reference/script-language-choice.md`).
+
+- **Update (2026-12-23):** the maintainer described the scripts as the main way to run
+  Crush, "instead of the makefile directly". Whether this task is still wanted is an
+  open question in `tasks/run-scripts-list-common-launches.md`.
 
 ## Findings (2026-12-15)
 
