@@ -10,7 +10,7 @@
 
 **Mirrors:** github.com/billsix/runClaudeInContainer
 `tasks/coding-standard-checkers-in-python.md`, which holds the inventory, the plan and
-the open question. The tools are written there and copied here byte-identical.
+the decisions. The tools are written there and copied here byte-identical.
 
 ## BLUF
 
