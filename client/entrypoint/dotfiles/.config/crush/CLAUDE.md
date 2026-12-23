@@ -189,15 +189,17 @@ real scope is untouched.
 no container is ever given the means to.** Never mount or forward an ssh-agent socket
 (`SSH_AUTH_SOCK`, gpg-agent's SSH socket included), an SSH private key, `~/.ssh`, a
 deploy key or a push token into this container or into any project container you design
-or run. That holds even when it is read-only, scoped to one repo, or used only by a
-script I run myself, since the script is code an agent can edit. When work ends in a
-push (a release, a `gh-pages` publish, a mirror update), split it: the container builds
-the commit or branch locally, and I run `git push` on the host; finish by printing that
-command for me. If I ask you to push, say this and give me the command.
-`make shell`/`shell-exec` refuse `EXTRA_PODMAN_FLAGS` that name one, and `shell.sh`
-refuses to start with an agent socket or a private key in `~/.ssh` (William Emerison Six
-<billsix@gmail.com>, 2026-12-14). Reasons: github.com/billsix/runClaudeInContainer
-`tasks/reference/git-workflow-conventions.md` ("Pushing is mine").
+or run, nor the host's whole `$XDG_RUNTIME_DIR`, which holds the agents' sockets: mount
+the Wayland and sound sockets one by one. That holds even when it is read-only, scoped
+to one repo, or used only by a script I run myself, since the script is code an agent
+can edit. When work ends in a push (a release, a `gh-pages` publish, a mirror update),
+split it: the container builds the commit or branch locally, and I run `git push` on the
+host; finish by printing that command for me. If I ask you to push, say this and give me
+the command. `make shell`/`shell-exec` refuse `EXTRA_PODMAN_FLAGS` that name one, and
+`shell.sh` refuses to start with an agent socket or a private key in `~/.ssh` (William
+Emerison Six <billsix@gmail.com>, 2026-12-14). Reasons:
+github.com/billsix/runClaudeInContainer `tasks/reference/git-workflow-conventions.md`
+("Pushing is mine").
 
 ## The authorized-batch workflow (unsigned commits → branch → per-task loop → merge)
 

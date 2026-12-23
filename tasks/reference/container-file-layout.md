@@ -105,10 +105,12 @@ passthrough:
 
 - `client/Makefile`'s `NO_PUSH_CREDENTIALS`, the first recipe line of `shell` and
   `shell-exec`, refuses flags that name an ssh-agent socket (`SSH_AUTH_SOCK`,
-  `ssh-agent`, `/agent.`, `S.gpg-agent.ssh`, `keyring/ssh`, or the host's own
-  `$SSH_AUTH_SOCK` value) or anything under `.ssh`;
-- `client/entrypoint/shell.sh` exits 1 before any setup when `SSH_AUTH_SOCK` is set or a
-  file under `~/.ssh` holds a private key.
+  `ssh-agent`, `/agent.`, `S.gpg-agent.ssh`, `keyring/ssh`, `gcr/ssh`, or the host's own
+  `$SSH_AUTH_SOCK` value), the host's whole `$XDG_RUNTIME_DIR`, or anything under
+  `.ssh`;
+- `client/entrypoint/shell.sh` exits 1 before any setup when `SSH_AUTH_SOCK` is set, an
+  ssh or gpg agent's socket is in a runtime directory, or a file under `~/.ssh` holds a
+  private key.
 
 The launchers' own `ssh` (the model tunnel) runs on the Linux host and never reaches the
 container (the repo's `tasks/reference/client-network-modes-and-launchers.md`). The rule

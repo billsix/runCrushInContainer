@@ -183,8 +183,10 @@ EXTRA_MOUNTS ?=
 # paths, or by the host's own $SSH_AUTH_SOCK value, since the shell expands $SSH_AUTH_SOCK before
 # make sees it) or anything under ~/.ssh. entrypoint/shell.sh refuses the same inside. The
 # launchers' tunnel ssh runs on the host and is not affected.
-PUSH_CREDENTIAL_PATTERNS := SSH_AUTH_SOCK ssh-agent /agent. S.gpg-agent.ssh keyring/ssh .ssh $(SSH_AUTH_SOCK)
-NO_PUSH_CREDENTIALS = $(if $(strip $(foreach p,$(PUSH_CREDENTIAL_PATTERNS),$(findstring $(p),$(EXTRA_PODMAN_FLAGS) $(EXTRA_MOUNTS)))),$(error refusing: EXTRA_PODMAN_FLAGS/EXTRA_MOUNTS name an ssh-agent socket or ~/.ssh. No push credential enters a container; push from the host (tasks/reference/container-file-layout.md, "What is never mounted")))
+# The host's whole $XDG_RUNTIME_DIR is refused too: the agents' sockets are in it.
+PUSH_CREDENTIAL_PATTERNS := SSH_AUTH_SOCK ssh-agent /agent. S.gpg-agent.ssh keyring/ssh gcr/ssh .ssh $(SSH_AUTH_SOCK) \
+	$(if $(XDG_RUNTIME_DIR),$(XDG_RUNTIME_DIR): $(XDG_RUNTIME_DIR)/:)
+NO_PUSH_CREDENTIALS = $(if $(strip $(foreach p,$(PUSH_CREDENTIAL_PATTERNS),$(findstring $(p),$(EXTRA_PODMAN_FLAGS) $(EXTRA_MOUNTS)))),$(error refusing: EXTRA_PODMAN_FLAGS/EXTRA_MOUNTS name an ssh-agent socket, ~/.ssh or all of XDG_RUNTIME_DIR. No push credential enters a container; push from the host (tasks/reference/container-file-layout.md, "What is never mounted")))
 
 # Signing keys never enter the container either: a signature means the maintainer made the
 # commit, and agents commit unsigned. Refuse EXTRA_PODMAN_FLAGS/EXTRA_MOUNTS that name ~/.gnupg
