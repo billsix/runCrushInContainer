@@ -40,13 +40,18 @@ image builds and starts on an enforcing host.
 
 - [ ] Mirror `tasks/reference/selinux-and-containers.md` once it exists; decide whether
   to bake it (the mapping table in `tasks/reference/container-file-layout.md`).
-- [ ] Apply the build-mount rule to all 11 mounts, or to the one `build` line in
-  `client/Makefile`, whichever the runClaudeInContainer task settles. Then replace the
-  comment in the `Dockerfile` that says "no relabel option".
+- [ ] Pass `z` to podman through a build argument, the form chosen (William Emerison Six
+  <billsix@gmail.com>, 2026-12-23): `ARG BIND_OPTS=""` after `FROM`, `${BIND_OPTS}` at
+  the end of `target=` in all 11 mounts, and `BUILD_MOUNT_FLAGS` on the `build` line of
+  `client/Makefile`. The text and its pitfalls are in
+  github.com/billsix/runClaudeInContainer
+  `tasks/reference/build-time-bind-mounts-for-install-scripts.md`, "SELinux". Replace
+  the Dockerfile comment that says "no relabel option". This repo goes first, as the
+  test case.
 - [ ] Check the launchers and `CRUSH_VENDOR_FLAGS` against the rules.
 - [ ] `[HOST]`, enforcing: build the image, including the vendored offline build, and
   start a launcher session.
 
 ## Open questions
 
-None here; the one in the runClaudeInContainer task decides this one too.
+None.
