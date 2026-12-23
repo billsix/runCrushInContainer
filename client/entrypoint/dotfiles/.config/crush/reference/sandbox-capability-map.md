@@ -70,8 +70,8 @@ assistant — `lean` + `lake`, installed via elan, not dnf; added 2026-09-26 —
   freeglut/GLUT C++ demos won't render under Xvfb** — they fail with X `BadAtom` and
   capture black. GLFW-based demos render fine; for GLUT use the host display, not the
   headless path.
-- **Host display passthrough:** X11 socket + Wayland (`$XDG_RUNTIME_DIR`) mounts are
-  always on — GUI apps (GTK/Qt apps, Emacs-pgtk) display on the host in interactive use.
+- **No host display or sound passthrough:** the client mounts no X11, Wayland or sound
+  socket, so a GUI app can only be run headless (Xvfb, above).
 - Dev libraries for GL/Vulkan/SDL (glew, glfw, **freeglut/-devel** (added 2026-08-02,
   for building nested GLUT C++ demos), SDL2_image, SDL3(+sound), vulkan-tools,
   **libshaderc-devel** (added 2026-09-22: the HarbourMasters N64 ports' libultraship

@@ -48,14 +48,15 @@ on tmpfs, 62 s under fuse-overlayfs. `shell.sh` warns at start when podman repor
 native overlay diff (an image built before the switch). Requirements and lore:
 runClaudeInContainer's `tasks/reference/nested-run-and-gates.md` ("Storage speed").
 
-## Difference from runClaudeInContainer: no libpod-shadow tmpfs
+## Difference from runClaudeInContainer: no runtime-directory tmpfs
 
-runClaude also adds a `--tmpfs $XDG_RUNTIME_DIR/libpod` to shadow the *host* podman's
-rootless state, because it bind-mounts the host's `$XDG_RUNTIME_DIR` (for Wayland/Pulse)
-which carries a host `libpod/tmp/pause.pid`. **The Crush client does NOT mount the host
-`$XDG_RUNTIME_DIR`** (it's barebones — no Wayland/X passthrough), so there is no host
-podman state to collide with, and the shadow tmpfs is unnecessary. If X/Wayland
-passthrough is ever added to the client, re-introduce that flag (see runClaude's doc).
+runClaude mounts a tmpfs as the container's own `/run/user/0`, because it sets
+`$XDG_RUNTIME_DIR` to hold the host's Wayland and sound sockets, mounted one by one.
+**The Crush client passes no display or sound through and mounts nothing of the host's
+`$XDG_RUNTIME_DIR`**, so it needs no such tmpfs. If passthrough is ever added, mount
+single sockets the same way, never the host's directory: it holds the ssh and gpg
+agents' sockets, and the host podman's `libpod/tmp/pause.pid`, which breaks the inner
+podman (see runClaude's `tasks/reference/nested-podman-design.md`).
 
 ## Operating it — the rules that bite
 
