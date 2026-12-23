@@ -1,6 +1,6 @@
 # Apply the naming and scope rules, per language (Python, bash)
 
-**Status:** proposed — needs go-ahead
+**Status:** in progress (branch `naming-and-scope-2026-12-23`)
 
 **Priority:** 7 (a readability sweep with no deadline)
 
@@ -86,7 +86,16 @@ This task keeps the repository's other shell scripts.
   type-check or build, tests), and record the result.
 - [ ] Write the done-record: what changed, what was left alone and why, per language.
 
-## Open questions
+## Decisions (2026-12-23)
 
-None recorded. Scope (the first plan step) is the executor's call under the whose-code
-rule; ask only if a tree's authorship is unclear.
+Go-ahead from William Emerison Six <billsix@gmail.com>, 2026-12-23, with open questions
+left to the agent's discretion. The agent decided:
+
+1. **In scope:** `tools/*.py`, `server/tools/*.py`, and the shell scripts in `tools/`
+   and `client/`. **Out:** `tasks/adhoc/` (one-shot scripts of their own tasks),
+   `client/entrypoint/` (done 2026-11-26), Emacs Lisp.
+2. **The mirrored tools are changed in github.com/billsix/runClaudeInContainer** and
+   copied here byte-identical, into `tasks/reference/`, `tools/` and the baked client
+   copy.
+3. **A helper nests only where its caller stays readable.** A named phase of a `main()`
+   stays at module level.
