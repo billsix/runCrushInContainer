@@ -75,8 +75,7 @@ def tree_entries(repo: pathlib.Path, commit: str) -> TreeEntries:
         The tree entries.
     """
     entries: TreeEntries = {}
-    listing: str = git(repo, "ls-tree", "-r", "-z", commit)
-    for record in listing.split("\0"):
+    for record in git(repo, "ls-tree", "-r", "-z", commit).split("\0"):
         if not record:
             continue
         meta: str

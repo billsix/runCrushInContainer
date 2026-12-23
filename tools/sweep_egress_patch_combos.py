@@ -170,8 +170,7 @@ def manifest(touched: list[str]) -> str:
     for rel in touched:
         path: Path = CRUSH / rel
         if path.exists():
-            digest: str = hashlib.sha256(path.read_bytes()).hexdigest()
-            lines.append(f"{digest}  {rel}")
+            lines.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {rel}")
         else:
             lines.append(f"ABSENT  {rel}")
     return "\n".join(lines)
@@ -214,8 +213,7 @@ class Sweep:
 
     def check_clean(self, combo: str) -> None:
         """Assert the touched tree is byte-identical to the pristine baseline, else abort."""
-        now: str = manifest(self.touched)
-        if now != self.baseline:
+        if manifest(self.touched) != self.baseline:
             print(f"TREE NOT RESTORED after: {combo}", file=sys.stderr)
             raise SystemExit(1)
 

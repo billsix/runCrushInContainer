@@ -103,7 +103,6 @@ def probe(root: str, pyfile: str, mode: str) -> None:
     fpath: pathlib.Path = (
         given if given.is_absolute() else pathlib.Path(root) / given
     ).resolve()
-    caps: Message = {} if mode == "minimal" else RICH
     proc: subprocess.Popen[bytes] = subprocess.Popen(
         ["ty", "server"],
         cwd=root,
@@ -164,7 +163,7 @@ def probe(root: str, pyfile: str, mode: str) -> None:
             "params": {
                 "processId": None,
                 "rootUri": uri,
-                "capabilities": caps,
+                "capabilities": {} if mode == "minimal" else RICH,
                 "workspaceFolders": [{"uri": uri, "name": pathlib.Path(root).name}],
             },
         },

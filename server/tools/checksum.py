@@ -89,17 +89,16 @@ def load_manifest(manifest: str) -> dict[str, dict[str, str]]:
     with open(manifest, encoding="utf-8") as handle:
         line: str
         for line in handle:
+            # DIST, the file name, its size, then algorithm and hash pairs.
             fields: list[str] = line.split()
             if len(fields) < 3 or fields[0] != "DIST":
                 continue
-            name: str = fields[1]
-            size: str = fields[2]
-            record: dict[str, str] = {"size": size}
+            record: dict[str, str] = {"size": fields[2]}
             rest: list[str] = fields[3:]
             i: int
             for i in range(0, len(rest) - 1, 2):
                 record[rest[i].upper()] = rest[i + 1]
-            entries[name] = record
+            entries[fields[1]] = record
     return entries
 
 
