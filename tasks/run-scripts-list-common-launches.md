@@ -1,6 +1,6 @@
 # The run scripts: common launches to copy, in comments at the top of each
 
-**Status:** proposed — needs go-ahead
+**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-23)
 
 **Priority:** 4
 
@@ -80,11 +80,9 @@ beside those lines.
 5. Point `README.md`'s launcher section at the scripts' comments, keeping its shortest
    examples.
 
-## Open questions
+## Answers (William Emerison Six <billsix@gmail.com>, 2026-12-23)
 
-1. `tasks/launchers-as-make-targets.md` would make `make` targets the way in. Since you
-   now say the scripts are, should that task be closed as not wanted? Recommended: yes.
-2. The Mac side has no run script: the model server is started with
-   `make serve MODEL=...`. Should this task also add an example script there, with a
-   commented-out line for each model and tuning option? Recommended: yes, the same idea
-   for the other half of the workflow.
+1. `tasks/launchers-as-make-targets.md` is closed as not wanted: the scripts are the way
+   in.
+2. The Mac side gets an example script too, with a commented-out line for each model and
+   tuning option.
