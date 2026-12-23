@@ -222,14 +222,12 @@ def parse_follow_ups(lines: Sequence[str]) -> list[FollowUp]:
 
 def citations(repo: pathlib.Path, record: str) -> list[Citation]:
     """Every task's ``**Source:**`` line that names ``record``, open and archived."""
-    open_tasks: list[pathlib.Path] = sorted((repo / "tasks").glob("*.md"))
-    done_tasks: list[pathlib.Path] = sorted((repo / "tasks" / "archive").rglob("*.md"))
     found: list[Citation] = []
     task: pathlib.Path
     done: bool
     for task, done in [
-        *((t, False) for t in open_tasks),
-        *((t, True) for t in done_tasks),
+        *((t, False) for t in sorted((repo / "tasks").glob("*.md"))),
+        *((t, True) for t in sorted((repo / "tasks" / "archive").rglob("*.md"))),
     ]:
         line: str
         for line in logical_lines(task.read_text(encoding="utf-8")):

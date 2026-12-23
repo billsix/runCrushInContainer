@@ -179,7 +179,6 @@ def parse_source(key: str, path: str, data: Mapping[str, Any]) -> Source:
     >>> [str(e.added) for e in src.entries]
     ['2026-11-27', '2026-11-27']
     """
-    entered: datetime.date | None = data.get("entered")
     return Source(
         key,
         str(data.get("citation", key)),
@@ -193,7 +192,7 @@ def parse_source(key: str, path: str, data: Mapping[str, Any]) -> Source:
                 page_verified=bool(raw.get("page_verified", False)),
                 decision=Decision(raw.get("decision", Decision.UNDECIDED.value)),
                 reason=str(raw.get("reason", "")),
-                added=raw.get("added", entered),
+                added=raw.get("added", data.get("entered")),
                 withdrawn=bool(raw.get("withdrawn", False)),
             )
             for raw in data.get("entries", [])
@@ -228,20 +227,20 @@ def tagged_ids(line: str, keys: Iterable[str]) -> list[str]:
     )
 
 
-def product_files(repo: pathlib.Path) -> list[str]:
-    """Files that may carry tags: tracked or new, not ignored, outside ``tasks/``."""
-    listed: str = subprocess.run(
-        ["git", "ls-files", "-co", "--exclude-standard"],
-        cwd=repo,
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout
-    return [name for name in listed.splitlines() if not name.startswith("tasks/")]
-
-
 def tags(repo: pathlib.Path, keys: Sequence[str]) -> dict[str, list[str]]:
     """Each tagged full entry ID, with the product files that tag it."""
+
+    def product_files(repo: pathlib.Path) -> list[str]:
+        """Files that may carry tags: tracked or new, not ignored, outside ``tasks/``."""
+        listed: str = subprocess.run(
+            ["git", "ls-files", "-co", "--exclude-standard"],
+            cwd=repo,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+        return [name for name in listed.splitlines() if not name.startswith("tasks/")]
+
     found: dict[str, list[str]] = {}
     name: str
     for name in product_files(repo):
@@ -295,14 +294,12 @@ def cited_ids(refs: str) -> tuple[str, ...]:
 
 def citations(repo: pathlib.Path, outline: str) -> list[Citation]:
     """Every task's ``**Source:**`` line that names ``outline``, open and archived."""
-    open_tasks: list[pathlib.Path] = sorted((repo / "tasks").glob("*.md"))
-    done_tasks: list[pathlib.Path] = sorted((repo / "tasks" / "archive").rglob("*.md"))
     found: list[Citation] = []
     task: pathlib.Path
     done: bool
     for task, done in [
-        *((t, False) for t in open_tasks),
-        *((t, True) for t in done_tasks),
+        *((t, False) for t in sorted((repo / "tasks").glob("*.md"))),
+        *((t, True) for t in sorted((repo / "tasks" / "archive").rglob("*.md"))),
     ]:
         line: str
         for line in logical_lines(task.read_text(encoding="utf-8")):
@@ -380,7 +377,6 @@ def citation_text(source: Source, entry_id: str) -> str:
     'A Book, 2012, 5-4, "Medians", p. 12 (page not checked against the source)'
     """
     entry: Entry = next(e for e in source.entries if e.id == entry_id)
-    number: str = inherited(source, entry_id, "number")
     page: str = inherited(source, entry_id, "page")
     verified: bool = any(
         e.page_verified
@@ -391,7 +387,7 @@ def citation_text(source: Source, entry_id: str) -> str:
         part
         for part in (
             source.citation,
-            number,
+            inherited(source, entry_id, "number"),
             f'"{entry.title}"' if entry.title else "",
             (
                 f"p. {page}"
@@ -563,14 +559,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--cite", metavar="FULL_ID", help="print one entry's citation")
     args: argparse.Namespace = parser.parse_args(argv)
     repo: pathlib.Path = pathlib.Path.cwd()
-    files: list[pathlib.Path] = sorted((repo / SOURCES_DIR).glob("*.toml"))
     sources: list[Source] = [
         parse_source(
             file.stem,
             f"{SOURCES_DIR}/{file.name}",
             tomllib.loads(file.read_text("utf-8")),
         )
-        for file in files
+        for file in sorted((repo / SOURCES_DIR).glob("*.toml"))
     ]
     if not sources:
         raise SystemExit(f"source_coverage: no outlines under {SOURCES_DIR}/")

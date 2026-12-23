@@ -100,10 +100,9 @@ def llama_tokenizer(url: str) -> Callable[[str], int]:
     """
 
     def count(text: str) -> int:
-        body: bytes = json.dumps({"content": text}).encode()
         request: urllib.request.Request = urllib.request.Request(
             url.rstrip("/") + "/tokenize",
-            data=body,
+            data=json.dumps({"content": text}).encode(),
             headers={"Content-Type": "application/json"},
         )
         with urllib.request.urlopen(request, timeout=60) as response:
@@ -232,7 +231,7 @@ def expand_imports(
         children.append(Splice(path=absolute, raw=raw, children=grandchildren))
         return expanded
 
-    expanded_text: str = IMPORT_LINE.sub(splice, content)
+    expanded_text: str = IMPORT_LINE.sub(splice, content)  # fills `children`
     return expanded_text, tuple(children)
 
 
@@ -266,12 +265,11 @@ def crush_default_context_paths() -> list[str]:
     Returns:
         list[str]: the project instruction-file names Crush looks for in its cwd.
     """
-    source: str = (CRUSH_SOURCE / "internal" / "config" / "config.go").read_text()
     # The body of the Go slice literal `var defaultContextPaths = []string{ ... }`,
     # up to the closing brace at the start of a line (group 1).
     block: re.Match[str] | None = re.search(
         r"var defaultContextPaths = \[\]string\{(.*?)\n\}",
-        source,
+        (CRUSH_SOURCE / "internal" / "config" / "config.go").read_text(),
         re.DOTALL,
     )
     if block is None:

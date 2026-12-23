@@ -72,8 +72,7 @@ def comma_positions(source: str) -> list[tuple[int, int]]:
 
     def at(line: int, byte_column: int) -> tuple[int, int]:
         """An ast position (a UTF-8 byte column) as a tokenize one (a character)."""
-        encoded: bytes = source_lines[line - 1].encode()
-        return (line, len(encoded[:byte_column].decode()))
+        return (line, len(source_lines[line - 1].encode()[:byte_column].decode()))
 
     def closing_index(open_index: int) -> int:
         """The index of the bracket token matching the one at `open_index`."""
@@ -106,8 +105,7 @@ def comma_positions(source: str) -> list[tuple[int, int]]:
                     for i in range(after_func + 1, len(tokens))
                     if tokens[i].type == tokenize.OP and tokens[i].string == "("
                 )
-                items: list[Item] = [*args, *keywords]
-                return (open_index, items)
+                return (open_index, [*args, *keywords])
             case ast.FunctionDef(args=arguments) | ast.AsyncFunctionDef(args=arguments):
                 name_index: int = next(
                     i
