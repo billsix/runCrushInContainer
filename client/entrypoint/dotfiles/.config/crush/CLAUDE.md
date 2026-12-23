@@ -744,6 +744,13 @@ per step. To prove a refactor changed nothing, **derive the "before" mechanicall
 (print/trace) recipes per language, on demand:
 `~/.config/crush/reference/print-debugging.md`.
 
+When gdb or lldb does not stop, step or start inside a project's container, rule out
+three things before blaming address randomization: the debug binary is hidden by the
+mounted checkout, the program was built without `-g`, or the function you break on does
+not exist. If the message is about `personality`, tell the debugger not to try (gdb
+`set disable-randomization off`, lldb `settings set target.disable-aslr false`). Detail:
+github.com/billsix/runCrushInContainer `tasks/reference/debuggers-in-containers.md`.
+
 **Integer types / conversions:** don't eyeball them — build under
 `-Wconversion -Wsign-conversion` for a per-site worklist (from→to types), and use
 `clang -Xclang -ast-dump` / `clang-query` (`implicitCastExpr`, `CastKind`) to see every
