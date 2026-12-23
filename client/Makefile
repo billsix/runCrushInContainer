@@ -238,7 +238,9 @@ endif
 # NOTE: distinct from the NESTED_PODMAN launch flag below (which makes the container this
 # Makefile LAUNCHES nested-capable); both read the env via `?=`, so a nested session also
 # inherits the launch flag — capability deliberately carries inward.
-PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),--cgroups=disabled)
+# Only where the cgroup tree is read-only (an older host stack); elsewhere a nested run keeps
+# its cgroup, so --memory, --cpus, --pids-limit and podman stats work.
+PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),$(if $(shell test -w /sys/fs/cgroup/cgroup.subtree_control || echo ro),--cgroups=disabled))
 
 # SELinux: run the container UNCONFINED, matching how the sibling runClaudeInContainer runs
 # under NESTED_PODMAN=1. Without this, on an enforcing host the confined container is denied

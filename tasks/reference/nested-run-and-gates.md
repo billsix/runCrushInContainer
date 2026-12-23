@@ -40,16 +40,16 @@ container).
 **2. `--cgroups=disabled` on inner runs — now handled by the `PODMAN_RUN_FLAGS`
 convention (2026-08-29).** Historically the sandbox's `/sys/fs/cgroup` was read-only and
 every inner `podman run` died without `--cgroups=disabled`; on the current host stack
-cgroup2 mounts rw and flagless inner runs work, but the flag stays as harmless
-belt-and-braces. The standing convention: a `NESTED_PODMAN=1` sandbox **exports
+cgroup2 mounts rw and flagless inner runs work, so the flag is added only where the
+cgroup tree is read-only. The standing convention: a `NESTED_PODMAN=1` sandbox **exports
 `NESTED_PODMAN=1` into the session**, and each converted project Makefile carries
-`PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),--cgroups=disabled)` threaded
-into every `$(CONTAINER_CMD) run` line (never `build` — podman build rejects the flag
-and doesn't need it) — so `make test`/`make run` Just Work nested, and on the host (env
-var absent) behave byte-identically. **Converting an unconverted project's Makefile to
-this pattern is pre-authorized** (it is the permanent-passthrough idiom the personal
-overlay already blesses); for one-off runs in unconverted projects, appending the flag
-to a hand-run `podman run` remains fine. Full design + rollout status:
+`PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),$(if $(shell test -w /sys/fs/cgroup/cgroup.subtree_control || echo ro),--cgroups=disabled))`
+threaded into every `$(CONTAINER_CMD) run` line (never `build` — podman build rejects
+the flag and doesn't need it) — so `make test`/`make run` Just Work nested, and on the
+host (env var absent) behave byte-identically. **Converting an unconverted project's
+Makefile to this pattern is pre-authorized** (it is the permanent-passthrough idiom the
+personal overlay already blesses); for one-off runs in unconverted projects, appending
+the flag to a hand-run `podman run` remains fine. Full design + rollout status:
 runClaudeInContainer `tasks/reference/nested-podman-design.md` ("The PODMAN_RUN_FLAGS
 convention").
 
