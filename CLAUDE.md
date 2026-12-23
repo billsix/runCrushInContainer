@@ -152,12 +152,14 @@ tool run in place, mirrored the same way. `source_coverage.py` (which entries of
 project's `tasks/sources/<key>.toml` outline of an external book its pages tag and its
 tasks cite; `tasks/reference/external-source-outlines.md`) is another. `ci_local.py`
 (runs the `make` lines of a project's CI files for its local-only `make ci-local`
-target) is a shared, vendored tool mirrored the same way. `tools/measure_context.py`
-prints how much of each registered model's context window the preseeded context
-(conventions, overlay, project `CLAUDE.md`, template, tools) uses, with no build or
-network; see `tasks/reference/crush-context-assembly.md`. `tools/watch_prefix_reuse.py`
-polls llama-server's `/slots` during a session and prints how much of each prompt was
-reused from the cache; see `tasks/reference/llama-server-memory-and-flags.md`.
+target) is a shared, vendored tool mirrored the same way, and so is
+`check_sphinx_regions.py` (a Sphinx book includes code by named regions;
+`tasks/reference/sphinx-book-conventions.md`). `tools/measure_context.py` prints how
+much of each registered model's context window the preseeded context (conventions,
+overlay, project `CLAUDE.md`, template, tools) uses, with no build or network; see
+`tasks/reference/crush-context-assembly.md`. `tools/watch_prefix_reuse.py` polls
+llama-server's `/slots` during a session and prints how much of each prompt was reused
+from the cache; see `tasks/reference/llama-server-memory-and-flags.md`.
 
 ## Reference docs
 

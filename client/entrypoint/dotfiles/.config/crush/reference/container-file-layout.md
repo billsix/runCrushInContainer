@@ -165,6 +165,7 @@ copies' in-repo source directory is
 | `source_coverage.py` (a tool, not a doc) | yes | yes (copied from runClaudeInContainer; added 2026-11-27) — **keep the copies byte-identical** |
 | `survey_names_and_scope.py` (a tool, not a doc) | yes | yes (copied from runClaudeInContainer; added 2026-11-25) — **keep the copies byte-identical** |
 | `ci_local.py` (a tool, not a doc) | yes | yes (copied from runClaudeInContainer; added 2026-12-01) — **keep the copies byte-identical** |
+| `check_sphinx_regions.py` (a tool, not a doc) | yes | yes (copied from runClaudeInContainer; added 2026-12-23) — **keep the copies byte-identical** |
 | `javascript-coding-standard.md` | no | yes (copied from runClaudeInContainer) |
 | `reimplementing-third-party-libraries.md` | no | yes (copied from runClaudeInContainer) |
 | `token-and-context-economy.md` | yes | yes (copied from runClaudeInContainer) — **keep in sync** |
