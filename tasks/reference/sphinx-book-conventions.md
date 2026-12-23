@@ -3,10 +3,10 @@
 **Reference doc** — how to make a project's Sphinx book (`book/docs/`, HTML + lualatex
 PDF over an autodoc'd Python package) render *cleanly*. The config/rendering companion
 to the **docstring STYLE** rule, which lives in `python-coding-standard.md` ("Docstrings
-— Google / napoleon style"). Read before touching a book's `conf.py`/`api.rst` or
-chasing a docs-build warning. Distilled from the geometricalgebra book work, 2026-09-26
-(William Emerison Six <billsix@gmail.com>); the per-project build mechanics stay in that
-project's own `book-and-docs-pipeline.md`.
+— Google / napoleon style"). Read before touching a book's `conf.py`/`api.rst`,
+including code in a page, or chasing a docs-build warning. Distilled from the
+geometricalgebra book work, 2026-09-26 (William Emerison Six <billsix@gmail.com>); the
+per-project build mechanics stay in that project's own `book-and-docs-pipeline.md`.
 
 > **Shared across both sandboxes — three byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
@@ -28,6 +28,56 @@ actual warnings before "fixing" anything.** Predicted problems are often already
 (e.g. `|A|` inside a ` ` \`\` code-span or a `::` literal block is NOT parsed as RST, so
 it does not warn), and the real ones are elsewhere. Fix exactly what the build reports,
 then rebuild to confirm zero.
+
+## Include code by a named region, never by line number
+
+A page that shows part of a source file names a region of it. The region is marked in
+the source, in that language's comment syntax:
+
+```python
+# doc-region-begin draw paddle 1
+...
+# doc-region-end draw paddle 1
+```
+
+```rst
+.. literalinclude:: ../../src/demos/demo07.py
+   :language: python
+   :start-after: doc-region-begin draw paddle 1
+   :end-before: doc-region-end draw paddle 1
+   :linenos:
+   :lineno-match:
+   :caption: src/demos/demo07.py
+```
+
+- **Never `:lines:`, `:start-at:` or `:end-at:`, nor `:start-after:` on ordinary code.**
+  Line numbers go stale with any edit above them, and a line of code used as an anchor
+  goes stale when the code is edited. Both fail silently, by showing the wrong lines:
+  the spimulator book had listings that ended in the middle of a statement, and one that
+  showed a `.data` section under the caption "exit's reverse-walk loop". An include with
+  no selection, of a whole file, is fine.
+- **Each name is unique in its file, and none begins another** (`allocate` and
+  `allocate_init` clash). Sphinx takes the first line that *contains* the text.
+- **Name the region for what it shows** (`read loop`, `my_main`), not where it is.
+- **Put the edges at whole statements**, the comment that heads a statement included.
+- **A region holds no other region's marker:** Sphinx would print it. To show a function
+  in pieces, put the pieces side by side; a begin and an end with different names can
+  span several.
+- **`:lineno-match:`** prints the file's own line numbers, so nothing needs updating.
+- **Prose names a label or function, not a line number**, for the same reason.
+- **When other text quotes a source line number** (a program's output that prints one),
+  put the marker in place of a blank line, so nothing below it moves.
+
+**The check** is `check_sphinx_regions.py BOOK_DIR` (next to this doc; a shared,
+vendored tool: copy it into the project's `tools/` and run it where the book's sources
+are checked). It fails on every mistake above that a program can see, and on a marker or
+file that does not exist, which Sphinx turns into an empty listing with at most a
+warning. A book that quotes a checkout made at build time adds `--skip-missing`.
+
+The pattern is from github.com/billsix/Programming3DComputerGraphics
+(`tasks/reference/book-and-docs-pipeline.md`, "The doc-region `literalinclude`
+mechanism"), which keeps its own checker, as does github.com/billsix/geometricalgebra
+(William Emerison Six <billsix@gmail.com>, 2026-12-23).
 
 ## The recurring fixes
 

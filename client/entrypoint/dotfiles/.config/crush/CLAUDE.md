@@ -502,6 +502,16 @@ shell even when long:** real-tool pipelines, process/signal/job control (`trap`,
 `foo.py`, and prove byte-identical output first. A helper like a `git()` wrapper goes to
 a SHARED module only at the 2–3-real-consumer bar — inline it until then.
 
+## A Sphinx page includes code by a named region, never by line number
+
+Mark the code in its source file with `doc-region-begin NAME` / `doc-region-end NAME`
+comments and include it with `:start-after: doc-region-begin NAME` and
+`:end-before: doc-region-end NAME`. Never `:lines:`, `:start-at:` or `:end-at:`: they
+show the wrong lines after the next edit, and Sphinx does not say so. Each name is
+unique in its file and none begins another. `check_sphinx_regions.py` checks it; vendor
+it into the project's `tools/` (William Emerison Six <billsix@gmail.com>, 2026-12-23).
+Detail: `~/.config/crush/reference/sphinx-book-conventions.md`.
+
 ## The diversion stack (`~/.config/crush/stack.md`) — you maintain it
 
 A global (cross-repo) markdown breadcrumb trail of **diversions**, read **bottom-up**:
