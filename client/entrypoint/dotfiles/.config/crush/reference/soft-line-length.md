@@ -109,11 +109,14 @@ byte-identically into each project (compare with `cmp` after editing the canonic
   `/venv` and `constraints.txt`. The Dockerfile runs it in one `RUN` with both files
   bind-mounted (`tasks/reference/build-time-bind-mounts-for-install-scripts.md`); it
   installs `python3` and `git-core` first when the image lacks them.
-- `entrypoint/format-markdown.sh`: `git ls-files '*.md' | xargs mdformat`, with
-  `safe.directory='*'` because the mounted repo's owner differs inside the container,
-  and with each line of the root `.mdformat-exclude` (below) as an `:(exclude,glob)`
-  pathspec. Without mdformat it fails inside a container and only warns on a host. A
-  project's `format.sh` calls it as one more step
+- `entrypoint/format-markdown.sh`: mdformat over what
+  `git ls-files --cached --others --exclude-standard '*.md'` lists and exists: every
+  tracked file, and every new one that is not ignored, so a file is formatted before its
+  first commit (until 2026-12-24 it took tracked files only, and three new task files
+  were merged unformatted). It runs with `safe.directory='*'` because the mounted repo's
+  owner differs inside the container, and with each line of the root `.mdformat-exclude`
+  (below) as an `:(exclude,glob)` pathspec. Without mdformat it fails inside a container
+  and only warns on a host. A project's `format.sh` calls it as one more step
   (`bash entrypoint/format-markdown.sh || status=1`), so `check-format` CI covers
   Markdown with no CI change.
 - `.mdformat.toml` at the root: `wrap = 88`, `number = true`, `end_of_line = "lf"`,
