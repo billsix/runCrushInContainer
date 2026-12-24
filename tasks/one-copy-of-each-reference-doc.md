@@ -1,6 +1,6 @@
 # Keep one copy of each reference document, as runClaudeInContainer does
 
-**Status:** proposed — needs go-ahead
+**Status:** in progress
 
 **Priority:** 3
 
@@ -84,31 +84,16 @@ keeping copies in sync is left.
 - `CLAUDE.md` and `commands/` under `client/entrypoint/dotfiles/.config/crush/` are
   baked, but have one copy each.
 
-## Open questions
+## Decisions
 
-1. Which way should a session get the documents? Each leaves one copy.
+All (William Emerison Six
+<billsix@gmail.com>, 2026-12-24), as recommended:
 
-   - (a) **Mount only**, as in the plan. Someone who runs the image by hand, without
-     this repository's Makefile, has no reference documents; runClaudeInContainer is the
-     same.
-   - (b) **Move `client/Makefile` and `client/Dockerfile` up to the repository's root.**
-     The maintainer said this is fine: "the server doesn't use those, so there's no
-     conflict" (William Emerison Six <billsix@gmail.com>, 2026-12-24). The build then
-     sees `tasks/reference/` and can bake it, the mount is written as in
-     runClaudeInContainer, and the two repositories have the same shape. It costs more:
-     every `make -C client …` in the README, the run scripts, `vendor.sh` and the
-     documents changes, every `COPY entrypoint/…` gets a `client/` in front, and a
-     `.dockerignore` at the root must keep `server/` (the models and llama.cpp) and
-     `client/vendor/` out of the build.
-   - (c) Mount, and also bake from where the files are now, by giving the build a second
-     folder (`podman build --build-context`).
-
-   Recommended: (a) now, because it solves the problem by itself; (b) as a task of its
-   own if the shared shape is wanted.
-
-2. Should the mount be read-only? runClaudeInContainer's is writable, so that a session
-   can correct a document. Recommended: writable, as there.
-
-3. Should a check compare the shared documents between the two repositories? Of the
-   baked files that both have, 6 differ, some on purpose. Recommended: yes, as a task of
-   its own.
+1. **Mount only** ((a) of three). Not chosen: moving `client/Makefile` and
+   `client/Dockerfile` up to the repository's root, and baking through a second build
+   folder.
+2. **The mount is writable**, as in runClaudeInContainer, so a session can correct a
+   document.
+3. **A check compares the documents both repositories have**, as a task of its own:
+   github.com/billsix/runClaudeInContainer
+   `tasks/check-documents-shared-with-runcrush.md`.
