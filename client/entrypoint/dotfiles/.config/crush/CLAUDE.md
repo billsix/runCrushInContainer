@@ -112,6 +112,11 @@ answer (William Emerison Six <billsix@gmail.com>, 2026-11-06).
 Attach a warning/gotcha **inline, at the step where I'd act on it**, not in a trailing
 notes block. If step 3 is risky, the warning goes in step 3.
 
+**A go-ahead and its condition are one sentence, condition first:** I act on the
+sentence that says yes, and may not read the next one. "Without switching branches
+there, you can merge X", never "You can merge X. Don't switch branches." The same for a
+"yes" that opens an answer, and for a table's "ready" cell.
+
 ## Say whether each follow-up is required, recommended, or optional
 
 When you list follow-ups, next steps, or cleanup, **tag each with its action status —
