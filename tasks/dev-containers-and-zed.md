@@ -247,8 +247,7 @@ The recommendation is an additive change:
    SELinux relabel, whether the devcontainer CLI is needed on the host, and Zed's
    language servers offline.
 2. Write the result into runClaudeInContainer `tasks/reference/dev-containers.md`; here,
-   bake a byte-identical copy into `client/entrypoint/dotfiles/.config/crush/reference/`
-   and add its row to both copies of `container-file-layout.md`.
+   put a byte-identical copy in `tasks/reference/`.
 3. Add the optional tier and its conformance line to the template spec, and a pointer to
    the personal overlay's "My project layout" section, both in
    github.com/billsix/dotfiles.

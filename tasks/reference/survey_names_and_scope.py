@@ -3,7 +3,7 @@
 # SHARED TOOL -- keep every copy byte-identical.
 # Canonical: runClaudeInContainer tasks/reference/survey_names_and_scope.py
 #   (github.com/billsix/runClaudeInContainer). Mirrored in runCrushInContainer
-#   tasks/reference/ and its baked client copy. Run from inside a project:
+#   tasks/reference/. Run from inside a project:
 #     python3 ~/.claude/reference/survey_names_and_scope.py [--language rust] [--exclude REGEX]
 #   (Crush: ~/.config/crush/reference/survey_names_and_scope.py). Needs universal-ctags.
 #   The rules it surveys for: each language standard's "Locals and helpers" section.

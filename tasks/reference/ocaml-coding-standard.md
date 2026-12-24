@@ -12,15 +12,14 @@ billsEmacsConfigs example (github.com/billsix/billsEmacsConfigs `ocaml/`), plus 
 OCaml.org programming guidelines, the OCaml manual's warning list, and the dune and
 ocamlformat documentation; sources at the end.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/ocaml-coding-standard.md` (github.com/billsix/runClaudeInContainer),
 > mounted in a Claude Code session at `~/.claude/reference/ocaml-coding-standard.md`.
-> Copies in runCrushInContainer (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/ocaml-coding-standard.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/ocaml-coding-standard.md` —
-> delivered to a Crush session at `~/.config/crush/reference/ocaml-coding-standard.md`.
-> Edit the canonical, then re-copy it over the other two.
+> The copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/ocaml-coding-standard.md`, mounted in a Crush session at
+> `~/.config/crush/reference/ocaml-coding-standard.md`. Edit the canonical, then re-copy
+> it over the other.
 
 Written for both humans and AI agents: each rule is a statement and a one-line reason.
 **The standard is split in two:** (a) what **the toolchain enforces mechanically**

@@ -10,17 +10,15 @@ only. (Written 2026-11-11 — William Emerison Six <billsix@gmail.com> — from 
 every binding of a 7,600-line GHC program taught: the Haskell engine port of
 github.com/billsix/spimulator, `port/haskell/`, the worked example cited below.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/haskell-coding-standard.md`
 > (github.com/billsix/runClaudeInContainer), mounted in a Claude Code session at
-> `~/.claude/reference/haskell-coding-standard.md`. Copies in runCrushInContainer
-> (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/haskell-coding-standard.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/haskell-coding-standard.md` —
-> delivered to a Crush session at
+> `~/.claude/reference/haskell-coding-standard.md`. The copy in runCrushInContainer
+> (github.com/billsix/runCrushInContainer):
+> `tasks/reference/haskell-coding-standard.md`, mounted in a Crush session at
 > `~/.config/crush/reference/haskell-coding-standard.md`. Edit the canonical, then
-> re-copy it over the other two.
+> re-copy it over the other.
 
 Written for both humans and AI agents: each rule is a statement and a one-line reason.
 **The standard is split in two:**

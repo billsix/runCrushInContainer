@@ -11,15 +11,14 @@ this doc names no one project's files. (Written 2026-12-16 — William Emerison 
 conventions, the .NET code-analysis and `dotnet format` documentation, and the C#
 compiler's pattern-matching diagnostics; sources at the end.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/csharp-coding-standard.md` (github.com/billsix/runClaudeInContainer),
 > mounted in a Claude Code session at `~/.claude/reference/csharp-coding-standard.md`.
-> Copies in runCrushInContainer (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/csharp-coding-standard.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/csharp-coding-standard.md` —
-> delivered to a Crush session at `~/.config/crush/reference/csharp-coding-standard.md`.
-> Edit the canonical, then re-copy it over the other two.
+> The copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/csharp-coding-standard.md`, mounted in a Crush session at
+> `~/.config/crush/reference/csharp-coding-standard.md`. Edit the canonical, then
+> re-copy it over the other.
 
 Written for both humans and AI agents: each rule is a statement and a one-line reason.
 **The standard is split in two** — (a) what **the SDK enforces mechanically** (the

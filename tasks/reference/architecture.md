@@ -122,9 +122,9 @@ purpose.
 
 - **File layout — what the Dockerfile bakes vs what the Makefile mounts over it, and the
   final container paths — is mapped in `tasks/reference/container-file-layout.md`**
-  (printable via `make -C client manifest`; also baked at
-  `~/.config/crush/reference/container-file-layout.md` so the agent can read it
-  in-container). Consult it before citing a container path.
+  (printable via `make -C client manifest`; in the container,
+  `~/.config/crush/reference/container-file-layout.md`). Consult it before citing a
+  container path.
 - **One image, always the full toolchain (2026-09-12):** `make image` (on the host)
   builds the full ~460-package image with all the language servers the crushrc declares.
   There is no `FULL_TOOLCHAIN` flag — image content is fixed, and `NESTED_PODMAN` is
@@ -457,7 +457,8 @@ The full working-method machinery is **ported and in use** (Phases 0–4, 2026-0
   `tasks/reference/`);
 - **cross-project conventions** — a lean, always-loaded `CLAUDE.md` baked at
   `~/.config/crush/CLAUDE.md` and registered as a `global-context-path` in `crushrc`
-  (the reference docs + personal overlay pulled in via the `@`-import patch);
+  (the stack and the personal overlay pulled in via the `@`-import patch; the reference
+  docs are mounted from `tasks/reference/` and read on demand);
 - **diversion stack** — the host's `~/.config/crush/stack.md` (the client's own, not
   runClaudeInContainer's), seeded if absent, mounted at the same container path and
   `@`-imported by the baked `CLAUDE.md`, so it survives the `--rm` container and is in
@@ -515,10 +516,10 @@ still works), and a dedicated `crush-config-layering.md` (optional — covered b
 "Blocked tasks" convention and `/recheck-blocked` were ported 2026-11-15; a URL
 `Recheck:` needs the with-internet launcher.)
 
-**Copied from runClaudeInContainer because something here cites them** (byte mirrors in
-`tasks/reference/`, repo-only, not baked; 2026-11-15): `nested-run-and-gates.md`,
-`codegen-conventions.md`, `minimal-nested-images.md`, `claude-config-layering.md`. The
-rest of runClaude's reference docs that are not here
-(code-style/communication/git-workflow/task-doc/ reference-doc conventions, the
-diversion-stack doc, and others) are cited by nothing here and stay unported; they are
-read from github.com/billsix/runClaudeInContainer when needed.
+**Copied from runClaudeInContainer because something here cites them** (in
+`tasks/reference/`; 2026-11-15): `nested-run-and-gates.md`, `codegen-conventions.md`,
+`minimal-nested-images.md`, `claude-config-layering.md`. The rest of runClaude's
+reference docs that are not here (code-style/communication/git-workflow/task-doc/
+reference-doc conventions, the diversion-stack doc, and others) are cited by nothing
+here and stay unported; they are read from github.com/billsix/runClaudeInContainer when
+needed.

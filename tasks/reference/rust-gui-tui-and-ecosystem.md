@@ -9,17 +9,15 @@ github.com/billsix/towersofhanoi to Rust: a `rust/` Cargo workspace of one libra
 \+ four front-ends, built and verified in the sandbox. Versions below are what resolved
 at that time; re-check with `cargo add`/docs.rs before pinning.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/rust-gui-tui-and-ecosystem.md`
 > (github.com/billsix/runClaudeInContainer), mounted in a Claude Code session at
-> `~/.claude/reference/rust-gui-tui-and-ecosystem.md`. Copies in runCrushInContainer
-> (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/rust-gui-tui-and-ecosystem.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/rust-gui-tui-and-ecosystem.md` —
-> delivered to a Crush session at
+> `~/.claude/reference/rust-gui-tui-and-ecosystem.md`. The copy in runCrushInContainer
+> (github.com/billsix/runCrushInContainer):
+> `tasks/reference/rust-gui-tui-and-ecosystem.md`, mounted in a Crush session at
 > `~/.config/crush/reference/rust-gui-tui-and-ecosystem.md`. Edit the canonical, then
-> re-copy it over the other two.
+> re-copy it over the other.
 
 ## The Rust toolchain in the sandbox
 

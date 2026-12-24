@@ -11,15 +11,14 @@ house guides and the billsEmacsConfigs example (github.com/billsix/billsEmacsCon
 `ruby/`), plus the community Ruby Style Guide, RuboCop's default configuration, the RBS
 and Steep documentation, and minitest's README; sources at the end.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/ruby-coding-standard.md` (github.com/billsix/runClaudeInContainer),
-> mounted in a Claude Code session at `~/.claude/reference/ruby-coding-standard.md`.
-> Copies in runCrushInContainer (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/ruby-coding-standard.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/ruby-coding-standard.md` —
-> delivered to a Crush session at `~/.config/crush/reference/ruby-coding-standard.md`.
-> Edit the canonical, then re-copy it over the other two.
+> mounted in a Claude Code session at `~/.claude/reference/ruby-coding-standard.md`. The
+> copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/ruby-coding-standard.md`, mounted in a Crush session at
+> `~/.config/crush/reference/ruby-coding-standard.md`. Edit the canonical, then re-copy
+> it over the other.
 
 Written for both humans and AI agents: each rule is a statement and a one-line reason.
 **The standard is split in two:** (a) what **the toolchain enforces mechanically**

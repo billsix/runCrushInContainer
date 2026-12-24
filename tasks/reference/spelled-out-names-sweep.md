@@ -9,15 +9,13 @@ the one worked example is cited by URL at the end. (Written 2026-11-14 — Willi
 Emerison Six <billsix@gmail.com> — from the sweep of a C simulator core and its Python,
 Haskell and Rust ports, about 1,500 names.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/spelled-out-names-sweep.md`
 > (github.com/billsix/runClaudeInContainer), delivered to a Claude session at
-> `~/.claude/reference/spelled-out-names-sweep.md`. Copies in runCrushInContainer
-> (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/spelled-out-names-sweep.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/spelled-out-names-sweep.md` —
-> delivered to a Crush session at
+> `~/.claude/reference/spelled-out-names-sweep.md`. The copy in runCrushInContainer
+> (github.com/billsix/runCrushInContainer):
+> `tasks/reference/spelled-out-names-sweep.md`, mounted in a Crush session at
 > `~/.config/crush/reference/spelled-out-names-sweep.md`. Edit the canonical, then
 > re-copy.
 

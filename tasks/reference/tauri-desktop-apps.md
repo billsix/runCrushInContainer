@@ -11,15 +11,14 @@ Six <billsix@gmail.com> — from adding a Tauri front-end to
 github.com/billsix/towersofhanoi, a fifth UI over the same `hanoigame` Rust core.
 Versions below are what resolved then; re-check with `cargo add`/docs before pinning.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/tauri-desktop-apps.md` (github.com/billsix/runClaudeInContainer),
-> mounted in a Claude Code session at `~/.claude/reference/tauri-desktop-apps.md`.
-> Copies in runCrushInContainer (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/tauri-desktop-apps.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/tauri-desktop-apps.md` — delivered
-> to a Crush session at `~/.config/crush/reference/tauri-desktop-apps.md`. Edit the
-> canonical, then re-copy it over the other two.
+> mounted in a Claude Code session at `~/.claude/reference/tauri-desktop-apps.md`. The
+> copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/tauri-desktop-apps.md`, mounted in a Crush session at
+> `~/.config/crush/reference/tauri-desktop-apps.md`. Edit the canonical, then re-copy it
+> over the other.
 
 ## What Tauri is, and the one decision to make first
 

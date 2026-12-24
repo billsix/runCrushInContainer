@@ -27,15 +27,12 @@ the canonical change, and runCrush's own review record is handled as the decisio
 - **runCrush's copies of the review machinery** (mirrored from runClaudeInContainer):
 
   - `tasks/reference/repo-review-conventions.md` and `tasks/reference/review_status.py`;
-  - the client's baked copy
-    `client/entrypoint/dotfiles/.config/crush/reference/review_status.py`;
+
   - the commands
     `client/entrypoint/dotfiles/.config/crush/commands/findings-to-tasks.md`,
     `archive-task.md`, `review-status.md` and `audit-repo.md`.
 
   `review_status.py` is mirrored byte-identically (runClaudeInContainer `CLAUDE.md`).
-  Check whether the client's baked reference copy is kept in sync by a script or by hand
-  before editing.
 
 - **runCrush's own record:** `tasks/review/2026/11/15/repo-review.md`.
 

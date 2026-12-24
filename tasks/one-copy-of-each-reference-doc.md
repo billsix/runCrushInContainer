@@ -1,99 +1,53 @@
-# Keep one copy of each reference document, as runClaudeInContainer does
+# One copy of each reference document, as in runClaudeInContainer
 
-**Status:** in progress
+**Done:** 2026-12-24. **Asked for by** William Emerison Six <billsix@gmail.com>,
+2026-12-24.
 
-**Priority:** 3
+`tasks/reference/` is the only folder of reference documents in this repository. The
+client mounts it at `~/.config/crush/reference/`; before, a second copy under
+`client/entrypoint/dotfiles/` was baked into the image.
 
-**Difficulty:** 3
+## Why there were two
 
-**Created:** 2026-12-24 (William Emerison Six <billsix@gmail.com>)
+The client's build runs in `client/` and sees nothing above it, so when the conventions
+were brought over (2026-08-20) the documents were copied to where `COPY` could reach
+them. A mount avoids that. The client is always started from this repository's Makefile,
+on the airgapped machine too, so the folder is always there to mount.
 
-## BLUF
-
-The second copy is not necessary. It exists because the image build cannot see
-`tasks/reference/`, and a mount, which is what runClaudeInContainer uses, avoids the
-problem. Done means `tasks/reference/` is the only folder of reference documents in this
-repository, a Crush session reads it at `~/.config/crush/reference/`, and no rule about
-keeping copies in sync is left.
-
-## Context
-
-- **The request (William Emerison Six <billsix@gmail.com>, 2026-12-24):** "determine why
-  there are 2 copies of reference docs etc that runClaude doesn't have, and either tell
-  me that it has to be that way, or decribet to me a plan in the task to make it so that
-  there's only one copy per file, like in runClaude."
-- **The two folders:** `tasks/reference/`, and
-  `client/entrypoint/dotfiles/.config/crush/reference/`, which `client/Dockerfile`
-  copies into the image with `COPY entrypoint/dotfiles/ /root/`.
-- **runClaudeInContainer** has only `tasks/reference/`. Its `make shell` mounts it:
-  `-v ./tasks/reference:/root/.claude/reference:z`.
-
-## Why there are two
-
-- **`COPY` cannot reach the first folder.** The client's build runs in `client/`, and a
-  build sees nothing above the directory it runs in. When the conventions were brought
-  over (2026-08-20), the documents were copied to where the build could see them.
-- **Baking was chosen so that a session has them without the repository mounted**
-  (`tasks/reference/container-file-layout.md`). That does not need a second copy: the
-  client is always started by `make shell` or a run script of this repository, so the
-  folder is there to mount. The airgapped machine carries the whole repository too
-  (`README.md`, "Airgapped rebuild").
-- The personal overlay and the stack are already mounted over baked files in the same
-  way.
-
-## What the second copy costs today (compared 2026-12-24)
-
-- Of the 58 files in the baked folder, 47 are also in `tasks/reference/`. Two of those
-  differ (`nested-podman-design.md`, `external-source-outlines.md`), and
-  `container-file-layout.md` had fallen 13 rows behind until this morning.
-- 11 are only in the baked folder: `bluf-bottom-line-up-front.md`,
-  `bulk-edit-shell-first.md`, `code-style-conventions.md`, `command-line-cookbook.md`,
-  `diversion-stack-and-scope.md`, `fedora-44.md`, `fedora-45.md`,
-  `llm-overused-phrases.md`, `operating-systems.md`, `sandbox-capability-map.md`,
-  `shell-and-gate-scripts.md`.
-- 30 are only in `tasks/reference/`, so a Crush session working on another project
-  cannot read them, `nested-run-and-gates.md` and `codegen-conventions.md` among them.
-- Every edit to a shared document is made twice here, and an edit reaches a session only
-  after `make image`. A mounted folder is current at the next `make shell`.
-
-## Plan
-
-1. For the two that differ, keep the newer text. Read both; do not assume which it is.
-2. `git mv` the 11 baked-only files to `tasks/reference/`, and delete the baked folder.
-3. In `client/Makefile`, add the mount beside `PERSONAL_MOUNT`, by absolute path since
-   `make -C client` and the run scripts start in different places:
-   `-v $(abspath $(CURDIR)/..)/tasks/reference:/root/.config/crush/reference:z`.
-   Read-only if question 2 says so.
-4. Follow every mention of the baked source folder (`git grep`): the mapping table in
-   `container-file-layout.md` goes, and `CLAUDE.md`'s paragraph on baked documents
-   becomes one sentence. A session still cites `~/.config/crush/reference/…`.
-5. In the shared documents, the banner "three byte-identical copies" becomes two: one
-   here, one in runClaudeInContainer. That edit is made in both repositories.
-6. Check: `make image`, then a session started from another project's folder reads a
-   document that was baked before and one that never was; and `runCrushNoInternet.sh`
-   starts.
-7. Close `tasks/audit-baked-reference-doc-drift.md`, whose subject is gone, apart from
-   drift between the two repositories; keep that part as a task if question 3 says so.
-   Point `tasks/tools-layout-commands-and-shared-sources.md` at the new layout.
-
-## What stays
-
-- **The copy in the other repository.** runClaudeInContainer and this one are separate
-  repositories that each work alone, so a document both use is in each. Only the copy
-  *inside* this repository goes.
-- `CLAUDE.md` and `commands/` under `client/entrypoint/dotfiles/.config/crush/` are
-  baked, but have one copy each.
+The second copy had cost: 2 of 47 pairs differed, 30 documents could not be read from a
+session on another project, and an edit needed `make image`.
 
 ## Decisions
 
-All (William Emerison Six
-<billsix@gmail.com>, 2026-12-24), as recommended:
+All William Emerison Six <billsix@gmail.com>, 2026-12-24:
 
-1. **Mount only** ((a) of three). Not chosen: moving `client/Makefile` and
-   `client/Dockerfile` up to the repository's root, and baking through a second build
-   folder.
-2. **The mount is writable**, as in runClaudeInContainer, so a session can correct a
-   document.
-3. **A check compares the documents both repositories have**, as a task of its own:
-   github.com/billsix/runClaudeInContainer
-   `tasks/check-documents-shared-with-runcrush.md`.
+- **Mount only.** Not chosen: moving `client/Makefile` and `client/Dockerfile` to the
+  repository's root ("it's fine", but it changes many more files), and baking through a
+  second build folder.
+- **Writable**, as in runClaudeInContainer, so a session can correct a document.
+- **A check of the documents both repositories have** is its own task:
+  github.com/billsix/runClaudeInContainer
+  `tasks/check-documents-shared-with-runcrush.md`.
+
+## What was done
+
+- `REFERENCE_MOUNT` in `client/Makefile`, for `make shell` and `make shell-exec`.
+- 11 documents that were only in the baked folder moved to `tasks/reference/`. Of the
+  two that differed, `external-source-outlines.md` kept the baked text (it had the `url`
+  field) and `nested-podman-design.md` kept the other (it had the `/dev/kvm` row).
+- The banners of 28 shared documents, and five tools' headers, name two copies, in both
+  repositories. `ci_local.py`'s header still mentions the baked copy, because the same
+  bytes are vendored into every project; the task above has it.
+- `container-file-layout.md`, `CLAUDE.md`, `architecture.md` and the open tasks that
+  described the baked copy were corrected.
+- `tasks/archive/2026/12/24/audit-baked-reference-doc-drift.md` was closed with this.
+
+## Checks
+
+- A session on another project, with the host's network and with none: 90 files,
+  writable, `review_status.py` runs, and every `~/.config/crush/reference/` path in the
+  delivered `CLAUDE.md` and commands exists.
+- The same on an image built with this tree's `COPY entrypoint/dotfiles/` step, which
+  has no such folder. A full `make image` was not run: it had no layer cache and the
+  build files did not change.
+- `tools/check_launchers.sh`: all pass. The launchers were not run against a model.

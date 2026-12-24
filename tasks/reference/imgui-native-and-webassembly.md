@@ -8,17 +8,15 @@ that work: github.com/billsix/towersofhanoi `cpp/` (C++, both targets),
 github.com/billsix/spimulator `gui/` (C over a small C++ wrapper, both targets, with
 files) and github.com/billsix/Craft `src/gui.h` (C calling Dear ImGui, native only).)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/imgui-native-and-webassembly.md`
 > (github.com/billsix/runClaudeInContainer), mounted in a Claude Code session at
-> `~/.claude/reference/imgui-native-and-webassembly.md`. Copies in runCrushInContainer
-> (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/imgui-native-and-webassembly.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/imgui-native-and-webassembly.md` —
-> delivered to a Crush session at
+> `~/.claude/reference/imgui-native-and-webassembly.md`. The copy in runCrushInContainer
+> (github.com/billsix/runCrushInContainer):
+> `tasks/reference/imgui-native-and-webassembly.md`, mounted in a Crush session at
 > `~/.config/crush/reference/imgui-native-and-webassembly.md`. Edit the canonical, then
-> re-copy it over the other two.
+> re-copy it over the other.
 
 ## The choices
 

@@ -10,15 +10,14 @@ names no one project's files. (Written 2026-10-16 — William Emerison Six
 <billsix@gmail.com> — from a tree-wide C99→C23 modernization of a ~14 KLOC textbook
 example set.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/c-modernization-sweep.md` (github.com/billsix/runClaudeInContainer),
 > mounted in a Claude Code session at `~/.claude/reference/c-modernization-sweep.md`.
-> Copies in runCrushInContainer (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/c-modernization-sweep.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/c-modernization-sweep.md` —
-> delivered to a Crush session at `~/.config/crush/reference/c-modernization-sweep.md`.
-> Edit the canonical, then re-copy it over the other two.
+> The copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/c-modernization-sweep.md`, mounted in a Crush session at
+> `~/.config/crush/reference/c-modernization-sweep.md`. Edit the canonical, then re-copy
+> it over the other.
 
 ## The core move: preserve behavior, not source text
 

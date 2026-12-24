@@ -13,17 +13,15 @@ guide, custom-commands and testing chapters and the command reference; sources a
 end. Behavior stated below was checked against Nushell 0.114.0, the version the
 example's image installs.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/nushell-coding-standard.md`
 > (github.com/billsix/runClaudeInContainer), mounted in a Claude Code session at
-> `~/.claude/reference/nushell-coding-standard.md`. Copies in runCrushInContainer
-> (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/nushell-coding-standard.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/nushell-coding-standard.md` —
-> delivered to a Crush session at
+> `~/.claude/reference/nushell-coding-standard.md`. The copy in runCrushInContainer
+> (github.com/billsix/runCrushInContainer):
+> `tasks/reference/nushell-coding-standard.md`, mounted in a Crush session at
 > `~/.config/crush/reference/nushell-coding-standard.md`. Edit the canonical, then
-> re-copy it over the other two.
+> re-copy it over the other.
 
 Written for both humans and AI agents: each rule is a statement and a one-line reason.
 **The standard is split in two** — (a) what **the parser enforces** (treat a clean

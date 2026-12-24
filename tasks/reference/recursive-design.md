@@ -8,16 +8,14 @@ language-agnostic rules (Lisp/Haskell-rooted, applied in Python/Rust/C alike); a
 keeps its own worked examples in its additions doc. (Created 2026-10-23 — William
 Emerison Six <billsix@gmail.com>.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/recursive-design.md` (github.com/billsix/runClaudeInContainer),
-> mounted in a Claude Code session at `~/.claude/reference/recursive-design.md`. Copies
-> in runCrushInContainer (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/recursive-design.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/recursive-design.md` — delivered
-> to a Crush session at `~/.config/crush/reference/recursive-design.md`, which is how a
-> project developed *with Crush* gets this guide. Edit the canonical, then re-copy it
-> over the other two.
+> mounted in a Claude Code session at `~/.claude/reference/recursive-design.md`. The
+> copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/recursive-design.md`, mounted in a Crush session at
+> `~/.config/crush/reference/recursive-design.md`, which is how a project developed
+> *with Crush* gets this guide. Edit the canonical, then re-copy it over the other.
 
 ## The rule in one paragraph
 

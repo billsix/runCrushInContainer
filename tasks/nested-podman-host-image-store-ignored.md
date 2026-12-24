@@ -75,7 +75,7 @@ mounts read-only is ignored. Separately, the two one-shot launchers
 
 - the client image applies the store config through a mechanism podman 6 reads;
 - the launchers launch nested with host image reuse, and `README.md` documents it;
-- the reference docs and the baked doc copy are updated;
+- the reference docs are updated;
 - nested-in-client podman lists host images read-only in both network modes.
 
 ## Context
@@ -92,8 +92,7 @@ mounts read-only is ignored. Separately, the two one-shot launchers
   `additionalimagestores` and `mount_program`. `client/Dockerfile` copies it to
   `/etc/containers/storage.conf`; the comment above that `COPY` records the 2026-09-27
   fix. Design: `tasks/reference/nested-podman-design.md` and
-  `tasks/reference/image-build-and-storage-pipeline.md`. The baked copy is
-  `client/entrypoint/dotfiles/.config/crush/reference/nested-podman-design.md`.
+  `tasks/reference/image-build-and-storage-pipeline.md`.
 
 - **The podman 6 bug.** It was observed 2026-11-12 in the runClaudeInContainer sandbox,
   which uses the same Fedora 45 base and the same `COPY` (podman 6.1.3,
@@ -152,8 +151,7 @@ mounts read-only is ignored. Separately, the two one-shot launchers
    (only host images are available as `FROM` bases). Commands first, with a link to the
    reference doc for the why.
 5. **Reference docs.** Update `tasks/reference/nested-podman-design.md`,
-   `tasks/reference/image-build-and-storage-pipeline.md`, the baked copy under
-   `client/entrypoint/dotfiles/.config/crush/reference/`, and
+   `tasks/reference/image-build-and-storage-pipeline.md` and
    `tasks/reference/client-network-modes-and-launchers.md` (the launcher design doc that
    `client/runCrush-common.sh` cites). Then re-scope
    `tasks/offline-nested-podman-base-images.md`.

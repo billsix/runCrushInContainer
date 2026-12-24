@@ -3,8 +3,9 @@
 This is the **portable, cross-project** working method, baked into the image and loaded
 into every session (registered as a `global-context-path` in `crushrc`). It is
 deliberately **lean** — a local model has a small context window, so this holds the
-*rules*, not the long worked-examples. Fuller detail lives in the baked reference docs
-(pointed to below) and in the source repo `github.com/billsix/runClaudeInContainer`.
+*rules*, not the long worked-examples. Fuller detail lives in the reference docs at
+`~/.config/crush/reference/` (pointed to below) and in the source repo
+`github.com/billsix/runClaudeInContainer`.
 
 ## This is the SHARED layer — personal specifics go in the overlay
 

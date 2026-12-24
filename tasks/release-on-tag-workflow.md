@@ -58,10 +58,9 @@ conventions that projects follow.
 
 1. Done: the first real run is recorded under "First run" above.
 2. The reference doc is written first in github.com/billsix/runClaudeInContainer (its
-   `tasks/release-on-tag-workflow.md`); here, copy it into the client's baked references
-   (`client/entrypoint/dotfiles/.config/crush/reference/`) as the other shared docs are,
-   so a Crush session sees it. Its content: the `make` targets, the workflow, the
-   permissions block, what is GitHub-only, how to test locally
+   `tasks/release-on-tag-workflow.md`); here, copy it into `tasks/reference/` as the
+   other shared docs are, so a Crush session sees it. Its content: the `make` targets,
+   the workflow, the permissions block, what is GitHub-only, how to test locally
    (`make release-artifacts RELEASE_VERSION=v0.0.0-test < /dev/null`), and the first-run
    checklist.
 3. Point at it from the client's baked `CLAUDE.md`, as runClaudeInContainer's

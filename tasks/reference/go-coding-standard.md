@@ -13,15 +13,14 @@ Comments, the Google Go Style Guide and the gofmt / go vet / staticcheck / reviv
 exhaustive documentation; sources at the end. Tool behavior was checked against Go
 1.27.5, revive 1.17.1, staticcheck 2026.2.2 and exhaustive 0.18.0.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/go-coding-standard.md` (github.com/billsix/runClaudeInContainer),
-> mounted in a Claude Code session at `~/.claude/reference/go-coding-standard.md`.
-> Copies in runCrushInContainer (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/go-coding-standard.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/go-coding-standard.md` — delivered
-> to a Crush session at `~/.config/crush/reference/go-coding-standard.md`. Edit the
-> canonical, then re-copy it over the other two.
+> mounted in a Claude Code session at `~/.claude/reference/go-coding-standard.md`. The
+> copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/go-coding-standard.md`, mounted in a Crush session at
+> `~/.config/crush/reference/go-coding-standard.md`. Edit the canonical, then re-copy it
+> over the other.
 
 Written for both humans and AI agents: each rule is a statement and a one-line reason.
 **The standard is split in two** — (a) what **the toolchain enforces mechanically**

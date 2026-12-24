@@ -12,15 +12,14 @@ Style Guide, the scalafmt and scalafix docs, the Scala 3 compiler options and th
 scala-cli docs; sources at the end. Tool behaviour marked "tested" was run with
 scala-cli 1.19.0, Scala 3.8.1 and scalafmt 3.11.5 on 2026-12-16.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/scala-coding-standard.md` (github.com/billsix/runClaudeInContainer),
 > mounted in a Claude Code session at `~/.claude/reference/scala-coding-standard.md`.
-> Copies in runCrushInContainer (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/scala-coding-standard.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/scala-coding-standard.md` —
-> delivered to a Crush session at `~/.config/crush/reference/scala-coding-standard.md`.
-> Edit the canonical, then re-copy it over the other two.
+> The copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/scala-coding-standard.md`, mounted in a Crush session at
+> `~/.config/crush/reference/scala-coding-standard.md`. Edit the canonical, then re-copy
+> it over the other.
 
 Written for both humans and AI agents: each rule is a statement and a one-line reason.
 **The standard is split in two** — (a) what **scalafmt, the Scala 3 compiler and

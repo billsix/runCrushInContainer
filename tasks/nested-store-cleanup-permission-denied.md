@@ -50,8 +50,7 @@ Emerison Six <billsix@gmail.com>.
 (full root-cause write-up, the 2026-10-04 leftover forensics, and the 11 clean logged
 exits); `tasks/archive/2026/09/27/dir-backed-nested-podman-storage.md` (the task that
 introduced the client's ephemeral `dir` store and this trap);
-`tasks/reference/nested-podman-design.md` and its baked twin
-`client/entrypoint/dotfiles/.config/crush/reference/nested-podman-design.md`.
+`tasks/reference/nested-podman-design.md`.
 
 ## To finish (cold start)
 
@@ -122,9 +121,8 @@ trap '$(CONTAINER_CMD) unshare rm -rf "$$STORE"' EXIT INT TERM HUP;
 No fallback is wanted: this path is reached only when `NESTED_PODMAN=1` and
 `NESTED_PODMAN_STORE=dir`, which is inherently a podman-nested run, so
 `$(CONTAINER_CMD)` is `podman` by construction. Docs touched: the client's
-`tasks/reference/nested-podman-design.md` and its baked twin
-`client/entrypoint/dotfiles/.config/crush/reference/nested-podman-design.md` (the trap
-bullet records the `podman unshare` requirement and the mode-555 mechanism).
+`tasks/reference/nested-podman-design.md` (the trap bullet records the `podman unshare`
+requirement and the mode-555 mechanism).
 
 ## Timeline / evidence ledger (append-only; a later session adds the next row)
 

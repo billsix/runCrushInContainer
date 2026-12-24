@@ -12,17 +12,15 @@ Sourced from Deno's `deno check`/`deno lint` docs, the TypeScript "Type Checking
 JavaScript Files" guidance, the eslint-plugin-jsdoc docs, and npm/Deno supply-chain
 guidance; sources at the end.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/javascript-coding-standard.md`
 > (github.com/billsix/runClaudeInContainer), mounted at
-> `~/.claude/reference/javascript-coding-standard.md`. Copies in runCrushInContainer
-> (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/javascript-coding-standard.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/javascript-coding-standard.md`
-> (delivered to a Crush session at
-> `~/.config/crush/reference/javascript-coding-standard.md`). Edit the canonical,
-> re-copy it over the other two.
+> `~/.claude/reference/javascript-coding-standard.md`. The copy in runCrushInContainer
+> (github.com/billsix/runCrushInContainer):
+> `tasks/reference/javascript-coding-standard.md`, mounted in a Crush session at
+> `~/.config/crush/reference/javascript-coding-standard.md`. Edit the canonical, re-copy
+> it over the other.
 
 **The central idea:** JavaScript gets the same **"annotate every binding"** discipline
 as Python — but via **JSDoc type comments**, checked by a TypeScript-grade checker in

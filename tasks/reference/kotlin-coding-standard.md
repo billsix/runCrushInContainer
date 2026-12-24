@@ -12,15 +12,14 @@ Kotlin coding conventions, the Kotlin compiler and Gradle docs, the ktlint and d
 docs, and the Kotlin JUnit tutorial; sources at the end. Tool behaviour marked "tested"
 was run with kotlinc 2.5.0 and ktlint 2.0.0 on 2026-12-16.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/kotlin-coding-standard.md` (github.com/billsix/runClaudeInContainer),
 > mounted in a Claude Code session at `~/.claude/reference/kotlin-coding-standard.md`.
-> Copies in runCrushInContainer (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/kotlin-coding-standard.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/kotlin-coding-standard.md` —
-> delivered to a Crush session at `~/.config/crush/reference/kotlin-coding-standard.md`.
-> Edit the canonical, then re-copy it over the other two.
+> The copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/kotlin-coding-standard.md`, mounted in a Crush session at
+> `~/.config/crush/reference/kotlin-coding-standard.md`. Edit the canonical, then
+> re-copy it over the other.
 
 Written for both humans and AI agents: each rule is a statement and a one-line reason.
 **The standard is split in two** — (a) what **ktlint, the Kotlin compiler and detekt

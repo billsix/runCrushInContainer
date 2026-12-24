@@ -6,15 +6,15 @@ depending on it. Read on demand (NOT auto-loaded). Update in place. (Written 202
 — William Emerison Six <billsix@gmail.com> — from the modelviewprojection `pgzero_gl`
 precedent; sources at the end.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/reimplementing-third-party-libraries.md`
 > (github.com/billsix/runClaudeInContainer), mounted at
-> `~/.claude/reference/reimplementing-third-party-libraries.md`. Copies in
-> runCrushInContainer (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/reimplementing-third-party-libraries.md`, and the baked crush-client
-> set `client/entrypoint/dotfiles/.config/crush/reference/`. Edit the canonical, re-copy
-> it over the other two.
+> `~/.claude/reference/reimplementing-third-party-libraries.md`. The copy in
+> runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/reimplementing-third-party-libraries.md`, mounted in a Crush session
+> at `~/.config/crush/reference/reimplementing-third-party-libraries.md`. Edit the
+> canonical, re-copy it over the other.
 
 ## The default is to USE libraries — this is the exception
 
