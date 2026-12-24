@@ -696,8 +696,9 @@ alternatives (read on demand): `~/.config/crush/reference/llm-overused-phrases.m
   icon/`gen`/`WEBKIT_DISABLE_DMABUF_RENDERER` gotchas, and keeping the Tauri crate out
   of the core workspace. Read on demand before a Tauri task:
   `~/.config/crush/reference/tauri-desktop-apps.md`.
-- **A Dear ImGui program, or anything compiled to WebAssembly with Emscripten** — read
-  `~/.config/crush/reference/imgui-native-and-webassembly.md` first.
+- **A Dear ImGui program, adding widgets to one, or anything compiled to WebAssembly
+  with Emscripten** — read `~/.config/crush/reference/imgui-native-and-webassembly.md`
+  first. The same label twice in one scope is one widget ID, and clicks are lost.
 - **An externally-defined name wins over house style** — a framework override, protocol
   member, callback signature, wire-format field, env var, or CLI flag someone else
   specifies must match exactly. A linter flagging it is wrong; suppress narrowly with a
