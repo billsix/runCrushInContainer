@@ -37,9 +37,8 @@ added without one.
   repository or in github.com/billsix/dotfiles (searched 2026-12-15). runClaude's
   equivalent example is `exampleRunClaude.sh`.
 
-- **Folding those scripts into the Makefile** is a separate task, in runCrushInContainer
-  only: `tasks/launchers-as-make-targets.md`. Do this one first; whatever that task
-  decides, the flags keep the same names.
+- **Folding those scripts into the Makefile** was a separate task, closed as not wanted
+  (runCrushInContainer `tasks/archive/2026/12/23/launchers-as-make-targets.md`).
 
 - **Mirror:** this task is mirrored in runCrushInContainer `tasks/`; work on both
   repositories from this copy.
