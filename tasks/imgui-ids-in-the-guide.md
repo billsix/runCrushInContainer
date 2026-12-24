@@ -19,7 +19,8 @@ push an ID of one's own.
 
 - The guide: `tasks/reference/imgui-native-and-webassembly.md`, and its baked copy in
   `client/entrypoint/dotfiles/.config/crush/reference/`.
-- The same task, with the same text for the guide, is in github.com/billsix/runClaudeInContainer.
+- The same task, with the same text for the guide, is in
+  github.com/billsix/runClaudeInContainer.
 - Where it came up: github.com/billsix/spimulator `tasks/imgui-ids-guide-and-fix.md`,
   which has the clash and its cause.
 
