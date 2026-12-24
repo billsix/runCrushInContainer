@@ -60,6 +60,13 @@ Three environments are in play; label instructions so it's unambiguous:
 
 ## Conventions for changing this repo
 
+- **Configured by environment variables, shown as commands to copy.** Everything a user
+  can change is a Makefile variable that the environment or the command line can set.
+  The top of each run script (`client/runCrushNoInternet.sh`,
+  `client/runCrushWithInternet.sh`) and `server/exampleServe.sh` list the typical
+  combinations as complete commands, commented out, each with a line saying when to use
+  it. A change that adds, renames or drops a variable updates that list in the same
+  change (William Emerison Six <billsix@gmail.com>, 2026-12-23).
 - **Pin versions/knobs in Makefile variables, never hardcode inline.** Server:
   `LLAMACPP_TAG`, the model table (`MODELS`, per-row `MODEL_REPO_<m>` / `MODEL_FILE_<m>`
   / `MODEL_ALIAS_<m>` / `MODEL_PORT_<m>`, and the serving columns `MODEL_CTX_<m>` /

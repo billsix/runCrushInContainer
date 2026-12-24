@@ -237,7 +237,9 @@ to the Mac (blocking until it is up — you get ssh's password/passphrase prompt
 needs one), starts the container with that directory at `/work`, and on exit (normal,
 error, or ctrl-C) closes the tunnel and cleans up after itself. Arguments: the ssh
 target, then the extra `-v` mounts for the container (required; `""` for none). No
-second terminal needed.
+second terminal needed. More launches to copy (RAM store, KVM, extra directories, a
+hardened image) are in the comments at the top of each script; for the Mac, in
+`server/exampleServe.sh`.
 
 ```sh
 cd /path/to/your/project

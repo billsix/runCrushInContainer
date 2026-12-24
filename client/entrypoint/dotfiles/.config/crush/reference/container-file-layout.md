@@ -138,12 +138,26 @@ copies' in-repo source directory is
 | `container-file-layout.md` (this doc) | yes | yes — **keep the two copies in sync** |
 | `python-coding-standard.md` | yes | yes — **keep the two copies in sync** |
 | `recursive-design.md` | yes | yes (copied from runClaudeInContainer; added 2026-10-23) — **keep in sync** |
+| `imgui-native-and-webassembly.md` | yes | yes (copied from runClaudeInContainer; added 2026-12-24) — **keep in sync** |
 | `cpp-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-10-15) — **keep in sync** |
 | `c-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-10-15) — **keep in sync** |
 | `c-modernization-sweep.md` | yes | yes (copied from runClaudeInContainer; added 2026-10-16) — **keep in sync** |
 | `rust-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-10-23) — **keep in sync** |
 | `haskell-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-11-11) — **keep in sync** |
 | `emacs-lisp-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-12-04) — **keep in sync** |
+| `csharp-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-12-16) — **keep in sync** |
+| `go-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-12-16) — **keep in sync** |
+| `java-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-12-16) — **keep in sync** |
+| `kotlin-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-12-16) — **keep in sync** |
+| `nushell-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-12-16) — **keep in sync** |
+| `ocaml-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-12-16) — **keep in sync** |
+| `racket-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-12-16) — **keep in sync** |
+| `ruby-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-12-16) — **keep in sync** |
+| `scala-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-12-16) — **keep in sync** |
+| `shell-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-12-16) — **keep in sync** |
+| `swift-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-12-16) — **keep in sync** |
+| `typescript-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-12-16) — **keep in sync** |
+| `zig-coding-standard.md` | yes | yes (copied from runClaudeInContainer; added 2026-12-16) — **keep in sync** |
 | `spelled-out-names-sweep.md` | yes | yes (copied from runClaudeInContainer; added 2026-11-14) — **keep in sync** |
 | `rust-gui-tui-and-ecosystem.md` | yes | yes (copied from runClaudeInContainer; added 2026-10-23) — **keep in sync** |
 | `tauri-desktop-apps.md` | yes | yes (copied from runClaudeInContainer; added 2026-10-23) — **keep in sync** |

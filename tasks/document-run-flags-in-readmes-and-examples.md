@@ -30,16 +30,23 @@ added without one.
   just in the documents, but in the READMEs as appropriate, and all of the examples that
   show how to run the respective projects. For example, crush-session-common.sh
   crush-session-no-internet.sh crush-session-with-full-internet.sh."
+
 - **The scripts named in the request** are runCrushInContainer's
   `client/runCrush-common.sh`, `client/runCrushNoInternet.sh` and
   `client/runCrushWithInternet.sh`. No file named `crush-session-*` exists in either
   repository or in github.com/billsix/dotfiles (searched 2026-12-15). runClaude's
   equivalent example is `exampleRunClaude.sh`.
-- **Folding those scripts into the Makefile** is a separate task, in runCrushInContainer
-  only: `tasks/launchers-as-make-targets.md`. Do this one first; whatever that task
-  decides, the flags keep the same names.
+
+- **Folding those scripts into the Makefile** was a separate task, closed as not wanted
+  (runCrushInContainer `tasks/archive/2026/12/23/launchers-as-make-targets.md`).
+
 - **Mirror:** this task is mirrored in runCrushInContainer `tasks/`; work on both
   repositories from this copy.
+
+- **Update (2026-12-23):** the example scripts are done (step 3's examples):
+  `exampleRunClaude.sh`, and runCrushInContainer's two run scripts and
+  `server/exampleServe.sh`, list the typical launches. The README tables, `make help`
+  and the check remain. `launchers-as-make-targets` was closed as not wanted.
 
 ## Findings (2026-12-15)
 
