@@ -29,7 +29,7 @@ markers (a **subdir mount with no `.git`**, an **unbuilt autotools tree with no
 generated `Makefile`**, etc.) never gets its server started, and the LSP tools return
 `no LSP client handles file`. **Done = the six `lsp add` lines start for their filetypes
 regardless of markers (remove `--root-markers`), the crushrc comment is corrected, and
-the reference-doc claim is fixed (plus any baked twin re-synced).**
+the reference-doc claim is fixed.**
 
 ## Context
 
@@ -57,9 +57,6 @@ a **subdir mount with no `.git`**, or an **unbuilt autotools tree with no genera
 - `tasks/reference/crush-lsp-integration.md` — §2 "How a server gets started — the four
   gates" and §5, both of which state (wrongly) that `lsp add` bypasses the root-marker
   check. Fix these.
-- Its baked twin, if present:
-  `client/entrypoint/dotfiles/.config/crush/reference/crush-lsp-integration.md` (check;
-  the nested-podman-design.md doc has such a twin — keep them byte-identical).
 
 **Source evidence (vendored Crush v0.89.0, under `client/vendor/crush/`)**
 
@@ -107,13 +104,15 @@ calls `OpenFile`, which returns early because a directory has no filetype.
 
 - `client/entrypoint/crushrc`: the six lines, and the comment saying an `lsp add` skips
   the skip list, the PATH check and the retry window but not the root-marker check.
+
 - `tasks/reference/crush-lsp-integration.md`: §2 gate 1, §4 (the intro, the six table
   rows, the registry-rows note and the full clangd marker list) and §5 corrected.
+
 - `tasks/reference/nested-podman-vs-image-content.md`: its two pointers here.
-- No baked copy of the reference doc exists
-  (`client/entrypoint/dotfiles/.config/crush/reference/` has none).
+
 - The cheap gate passed: the vendored Crush built (`GOPROXY=off go build -mod=vendor`)
   and `crush models` loaded the edited crushrc.
+
 - `grep -c -- '--root-markers \.' client/entrypoint/crushrc` → 6; no other marker.
 
 ## Work
@@ -128,8 +127,7 @@ calls `OpenFile`, which returns early because a directory has no filetype.
    server still passes `handlesFiletype && hasRootMarkers`; `lsp add` bypasses only the
    skip-list, `LookPath`, and the 30 s window — the root gate applies unless
    `--root-markers` is omitted. Note this fix and its date.
-4. **Re-sync the baked reference twin** if one exists (byte-identical), as with
-   nested-podman-design.md.
+4. (Dropped: there is one copy of each reference doc since 2026-12-24.)
 5. **Rebuild + verify (host action, owed):** `make -C client image`, then in a client
    whose `/work` is a **subdir with no `.git`** and no `Makefile`, open a `.c` and a
    `.py` file and confirm the server reaches `ready` in the sidebar and `lsp_definition`

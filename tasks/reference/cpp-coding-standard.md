@@ -13,15 +13,14 @@ add the smart-pointer selection table, the move/forward and lambda rules, the
 per-standard feature ladder, and the Meyers items — the maintainer asked for them
 explicitly.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/cpp-coding-standard.md` (github.com/billsix/runClaudeInContainer),
-> mounted in a Claude Code session at `~/.claude/reference/cpp-coding-standard.md`.
-> Copies in runCrushInContainer (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/cpp-coding-standard.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/cpp-coding-standard.md` —
-> delivered to a Crush session at `~/.config/crush/reference/cpp-coding-standard.md`.
-> Edit the canonical, then re-copy it over the other two.
+> mounted in a Claude Code session at `~/.claude/reference/cpp-coding-standard.md`. The
+> copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/cpp-coding-standard.md`, mounted in a Crush session at
+> `~/.config/crush/reference/cpp-coding-standard.md`. Edit the canonical, then re-copy
+> it over the other.
 
 Written for both humans and AI agents: each rule is a statement + a one-line reason.
 **The standard is split in two** — (a) what **the toolchain already enforces

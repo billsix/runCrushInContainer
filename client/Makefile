@@ -292,6 +292,12 @@ STACK_DIR := $(HOME)/.config/crush
 STACK_FILE := $(STACK_DIR)/stack.md
 STACK_MOUNT := $(shell mkdir -p $(STACK_DIR) && { [ -f $(STACK_FILE) ] || printf '\043 Work stack\n\nRead BOTTOM-up: the bottom of each descent names its root purpose. Empty for now.\n' > $(STACK_FILE); }; echo "-v $(STACK_FILE):/root/.config/crush/stack.md:z")
 
+# The reference documents (UNCONDITIONAL): this repository's tasks/reference/, which a session
+# reads at ~/.config/crush/reference/ whatever PROJECT is. Mounted, not baked, so there is one
+# copy and an edit is live. Writable, so a session can correct a document. An absolute path,
+# because the launchers run this Makefile with `make -C`.
+REFERENCE_MOUNT := -v $(abspath $(CURDIR)/../tasks/reference):/root/.config/crush/reference:z
+
 # Nested podman (opt-in: `make shell NESTED_PODMAN=1`): run podman INSIDE the client so Crush can
 # build/run a project's own containers nested (make image/run/shell for container-per-project repos).
 # Inner storage uses native kernel overlay (entrypoint/dotfiles/.config/containers/storage.conf). Inner
@@ -453,6 +459,7 @@ SHELL_RUN_FLAGS = \
 		$(VIMRC_MOUNT) \
 		$(PERSONAL_MOUNT) \
 		$(STACK_MOUNT) \
+		$(REFERENCE_MOUNT) \
 		$(NESTED_PODMAN_FLAGS) \
 		$(KVM_FLAGS) \
 		$(EXTRA_PODMAN_FLAGS) \

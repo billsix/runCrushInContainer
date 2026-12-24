@@ -3,7 +3,7 @@
 # SHARED TOOL -- keep every copy byte-identical.
 # Canonical: runClaudeInContainer tasks/reference/review_status.py
 #   (github.com/billsix/runClaudeInContainer). Mirrored in runCrushInContainer
-#   tasks/reference/ and its baked client copy. Run from a project's repo root:
+#   tasks/reference/. Run from a project's repo root:
 #     python3 ~/.claude/reference/review_status.py [tasks/review/YYYY/MM/DD/<slug>.md]
 #   (Crush: ~/.config/crush/reference/review_status.py). Used by /review-status
 #   and by /audit-repo deep's "Carried over" step; conventions in

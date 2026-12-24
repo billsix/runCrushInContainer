@@ -38,9 +38,8 @@ client's copies say the same.
   copies of the advice, all of which today say every package goes into `/venv` from PyPI
   with `pip install --force-reinstall`:
 
-- `tasks/reference/python-coding-standard.md` and
-  `client/entrypoint/dotfiles/.config/crush/reference/python-coding-standard.md`,
-  byte-identical copies of the canonical (section "Pin direct dependencies").
+- `tasks/reference/python-coding-standard.md`, a byte-identical copy of the canonical
+  (section "Pin direct dependencies").
 
 - The "Python deps in a container image" bullet in
   `client/entrypoint/dotfiles/.config/crush/CLAUDE.md`.
@@ -48,7 +47,7 @@ client's copies say the same.
 ## Plan
 
 1. When the canonical task rewrites `tasks/reference/python-coding-standard.md`, re-copy
-   it over both client copies (byte-identical, check with `cmp`).
+   it here (byte-identical, check with `cmp`).
 2. Rewrite the client `CLAUDE.md` bullet to match the canonical shared `CLAUDE.md`
    paragraph.
 

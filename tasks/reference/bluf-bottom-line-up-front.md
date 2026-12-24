@@ -3,8 +3,8 @@
 **Reference document** — what BLUF is, where it comes from, why it works, and how to
 write a good one. States what is true; not a task. Created 2026-08-29 (William Emerison
 Six <billsix@gmail.com>). Backs the `## BLUF` task-doc convention in the baked
-`CLAUDE.md` ("Task documents"). Baked into the image at `~/.config/crush/reference/`;
-ported from runClaudeInContainer (`github.com/billsix/runClaudeInContainer`).
+`CLAUDE.md` ("Task documents"). Ported from runClaudeInContainer
+(`github.com/billsix/runClaudeInContainer`).
 
 ## What it is
 

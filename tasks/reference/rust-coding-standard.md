@@ -11,15 +11,14 @@ rounded out with the official Rust Style Guide, the Rust API Guidelines, and the
 rustfmt/clippy/rustc tool catalogs; sources at the end. Where this doc states a rule
 drawn from the Google guide, that guide is the citation.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/rust-coding-standard.md` (github.com/billsix/runClaudeInContainer),
-> mounted in a Claude Code session at `~/.claude/reference/rust-coding-standard.md`.
-> Copies in runCrushInContainer (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/rust-coding-standard.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/rust-coding-standard.md` —
-> delivered to a Crush session at `~/.config/crush/reference/rust-coding-standard.md`.
-> Edit the canonical, then re-copy it over the other two.
+> mounted in a Claude Code session at `~/.claude/reference/rust-coding-standard.md`. The
+> copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/rust-coding-standard.md`, mounted in a Crush session at
+> `~/.config/crush/reference/rust-coding-standard.md`. Edit the canonical, then re-copy
+> it over the other.
 
 Written for both humans and AI agents: each rule is a statement + a one-line reason.
 **The standard is split in two** — (a) what **the toolchain already enforces

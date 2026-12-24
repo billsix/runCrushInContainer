@@ -3,7 +3,7 @@
 # SHARED TOOL -- keep every copy byte-identical.
 # Canonical: runClaudeInContainer tasks/reference/source_coverage.py
 #   (github.com/billsix/runClaudeInContainer). Mirrored in runCrushInContainer
-#   tasks/reference/ and its baked client copy. Run from a project's repo root:
+#   tasks/reference/. Run from a project's repo root:
 #     python3 ~/.claude/reference/source_coverage.py [KEY ...]
 #   (Crush: ~/.config/crush/reference/source_coverage.py). Used by
 #   /source-coverage; conventions in external-source-outlines.md.

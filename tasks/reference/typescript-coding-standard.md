@@ -12,17 +12,15 @@ documentation, the typescript-eslint rule documentation, dprint's TypeScript for
 options, Node's type-stripping documentation and Google's TypeScript style guide;
 sources at the end.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/typescript-coding-standard.md`
 > (github.com/billsix/runClaudeInContainer), mounted in a Claude Code session at
-> `~/.claude/reference/typescript-coding-standard.md`. Copies in runCrushInContainer
-> (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/typescript-coding-standard.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/typescript-coding-standard.md` —
-> delivered to a Crush session at
+> `~/.claude/reference/typescript-coding-standard.md`. The copy in runCrushInContainer
+> (github.com/billsix/runCrushInContainer):
+> `tasks/reference/typescript-coding-standard.md`, mounted in a Crush session at
 > `~/.config/crush/reference/typescript-coding-standard.md`. Edit the canonical, then
-> re-copy it over the other two.
+> re-copy it over the other.
 
 Written for both humans and AI agents: each rule is a statement and a one-line reason.
 **The standard is split in two** — (a) what **the toolchain enforces mechanically** (the

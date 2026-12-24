@@ -12,15 +12,14 @@ Google's Swift style guide, the swift-format configuration and rule documentatio
 SwiftLint's `explicit_type_interface` rule; sources at the end. Where a rule is drawn
 from the Google guide, that guide is the citation.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/swift-coding-standard.md` (github.com/billsix/runClaudeInContainer),
 > mounted in a Claude Code session at `~/.claude/reference/swift-coding-standard.md`.
-> Copies in runCrushInContainer (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/swift-coding-standard.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/swift-coding-standard.md` —
-> delivered to a Crush session at `~/.config/crush/reference/swift-coding-standard.md`.
-> Edit the canonical, then re-copy it over the other two.
+> The copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/swift-coding-standard.md`, mounted in a Crush session at
+> `~/.config/crush/reference/swift-coding-standard.md`. Edit the canonical, then re-copy
+> it over the other.
 
 Written for both humans and AI agents: each rule is a statement and a one-line reason.
 **The standard is split in two** — (a) what **the toolchain enforces mechanically** (the

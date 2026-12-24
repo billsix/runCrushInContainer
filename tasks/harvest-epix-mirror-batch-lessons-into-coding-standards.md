@@ -19,29 +19,30 @@ it holds the 30 lessons and edits the canonical docs)
 A 64-commit batch on github.com/billsix/epix-mirror (branch `review-follow-ups-2`,
 2026-11-30) taught about 30 things the shared C++, C and Python reference docs do not
 say. The canonical task writes them into github.com/billsix/runClaudeInContainer
-`tasks/reference/`. This task copies each edited doc over this repository's copies. Done
-= every copy listed under "The copies" is byte-identical to its canonical file, and the
+`tasks/reference/`. This task copies each edited doc over this repository's copy. Done =
+every copy listed under "The copies" is byte-identical to its canonical file, and the
 Crush-only wording, if any, is kept.
 
 ## Context
 
 **Read first:** the canonical task named in `**Depends on:**`. Its section "The lessons"
 says what each doc gains and why, with the evidence; nothing here repeats that list.
-Then this repository's `CLAUDE.md` for how the baked reference set reaches the client
-image.
+Then this repository's `CLAUDE.md` for how the reference documents reach a client
+session.
 
 **Do not edit a doc here.** The header of each copied doc names runClaudeInContainer as
 canonical. Edit there, copy here.
 
-**The related task.** `tasks/audit-baked-reference-doc-drift.md` (proposed) audits every
-copy and adds a check that fails on drift. This task is one re-copy by hand and does not
-wait for that check; if the check exists by the time this runs, use it for the
-comparison below.
+**The related task.** github.com/billsix/runClaudeInContainer
+`tasks/check-documents-shared-with-runcrush.md` (proposed) audits every copy and adds a
+check that fails on drift. This task is one re-copy by hand and does not wait for that
+check; if the check exists by the time this runs, use it for the comparison below.
 
 ## The copies
 
-State on 2026-12-01, by `ls` and `cmp` against the canonical files. "Baked" is
-`client/entrypoint/dotfiles/.config/crush/reference/`.
+State on 2026-12-01, by `ls` and `cmp` against the canonical files. "Baked" was a second
+copy inside this repository, removed on 2026-12-24; `tasks/reference/` is the only one
+now.
 
 | Doc | `tasks/reference/` | Baked | Lessons it gains (canonical task's item numbers) |
 | -- | -- | -- | -- |
@@ -79,7 +80,7 @@ the new entries.
 
 - [ ] Confirm the canonical task's edits are staged or committed in
   runClaudeInContainer.
-- [ ] For the six rows marked identical: copy the canonical file over both copies.
+- [ ] For the six rows marked identical: copy the canonical file over the one here.
 - [ ] For the three rows marked "not compared": diff first, as above, then copy or
   merge.
 - [ ] Compare: `cmp` each copy against its canonical file, or against the merged result
@@ -88,8 +89,7 @@ the new entries.
 - [ ] The shared conventions file gains a sentence on negative controls (decided); make
   the same change in this repository's baked conventions for the Crush client, if it has
   that section; find it with `git grep -n "Verification gates in nested"`.
-- [ ] Rebuild nothing: the baked docs reach the client image at the next `[HOST]` image
-  build, which is the maintainer's.
+- [ ] Rebuild nothing: `make shell` mounts `tasks/reference/`.
 - [ ] Stage the changed files by path.
 
 ## Decisions

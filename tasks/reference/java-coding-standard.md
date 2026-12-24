@@ -13,15 +13,14 @@ inference style guide and the JUnit docs; sources at the end. Where a rule is dr
 the Google guide, that guide is the citation. Tool behaviour marked "tested" was run
 with OpenJDK 25.0.5 and google-java-format 1.24.0 and 2.0.0 on 2026-12-16.)
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/java-coding-standard.md` (github.com/billsix/runClaudeInContainer),
-> mounted in a Claude Code session at `~/.claude/reference/java-coding-standard.md`.
-> Copies in runCrushInContainer (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/java-coding-standard.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/java-coding-standard.md` —
-> delivered to a Crush session at `~/.config/crush/reference/java-coding-standard.md`.
-> Edit the canonical, then re-copy it over the other two.
+> mounted in a Claude Code session at `~/.claude/reference/java-coding-standard.md`. The
+> copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/java-coding-standard.md`, mounted in a Crush session at
+> `~/.config/crush/reference/java-coding-standard.md`. Edit the canonical, then re-copy
+> it over the other.
 
 Written for both humans and AI agents: each rule is a statement and a one-line reason.
 **The standard is split in two** — (a) what **google-java-format, `javac` and Error

@@ -3,7 +3,7 @@
 # SHARED TOOL -- keep every copy byte-identical.
 # Canonical: runClaudeInContainer tasks/reference/nest_one_caller.py
 #   (github.com/billsix/runClaudeInContainer). Mirrored in runCrushInContainer
-#   tasks/reference/ and its baked client copy. Run it from inside a Python
+#   tasks/reference/. Run it from inside a Python
 #   project's repository:
 #     python3 ~/.claude/reference/nest_one_caller.py [--dry-run] FILE [FILE ...]
 #   (Crush: ~/.config/crush/reference/nest_one_caller.py). It implements the

@@ -3,7 +3,7 @@
 # SHARED TOOL -- keep every copy byte-identical.
 # Canonical: runClaudeInContainer tasks/reference/add_trailing_commas.py
 #   (github.com/billsix/runClaudeInContainer). Mirrored in runCrushInContainer
-#   tasks/reference/ and its baked client copy. Run it from inside a Python
+#   tasks/reference/. Run it from inside a Python
 #   project's repository, then run the project's formatter (ruff format):
 #     python3 ~/.claude/reference/add_trailing_commas.py [PATH ...]
 #   (Crush: ~/.config/crush/reference/add_trailing_commas.py). It implements the

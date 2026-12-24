@@ -200,8 +200,8 @@ from the cache; see `tasks/reference/llama-server-memory-and-flags.md`.
   `tasks/archive/2026/11/27/install-scripts-bind-mount-at-build-instead-of-copy.md`.
 - `tasks/reference/container-file-layout.md` — the baked-vs-mounted map of the client
   container (every `COPY`, every `SHELL_RUN_FLAGS` mount, final runtime paths, the
-  repo↔baked reference-doc mapping and **the cite-by-baked-path rule**). Printable via
-  `make -C client manifest`. Consult before citing a container path.
+  reference documents among them). Printable via `make -C client manifest`. Consult
+  before citing a container path.
 - `tasks/reference/client-network-modes-and-launchers.md` — the two client network modes
   (`--network=host` vs `--network=none` + unix-socket forward + socat) side by side, the
   one-shot launchers' lifecycle and why each design choice, the gotchas (ctrl-C goes to
@@ -228,14 +228,11 @@ from the cache; see `tasks/reference/llama-server-memory-and-flags.md`.
   Interactions API), how the client reaches it with a mounted key, and why re-sending
   the context costs only what breaks the cached prefix.
 
-A subset of docs is also **baked into the image** at `~/.config/crush/reference/`
-(agent-readable on-demand) — the delivered conventions, the shared coding standards
-(`python-`, `cpp-`, and `c-coding-standard.md`) and the C/C++ method docs among them.
-**The authoritative baked-vs-repo list is the mapping table in
-`tasks/reference/container-file-layout.md`** (don't re-enumerate it here — it drifts).
-**Cite a baked doc by its `~/.config/crush/reference/…` path, never
-`tasks/reference/…`** (the latter is a repo path absent inside the container); a baked
-doc copied from `tasks/reference/` must keep both copies in sync.
+**A Crush session reads this folder at `~/.config/crush/reference/`**: `make shell` and
+`make shell-exec` mount `tasks/reference/` there, writable, whatever project the session
+works on, so an edit is live at once and there is one copy of each document. In the
+delivered conventions and commands, and in a document a session reads from another
+project, cite that path; elsewhere in this repository cite `tasks/reference/…`.
 
 ## Reviews
 

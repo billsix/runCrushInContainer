@@ -10,17 +10,15 @@ Lisp file the maintainer writes is written. (Written 2026-12-04, William Emeriso
 <billsix@gmail.com>, after Emacs 31.1 started warning about every config file with no
 `lexical-binding` cookie.)
 
-> **Shared across both sandboxes: three byte-identical copies (this banner included);
-> keep them in sync.** Canonical: runClaudeInContainer
+> **Shared across both sandboxes: two byte-identical copies (this banner included); keep
+> them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/emacs-lisp-coding-standard.md`
 > (github.com/billsix/runClaudeInContainer), mounted in a Claude Code session at
-> `~/.claude/reference/emacs-lisp-coding-standard.md`. Copies in runCrushInContainer
-> (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/emacs-lisp-coding-standard.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/emacs-lisp-coding-standard.md`,
-> delivered to a Crush session at
+> `~/.claude/reference/emacs-lisp-coding-standard.md`. The copy in runCrushInContainer
+> (github.com/billsix/runCrushInContainer):
+> `tasks/reference/emacs-lisp-coding-standard.md`, mounted in a Crush session at
 > `~/.config/crush/reference/emacs-lisp-coding-standard.md`. Edit the canonical, then
-> re-copy it over the other two.
+> re-copy it over the other.
 
 ## Scope: whose Emacs Lisp
 

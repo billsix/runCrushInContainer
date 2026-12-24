@@ -8,18 +8,16 @@ including code in a page, or chasing a docs-build warning. Distilled from the
 geometricalgebra book work, 2026-09-26 (William Emerison Six <billsix@gmail.com>); the
 per-project build mechanics stay in that project's own `book-and-docs-pipeline.md`.
 
-> **Shared across both sandboxes — three byte-identical copies (this banner included);
+> **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
 > `tasks/reference/sphinx-book-conventions.md`
 > (github.com/billsix/runClaudeInContainer), mounted in a Claude Code session at
-> `~/.claude/reference/sphinx-book-conventions.md`. Copies in runCrushInContainer
-> (github.com/billsix/runCrushInContainer): its
-> `tasks/reference/sphinx-book-conventions.md`, and the baked crush-client set
-> `client/entrypoint/dotfiles/.config/crush/reference/sphinx-book-conventions.md` —
-> delivered to a Crush session at
+> `~/.claude/reference/sphinx-book-conventions.md`. The copy in runCrushInContainer
+> (github.com/billsix/runCrushInContainer):
+> `tasks/reference/sphinx-book-conventions.md`, mounted in a Crush session at
 > `~/.config/crush/reference/sphinx-book-conventions.md`, which is how a project
 > developed *with Crush* gets these conventions. Edit the canonical, then re-copy it
-> over the other two.
+> over the other.
 
 ## Build first, then read the REAL warnings — don't guess
 
