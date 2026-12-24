@@ -86,13 +86,29 @@ keeping copies in sync is left.
 
 ## Open questions
 
-1. Mount only, or mount and also bake? With a mount only, someone who runs the image by
-   hand, without this repository's Makefile, has no reference documents;
-   runClaudeInContainer is the same. The image can bake them without a second copy, by
-   giving the build a second folder (`podman build --build-context`). Recommended: mount
-   only.
+1. Which way should a session get the documents? Each leaves one copy.
+
+   - (a) **Mount only**, as in the plan. Someone who runs the image by hand, without
+     this repository's Makefile, has no reference documents; runClaudeInContainer is the
+     same.
+   - (b) **Move `client/Makefile` and `client/Dockerfile` up to the repository's root.**
+     The maintainer said this is fine: "the server doesn't use those, so there's no
+     conflict" (William Emerison Six <billsix@gmail.com>, 2026-12-24). The build then
+     sees `tasks/reference/` and can bake it, the mount is written as in
+     runClaudeInContainer, and the two repositories have the same shape. It costs more:
+     every `make -C client …` in the README, the run scripts, `vendor.sh` and the
+     documents changes, every `COPY entrypoint/…` gets a `client/` in front, and a
+     `.dockerignore` at the root must keep `server/` (the models and llama.cpp) and
+     `client/vendor/` out of the build.
+   - (c) Mount, and also bake from where the files are now, by giving the build a second
+     folder (`podman build --build-context`).
+
+   Recommended: (a) now, because it solves the problem by itself; (b) as a task of its
+   own if the shared shape is wanted.
+
 2. Should the mount be read-only? runClaudeInContainer's is writable, so that a session
    can correct a document. Recommended: writable, as there.
+
 3. Should a check compare the shared documents between the two repositories? Of the
    baked files that both have, 6 differ, some on purpose. Recommended: yes, as a task of
    its own.
