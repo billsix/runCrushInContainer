@@ -49,9 +49,9 @@ rule says how to be sure.
    `while read` in the pipeline needs `pipefail`, which the script does not set.
 2. The same change in `tools/check_lexical_binding_cookie.sh` and in the two standards.
 3. The rule "Run the repo's format gate before every commit you make", in
-   `client/entrypoint/dotfiles/.config/crush/CLAUDE.md` and the baked
-   `git-workflow-conventions.md`: a new file counts as formatted only if the gate saw
-   it, so `git add` it first in a repository whose gate lists tracked files.
+   `client/entrypoint/dotfiles/.config/crush/CLAUDE.md`: a new file counts as formatted
+   only if the gate saw it, so `git add` it first in a repository whose gate lists
+   tracked files.
 4. Keep the script and the shared documents identical to the ones in
    github.com/billsix/runClaudeInContainer: make the change there first, then copy it
    here, to `tasks/reference/` and to the client's baked copies.
