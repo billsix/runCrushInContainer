@@ -64,7 +64,8 @@ zsh are `shell-coding-standard.md`'s job.
 
   ```bash
   status=0
-  for file in $(git ls-files '*.nu'); do
+  # -co --exclude-standard: new files too, before their first commit.
+  for file in $(git ls-files -co --exclude-standard '*.nu'); do
       nu --no-config-file --commands "nu-check --debug '$file'" || status=1
   done
   exit "$status"

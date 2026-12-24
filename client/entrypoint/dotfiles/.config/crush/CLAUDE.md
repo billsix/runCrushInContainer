@@ -272,18 +272,20 @@ only for a batch I've explicitly told you to commit.
 <billsix@gmail.com>, 2026-12-01): `make format`, or the steps its CI format job runs, on
 the tree you are about to commit; commit what it rewrote with the work, and commit only
 on a clean result (if it rewrites files your work did not touch, the baseline was red:
-commit that separately or report it). **Before asking me to merge, run `make ci-local`
-and put its summary in the request** (William Emerison Six <billsix@gmail.com>,
-2026-12-01). The target runs every `make` command the project's CI files run, each image
-built without the layer cache as CI builds it, and reports each job as PASS, FAIL, NOT
-RUN or SKIPPED; name the not-run steps as unverified. It reads the CI files each time
-(the shared `ci_local.py`, vendored into the project's `tools/`; what it runs and leaves
-out is in its docstring, `~/.config/crush/reference/ci_local.py`), so it cannot fall
-behind them. It is slow (an image per job), so run it once per batch; the per-commit
-gate stays `make format`. A project's target may shorten the run by what the branch
-changes, and says so in its summary (geometricalgebra runs `make test` for
-`make test-full` and leaves its Lean job out, unless the code behind either changed;
-`FULL=1` runs all); repeat that in the request (github.com/billsix/runClaudeInContainer
+commit that separately or report it). **A gate that lists its files with `git ls-files`
+does not see a new file until you `git add` it**, and passes without a word: add it
+first. **Before asking me to merge, run `make ci-local` and put its summary in the
+request** (William Emerison Six <billsix@gmail.com>, 2026-12-01). The target runs every
+`make` command the project's CI files run, each image built without the layer cache as
+CI builds it, and reports each job as PASS, FAIL, NOT RUN or SKIPPED; name the not-run
+steps as unverified. It reads the CI files each time (the shared `ci_local.py`, vendored
+into the project's `tools/`; what it runs and leaves out is in its docstring,
+`~/.config/crush/reference/ci_local.py`), so it cannot fall behind them. It is slow (an
+image per job), so run it once per batch; the per-commit gate stays `make format`. A
+project's target may shorten the run by what the branch changes, and says so in its
+summary (geometricalgebra runs `make test` for `make test-full` and leaves its Lean job
+out, unless the code behind either changed; `FULL=1` runs all); repeat that in the
+request (github.com/billsix/runClaudeInContainer
 `tasks/reference/git-workflow-conventions.md`, "Run every CI job locally"). A project
 with CI but no `ci-local` target: run each CI `make` line yourself, fresh, and say so.
 An older image hides drift in any gate tool it does not pin (geometricalgebra's CI

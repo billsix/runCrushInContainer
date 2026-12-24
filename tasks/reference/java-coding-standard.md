@@ -37,8 +37,8 @@ where a project targets it.
   no configuration by design; don't argue about layout. `make format` runs
   `java -jar google-java-format-<v>-all-deps.jar --replace <files>`; the gate runs
   `--dry-run --set-exit-if-changed <files>`, which lists the files that would change and
-  exits 1. Feed it every tracked `.java` file
-  (`git ls-files -z '*.java' | xargs -0 java -jar … `).
+  exits 1. Feed it every `.java` file, new ones too
+  (`git ls-files -z -co --exclude-standard '*.java' | xargs -0 java -jar … `).
 - **Run a google-java-format that supports the JDK it runs on.** 1.24.0 crashes on JDK
   25 (`NoSuchMethodError` in `com.sun.tools.javac.util.Log`, tested); 2.0.0 runs on 25
   and 27. Neither 1.37 nor 2.0 leaves a picocli `@Option(...)` with several elements on
