@@ -324,3 +324,27 @@ the commit takes (minutes under the old fuse-overlayfs setup). Two things follow
   `does not verify: no signature`; the error names a package, not the concurrency.
   Delete the `.rpm` files under `/var/lib/containers/tmp/buildah-cache-0` and rebuild
   alone.
+
+## It passes here and fails on GitHub: the host's kernel rules
+
+A container brings its own files, not its own kernel. GitHub's `ubuntu-latest` is Ubuntu
+26.04 (seen 2026-12-24), whose AppArmor profiles go by a program's path and apply inside
+containers too. The one for `/usr/bin/gs` lets Ghostscript use files only under `/home`,
+`/mnt`, `/media` and `/tmp`, so a build that has it write into a mounted `/book` fails
+there and passes on Fedora. Keep such a tool's files under `/tmp` and move the result.
+`elaps` and `epstopdf` run Ghostscript, and `elaps` exits with 0 when it wrote nothing:
+check that the file exists.
+
+**Cheap test:** put a script named `gs` first on `PATH` that refuses an `-sOutputFile=`
+outside those directories. The old code has to fail with it, and the new code to pass.
+
+**Real test:** an Ubuntu cloud image in qemu, which works in the sandbox (`-enable-kvm`,
+with `/dev/kvm` present). Three things that each cost a run:
+
+- Give the system's disk `bootindex=1`. Otherwise an extra disk given with `-device` can
+  come first, and the machine stops without a word on the serial port.
+- Write the results to a file and copy it to a small raw disk
+  (`dd of=/dev/disk/by-id/...`) before `poweroff`. The login prompt takes over
+  `/dev/ttyS0`, and what a cloud-init script prints there after that is lost.
+- Pass the image as a `podman save` archive on a raw disk; `podman load -i` reads the
+  device.
