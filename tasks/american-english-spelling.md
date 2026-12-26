@@ -1,6 +1,6 @@
 # Write American English spelling, with an always-read reference document
 
-**Status:** proposed — needs go-ahead
+**Status:** approved 2026-12-26; in progress
 
 **Priority:** 3
 
@@ -52,6 +52,9 @@ prose is swept to American spelling, and a new Crush session writes "color".
    and "organize", with each model the sandbox ships, and read what comes back. Run the
    format gate.
 
-## Open questions
+## Decisions
 
-The three questions are in the runClaudeInContainer task; their answers apply here.
+The maintainer answered "go with your recommendations" (William Emerison Six
+<billsix@gmail.com>, 2026-12-26). The three decisions are recorded in the
+runClaudeInContainer task: a short always-read document, the project repositories swept
+later as their own task, and the American form for every word.
