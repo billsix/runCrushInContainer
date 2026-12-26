@@ -77,7 +77,7 @@ option pinentry-integrated false
 # (see tasks/reference/llama-server-memory-and-flags.md).
 #
 # PORT / ALIAS / NAME / CONTEXT table — keep in sync with server/Makefile MODEL_PORT_<m> +
-# MODEL_ALIAS_<m> + MODEL_CTX_<m>. (Gemma-4 licence check that let it in: tasks/reference/gemma-4-alongside-glimmer.md.)
+# MODEL_ALIAS_<m> + MODEL_CTX_<m>. (Gemma-4 license check that let it in: tasks/reference/gemma-4-alongside-glimmer.md.)
 first_live=""
 have_curl=0
 command -v curl >/dev/null 2>&1 && have_curl=1

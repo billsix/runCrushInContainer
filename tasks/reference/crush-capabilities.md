@@ -77,7 +77,7 @@ roadmap).
   reference docs + personal overlay to make them always-in-context.
 - Path values expand `~` and `$VAR` (`prompt.go:139`).
 
-## Custom commands (the slash-command analogue)
+## Custom commands (the slash-command analog)
 
 - **Load dirs** (`commands.go:121-136`): `~/.config/crush/commands/` and
   `~/.crush/commands/` (both `user:` prefix), and `<data-dir>/commands/` (default
@@ -239,13 +239,13 @@ Four facts a two-pinned-provider setup runs into (all read from the vendored tag
 
 - **Recursive `@`-import** — see finding 2. Use `global-context-path` instead.
 - **User-defined named sub-agents** — only two hardcoded agents (`coder`, `task`); no
-  `.claude/agents/*.md` analogue (`config.go:847-871`; `Agents` map is `json:"-"`).
+  `.claude/agents/*.md` analog (`config.go:847-871`; `Agents` map is `json:"-"`).
   Sub-agent *delegation* exists (the `agent` tool); custom named agents don't.
   **v1.0.0:** still only `coder` and `task`, but delegation grew `agent_dispatch`,
   `agent_send`, `agent_status` and `agent_stop` (background sub-agents).
 - **Cross-session "memory"** — no auto-memory / persistent-notes feature (only an
   in-session TODO tool + session resume). runClaudeInContainer's `~/.claude/.../memory/`
-  has no analogue — and it was never wanted for Crush anyway. **v1.0.0:** an opt-in
+  has no analog — and it was never wanted for Crush anyway. **v1.0.0:** an opt-in
   per-session memory, `option compaction observe-memory true` (default off), distills
   each turn into a ledger kept beside checkpoints so decisions survive compaction. Still
   per-session, not cross-session.

@@ -112,11 +112,11 @@ to make it offline.
 
 wxDragon exposes the **wxDC** drawing model, **not** `wxGraphicsContext`. In a
 `panel.on_paint`: `let dc = AutoBufferedPaintDC::new(&panel);` then
-`dc.set_background(Colour::rgb(..))`, `dc.set_background_mode(BackgroundMode::Solid)`,
+`dc.set_background(Color::rgb(..))`, `dc.set_background_mode(BackgroundMode::Solid)`,
 `dc.clear()`, `dc.get_size() -> (i32, i32)`,
-`dc.set_pen(Colour, width, PenStyle::Solid)`, `dc.set_brush(Colour, BrushStyle::Solid)`,
+`dc.set_pen(Color, width, PenStyle::Solid)`, `dc.set_brush(Color, BrushStyle::Solid)`,
 `dc.draw_rectangle/draw_rounded_rectangle(x,y,w,h,[radius])/draw_circle(x,y,r)/draw_line/draw_text/ draw_ellipse`,
-`dc.set_text_foreground(Colour)`. Set
+`dc.set_text_foreground(Color)`. Set
 `panel.set_background_style(BackgroundStyle::Paint)` at construction.
 
 **Consequence:** there are **no gradient or alpha brushes**. Ports of wxPython drawing
@@ -140,7 +140,7 @@ true AA/gradients are ever required, `wxdragon-sys` would need to bind
   `TextEntryDialog`.
 - A GUI's shared-state model clashes with the engine's `&mut`-borrowed design: the hanoi
   GUI keeps the cross-game registry + the game pieces in `GuiState` and, per command,
-  **moves the game/labelling/recorder into a transient `GameSession` that borrows the
+  **moves the game/labeling/recorder into a transient `GameSession` that borrows the
   registry, then moves them back out** (`std::mem::replace`/`take`), so one owned struct
   serves the `'static` closures.
 

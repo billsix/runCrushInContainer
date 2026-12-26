@@ -117,7 +117,7 @@ minus the paths, authors, dates, parents, tags). Networking in *nested* containe
 
 ## Containers inside the sandbox
 
-Hardware virtualisation is opt-in on top of nesting: `make shell NESTED_PODMAN=1 KVM=1`
+Hardware virtualization is opt-in on top of nesting: `make shell NESTED_PODMAN=1 KVM=1`
 passes `/dev/kvm` into the sandbox and sets `SANDBOX_KVM=1`. Without it there is no
 `/dev/kvm` here, and an emulator in a nested container is too slow to use. Verified
 2026-12-02 in a sandbox launched with the flag: the node is writable here (`crw-rw-rw-`,

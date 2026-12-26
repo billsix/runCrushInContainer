@@ -41,7 +41,7 @@ whether a second run changed anything.
 
 | Tool (version) | Rendering kept | Idempotent | Lines > 88 left | Other changes beyond wrapping |
 | -- | -- | -- | -- | -- |
-| mdformat 0.7.22 + mdformat-gfm 1.0 + mdformat-tables 1.0, `--wrap 88 --number --compact-tables` | 5 of 5 | yes | tables and code blocks only (1–45 per file) | table separator rows normalised (`\|---\|` → `\| -- \|`); a ``` ``x`` ``` code span simplified to `` `x` ``; **in a list of ten or more, numbers zero-padded** (`01.`) |
+| mdformat 0.7.22 + mdformat-gfm 1.0 + mdformat-tables 1.0, `--wrap 88 --number --compact-tables` | 5 of 5 | yes | tables and code blocks only (1–45 per file) | table separator rows normalized (`\|---\|` → `\| -- \|`); a ``` ``x`` ``` code span simplified to `` `x` ``; **in a list of ten or more, numbers zero-padded** (`01.`) |
 | prettier 3.10.1, `--prose-wrap always --print-width 88` | 5 of 5 | yes | same | `*emphasis*` rewritten as `_emphasis_` everywhere; table columns padded |
 | deno fmt 2.9.8, `--prose-wrap always --line-width 88` | **3 of 5** | yes | same | **removes the leading spaces of a code block's first line**, which breaks ASCII diagrams (seen in both diagram files) |
 

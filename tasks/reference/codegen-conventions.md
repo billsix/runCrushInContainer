@@ -33,7 +33,7 @@ A/B/C study is archived there at `tasks/archive/2026/06/07/codegen-via-python-as
   a rewrite is never textually identical to hand-tuned output. Verify two ways instead:
   **(a) structural equivalence** (e.g. `ast.dump` per file — same
   statements/expressions, formatting aside; watch operand *order*, which IS part of the
-  tree) and **(b) behavioural parity** (the full test suite stays green). If someone
+  tree) and **(b) behavioral parity** (the full test suite stays green). If someone
   insists on byte-identical, the only honest path is a **one-time re-baseline** —
   regenerate, format, adopt *that* as canonical.
 - **Build a parity harness FIRST, then convert one emitter at a time.** Before touching

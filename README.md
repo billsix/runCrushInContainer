@@ -70,7 +70,7 @@ the one way in is an SSH port-forward, so nothing is exposed on the network.
 ## The models — eight open-weight models, gated by country of origin
 
 Eight models, **every one Apache-2.0** (OSI-approved *weights* — a hard requirement; OSI
-is enforced when a model is added, so there is no runtime licence flag), all served by
+is enforced when a model is added, so there is no runtime license flag), all served by
 the same llama.cpp build, each on its own **fixed** port. Which ones are actually
 pulled/served/offered is gated by **`MODEL_COUNTRIES`** — a country allowlist, **default
 `US`** (override `US,FR` or `ALL`):
@@ -105,7 +105,7 @@ Glimmer's architecture and size and is trained to a 1M context; Meta publishes o
 its quantization-aware-trained 4-bit weights. Its weights are Apache-2.0, and Meta
 publishes a separate
 [Usage Policy](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/main/USAGE_POLICY.md)
-that applies to its use. It is served text-only at 128k; the 36 GB sizing, the licence
+that applies to its use. It is served text-only at 128k; the 36 GB sizing, the license
 and what llama.cpp supports are in `tasks/reference/muse-glimmer-1-5.md`. The Glimmer
 quant ladder and the MLX backend are in `tasks/reference/architecture.md`; the model set
 \+ country decisions are in `tasks/archive/2026/09/20/country-gated-model-selection.md`.

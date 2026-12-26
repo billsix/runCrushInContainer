@@ -382,7 +382,7 @@ line (keeps the easy-wins scan honest). Track status in both the step-task's `St
 and a one-line-per-step checklist in the umbrella. Each step-task archives on its own
 completion (normal rule); the umbrella archives when the last step is done and is where
 you harvest the initiative's rationale into a reference doc. **Don't over-scaffold** —
-reach for this only at three-plus sizeable sequential chunks (or a step with its own
+reach for this only at three-plus sizable sequential chunks (or a step with its own
 commit boundary); a two-step job is just one task with a phase list.
 
 ## Reference documents (`tasks/reference/<slug>.md`)
@@ -415,7 +415,7 @@ at its altitude), and **compare each doc to a baseline the reader knows**.
 ## A project README is commands-forward; prose goes in reference docs
 
 A README gets me running: **commands forward, rationale trimmed, few invocations**
-(prefer one wrapper/`make` target over many hand-run steps), each step labelled with
+(prefer one wrapper/`make` target over many hand-run steps), each step labeled with
 where it runs (`[MAC]`/`[LINUX HOST]`/`[CONTAINER]`) and a one-line gloss — not a
 paragraph. Prose-heavy *why* (design rationale, declined alternatives, deep mechanics,
 the reasoning behind a flag) belongs in a reference doc (`tasks/reference/<slug>.md`),
@@ -565,6 +565,15 @@ substance); and the dress-up set (delve, leverage, robust, comprehensive, seamle
 load-bearing, "it's not just X it's Y", em-dash overuse). **Full catalog with
 alternatives (read on demand): `~/.config/crush/reference/llm-overused-phrases.md`.**
 
+## Write American English spelling
+
+**Write American English spelling in everything you write:** chat, documents, comments,
+docstrings, commit messages and new identifiers (color, behavior, center, organize,
+labeled, license, toward). A name defined elsewhere, a link, a proper name and a
+quotation keep their spelling. The patterns and the word list are imported at the end of
+this file (`~/.config/crush/reference/american-english-spelling.md`; William Emerison
+Six <billsix@gmail.com>, 2026-12-26).
+
 ## Code conventions
 
 - **Python: follow the shared coding standard** — ruff-enforced tiers (shadowing a
@@ -678,10 +687,10 @@ alternatives (read on demand): `~/.config/crush/reference/llm-overused-phrases.m
   reviewing it.
 - **`~/.config/crush/reference/reimplementing-third-party-libraries.md`** — read
   **before** writing your own in-tree version of a third-party library (tailored,
-  trimmed, under the upstream licence with upstream links) instead of depending on it —
+  trimmed, under the upstream license with upstream links) instead of depending on it —
   the deliberate exception to "just use the library." Covers when it's worth it, the
-  clean-room-vs-derivative licence distinction (an obligation, not a choice, if you
-  touched upstream source), the `pgzero_gl` header/licence mechanics, and that fetching
+  clean-room-vs-derivative license distinction (an obligation, not a choice, if you
+  touched upstream source), the `pgzero_gl` header/license mechanics, and that fetching
   source to learn from is transient, not a dependency. (Sibling of the import-as-is
   `vendoring-third-party-source-deps.md`.)
 - **Rust GUI/TUI/ecosystem notes** — practical facts beyond the standard:
@@ -1033,3 +1042,9 @@ authorizations). The baked default is blank; the client Makefile mounts the host
 `client/entrypoint/dotfiles/.config/crush/ai-coding-conventions.personal.example.md`.
 
 @~/.config/crush/ai-coding-conventions.personal.md
+
+The spelling patterns and word list behind "Write American English spelling" above. It
+is the one topic document imported: spelling is in every sentence, and no trigger fires
+for it. The client Makefile mounts `tasks/reference/` at `~/.config/crush/reference/`.
+
+@~/.config/crush/reference/american-english-spelling.md

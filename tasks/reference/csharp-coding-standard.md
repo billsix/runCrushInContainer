@@ -170,7 +170,7 @@ once, declare at the point of use, nest and shadow"); the reasons are
    statements that use it or at the end of the body (C# local functions may be called
    before their declaration). Make it **`static`** when it reads none of the caller's
    locals: the compiler then forbids capture, so the reader knows it depends only on its
-   parameters (the analogue of Rust's nested `fn` versus a closure). It stays a private
+   parameters (the analog of Rust's nested `fn` versus a closure). It stays a private
    method when a test calls it, when it is a framework callback (`MapResult(Execute, …)`
    names a phase), or when it is one arm of a dispatch. Do neither when it would only
    reshape control flow.

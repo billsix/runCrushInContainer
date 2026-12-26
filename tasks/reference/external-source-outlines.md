@@ -113,7 +113,7 @@ The maintainer adds to an outline over months. So:
 **When the maintainer asks to add to an outline** ("add lesson 5-4, medians and
 altitudes, p. 312, I want medians"), the agent:
 
-1. reads the outline file's banner and the neighbouring entries;
+1. reads the outline file's banner and the neighboring entries;
 2. writes the entries, with `added = <today>`, the page as he gave it and
    `page_verified = true` only if he said he read it from his copy; a decision only
    where he stated one;
@@ -143,7 +143,7 @@ committing anything this section does not clearly allow.*
 - **A whole table of contents, verbatim, is the soft spot.** A compilation can have thin
   protection for its selection and arrangement (Feist v. Rural). No ruling on a
   textbook's table of contents was found (2026-11-27). The fair-use factors
-  (https://www.law.cornell.edu/uscode/text/17/107) favour a factual citation index that
+  (https://www.law.cornell.edu/uscode/text/17/107) favor a factual citation index that
   replaces nothing, but that is a judgment.
 
 So, for a source that is all rights reserved, an outline file holds:
@@ -157,8 +157,8 @@ So, for a source that is all rights reserved, an outline file holds:
 - **out of git entirely:** scans, photographs and verbatim study notes. A repository
   with a public remote publishes whatever is committed.
 
-For an openly licensed source (CC BY, CC BY-SA), record the licence and its required
-attribution in the banner; quoting is then a matter of following that licence. Check the
+For an openly licensed source (CC BY, CC BY-SA), record the license and its required
+attribution in the banner; quoting is then a matter of following that license. Check the
 edition: Illustrative Mathematics' first edition is CC BY 4.0 and its v.360 edition is
 CC BY-NC 4.0 (https://www.illustrativemathematics.org/terms-of-use, read 2026-11-27).
 

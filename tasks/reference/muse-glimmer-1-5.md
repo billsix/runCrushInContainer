@@ -1,6 +1,6 @@
-# Muse Glimmer 1.5: what it is, its licence, and whether it fits the 36 GB Mac
+# Muse Glimmer 1.5: what it is, its license, and whether it fits the 36 GB Mac
 
-**Reference document.** What Meta's Muse Glimmer 1.5 is, what its licence and usage
+**Reference document.** What Meta's Muse Glimmer 1.5 is, what its license and usage
 policy say, which llama.cpp it needs, and how much memory it takes on the 36 GB Mac
 Studio this project serves from. Every fact sits beside the page it was read from; all
 pages were read on 2026-12-19 by the agent, one day after the release, and nothing here
@@ -89,16 +89,16 @@ for Apple Silicon. It holds one text quant, and it is not gated (HF API):
 Getting started gives the sizes as "17.4 GB + 1.9 GB" for the GGUF repository; that is
 the text model plus the projector (15.69 + 1.66 GB), and the drafter.
 
-## Licence and usage policy
+## License and usage policy
 
-- **The weights licence is Apache-2.0, unmodified.** The `LICENSE` file in the GGUF
+- **The weights license is Apache-2.0, unmodified.** The `LICENSE` file in the GGUF
   repository and in the base repository is byte-identical to
   https://www.apache.org/licenses/LICENSE-2.0.txt (all three have SHA-256
   `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`). The card says
   "All artifacts are released under Apache 2.0" and lists the 4-bit weights, the drafter
   and the perception encoder; Hugging Face's metadata says `license:apache-2.0`; Meta
   docs say "Muse Glimmer weights are released under the Apache License 2.0."
-- **A separate usage policy sits beside the licence.** `USAGE_POLICY.md` (5,238 bytes,
+- **A separate usage policy sits beside the license.** `USAGE_POLICY.md` (5,238 bytes,
   the same file in both repositories) is titled "Muse Glimmer Usage Policy". It says the
   model "is not intended for individuals under the age of 18" and lists prohibited uses:
   1. violating the law or others' rights (illegal content, harassment, unlawful
@@ -111,14 +111,14 @@ the text model plus the projector (15.69 + 1.66 GB), and the drafter.
      presenting outputs as human-made, fake engagement);
   4. failing to disclose known dangers of an AI system to its end users;
   5. interacting with third-party tools designed to produce unlawful content.
-- **How the two relate.** The licence text carries no use restriction and does not
+- **How the two relate.** The license text carries no use restriction and does not
   mention the policy. The card's "Considerations and Limitations" says the model "must
   not be used ... in any other way that is prohibited by the Apache 2.0 License terms or
   the Muse Glimmer 1.5 Usage Policy". So the restriction lives in a document beside the
-  licence, as Inkling 2 Mini's Model Acceptable Use Policy does. The first Muse
+  license, as Inkling 2 Mini's Model Acceptable Use Policy does. The first Muse
   Glimmer's GGUF repository (the `glimmer` row) also holds a `USAGE_POLICY.md` (HF API
   for `meta-models/Muse-Glimmer-30B-GGUF`); its text was not compared.
-- **Against this project's bar.** The registry's rule tests the weights licence, not a
+- **Against this project's bar.** The registry's rule tests the weights license, not a
   usage policy beside it (the maintainer's 2026-12-02 ruling for Inkling 2 Mini, in
   `tasks/reference/model-registry-country-gate-and-checksums.md`). By that rule 1.5
   qualifies. The policy still binds whoever uses the model; a fork serving work in one

@@ -8,7 +8,7 @@
 **Priority:** 6
 
 **Difficulty:** 2 (a small `server/Makefile` change; the tricky part is deciding the
-desired behaviour)
+desired behavior)
 
 ## BLUF
 
@@ -52,7 +52,7 @@ check **`FULL_MODEL_FILES`/`FULL_MODEL_REPO`**, the opt-in full-precision-weight
 download — `FULL_MODEL_REPO` also defaults to glimmer's repo, so it has the same shape
 of gap.)
 
-## Options (decide the desired behaviour)
+## Options (decide the desired behavior)
 
 - **(A) Refuse when the selected model isn't active.** If
   `MODEL_FILES`/`FULL_MODEL_FILES` is non-empty and the selected `MODEL=` is **not** in
@@ -62,7 +62,7 @@ of gap.)
 - **(B) Gate the extras by country too.** Only run the extras loop when the selected
   model is active (silently skip otherwise). Quieter but can surprise ("why didn't my
   extras download?").
-- **(C) Explicit override to bypass.** Keep today's behaviour only when the user passes
+- **(C) Explicit override to bypass.** Keep today's behavior only when the user passes
   an explicit `ALLOW_COUNTRY_BYPASS=1` (or sets `MODEL_COUNTRIES=ALL`); otherwise refuse
   per (A). Most flexible.
 

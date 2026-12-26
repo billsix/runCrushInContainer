@@ -7,7 +7,7 @@
 # No repo files are touched; the point is a cheap check before the 22 GB image rebuild.
 #
 # Run from anywhere: `tasks/adhoc/verify-language-servers-on-rhel9/check_fedora_servers.sh`.
-# Needs podman (nested is fine; PODMAN_RUN_FLAGS is honoured like the project Makefiles).
+# Needs podman (nested is fine; PODMAN_RUN_FLAGS is honored like the project Makefiles).
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PODMAN_RUN_FLAGS="${PODMAN_RUN_FLAGS:-$([ "${NESTED_PODMAN:-0}" = 1 ] && echo --cgroups=disabled)}"

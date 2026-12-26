@@ -33,7 +33,7 @@ image builds and starts on an enforcing host.
   with no label (`CRUSH_VENDOR_FLAGS`). Check these on an enforcing host:
   runClaudeInContainer has no equivalent, so its task does not cover them.
 - An EL9 base is also supported here, with older podman and buildah than Fedora's.
-  Search results suggest the relabel option's behaviour depends on the buildah version
+  Search results suggest the relabel option's behavior depends on the buildah version
   and OCI runtime (<https://issues.redhat.com/browse/RUN-3041>), so test both.
 
 ## Plan

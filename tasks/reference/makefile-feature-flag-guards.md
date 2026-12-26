@@ -91,7 +91,7 @@ fail-fast** condition — the opposite of trusting a flag at build time:
    `config.status` / `config.h` (`#define HAVE_JUPYTER 1`) and Makefile vars
    (`AC_SUBST`, `AM_CONDITIONAL`); `make` then trusts a verified, recorded fact, not a
    flag the user might re-type.
-4. **automake's `missing` script** is the direct analogue of this pattern: when a
+4. **automake's `missing` script** is the direct analog of this pattern: when a
    maintainer tool (autoconf, help2man) is absent it prints
    `WARNING: 'autoconf' is missing on your system …` instead of a raw
    `command not found`.
@@ -102,13 +102,13 @@ Mapped onto the podman-image fleet:
   anything; the flags are *assumed* from Makefile defaults. The gap autoconf closes by
   recording detection in `config.status` is what the two mechanisms above close in their
   own ways:
-- The **capability probe** is the practical autoconf analogue (`AC_CHECK_PROG`, deferred
+- The **capability probe** is the practical autoconf analog (`AC_CHECK_PROG`, deferred
   to run time) — detect the artifact's real capability instead of trusting the user's
   word.
 - The **flag echo** leans on the `: image` rebuild to make the flag an honest proxy for
   the image — acceptable only because the rebuild reconciles the two, where autoconf
   would have recorded it.
-- A fourth option not used here, the closest *structural* analogue of `config.h`: bake a
+- A fourth option not used here, the closest *structural* analog of `config.h`: bake a
   feature manifest into the image (`LABEL …feature.docs=$BUILD_DOCS`) and read it back
   with `podman inspect` — the image recording its own build-time decisions. Rejected for
   this fleet (needs a Dockerfile edit + rebuild in every repo; the `: image` targets

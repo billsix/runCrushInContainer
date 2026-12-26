@@ -219,7 +219,7 @@ output *be* the plan.
   `-v scratch:/out` and write there). Reach for a fresh container the moment "did my
   environment change?" becomes a question.
 - **To prove a refactor changed nothing, DERIVE the "before" mechanically — never
-  hand-transcribe it.** When verifying that a migration is behaviour-preserving, the
+  hand-transcribe it.** When verifying that a migration is behavior-preserving, the
   instinct is to write a reference implementation of the old code from reading it. That
   is a bug factory: I did it for a `np.matrix`→`np.ndarray` migration (mvp, 2026-07-18),
   fat-fingered a sign in one transcribed formula, and got a 14.5-unit "regression" that

@@ -2,7 +2,7 @@
 
 **What this is:** cross-project methodology for machine-checking mathematics in **Lean 4
 \+ Mathlib**, distilled from a from-scratch geometric-algebra proof development
-(github.com/billsix/geometricalgebra, the `proofs/` Lean layer). It is the Lean analogue
+(github.com/billsix/geometricalgebra, the `proofs/` Lean layer). It is the Lean analog
 of `python-coding-standard.md` and `cpp-ownership-migration.md` in this repo — the
 transferable "how to work" lessons, not any one project's theorems. Read it before
 starting or extending a Lean formalization.

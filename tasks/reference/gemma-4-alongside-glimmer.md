@@ -13,11 +13,11 @@ them"). The implementation landed 2026-09-10 (§6; work record
 ## TL;DR
 
 - **Yes — but only Gemma 4.** Google's earlier Gemma releases (1–3, 3n) are "open
-  weights" under the **Gemma Terms of Use**, a custom licence that is *not*
+  weights" under the **Gemma Terms of Use**, a custom license that is *not*
   OSI-approved: a Prohibited Use Policy, redistribution that must carry the same terms,
   and a clause letting Google "restrict (remotely or otherwise)" usage it believes
   violates the agreement. **Gemma 4** (released 2026-07) switched to **Apache-2.0**,
-  verified on every `google/gemma-4-*` model card. So the licence bar Glimmer clears,
+  verified on every `google/gemma-4-*` model card. So the license bar Glimmer clears,
   Gemma 4 clears too; Gemma 3 does not.
 - **Google ships official Q4_0 QAT GGUFs**, exactly Glimmer's "vendor-official GGUF"
   shape, for five sizes. The two that fit this project are the **26B-A4B MoE** (14.4 GB,
@@ -26,9 +26,9 @@ them"). The implementation landed 2026-09-10 (§6; work record
 - **Recommendation: add `google/gemma-4-26B-A4B-it-qat-q4_0-gguf` as the second model**,
   on its own fixed port, as a second `provider add` in the baked crushrc. Reasons in §5.
 
-## 1. The licence question, precisely
+## 1. The license question, precisely
 
-| Family | Licence | OSI-approved? | Where verified |
+| Family | License | OSI-approved? | Where verified |
 | -- | -- | -- | -- |
 | Gemma 1, 2, 3, 3n (and ShieldGemma etc.) | Gemma Terms of Use (last modified 2026-04-01) | **No** — custom | `ai.google.dev/gemma/terms`: Prohibited Use Policy incorporated by reference; downstream must accept the same terms; Google "reserves the right to restrict (remotely or otherwise) usage" |
 | **Gemma 4** (all variants) | **Apache-2.0** | **Yes** | HF API `license:apache-2.0` on every `google/gemma-4-*` repo; the terms page itself says Gemma 4 "uses a separate Apache 2.0 license" |
@@ -120,7 +120,7 @@ Things the maintainer should know before saying go:
   values.
 - **Egress patches**: adding a provider row in crushrc adds no network path — both are
   loopback `llamacpp` providers; nothing in `dependency-network-audit.md` changes.
-- **Gemma 3 must not sneak in**: any `gemma-3-*` repo fails the licence bar. The
+- **Gemma 3 must not sneak in**: any `gemma-3-*` repo fails the license bar. The
   `check-repo` step and the HF `license:` tag are the guard.
 
 ## 6. As implemented (2026-09-10) — how the two-model server actually works
@@ -169,9 +169,9 @@ Everything in §4 was built as designed; the details a maintainer needs when tou
 
 - Gemma Terms of Use — https://ai.google.dev/gemma/terms (custom terms; notes Gemma 4 is
   Apache-2.0)
-- Gemma 4 licence page — https://ai.google.dev/gemma/docs/gemma_4_license (linked from
+- Gemma 4 license page — https://ai.google.dev/gemma/docs/gemma_4_license (linked from
   every card)
-- HF API listing, `author=google&search=gemma-4` — licence tags per repo (2026-09-10)
+- HF API listing, `author=google&search=gemma-4` — license tags per repo (2026-09-10)
 - Model cards: `google/gemma-4-31B-it-qat-q4_0-gguf`,
   `google/gemma-4-26B-A4B-it-qat-q4_0-gguf`, `google/gemma-4-12B-it-qat-q4_0-gguf`; HF
   API `siblings` for the exact GGUF filenames

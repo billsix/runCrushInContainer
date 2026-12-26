@@ -81,7 +81,7 @@ Mostly, yes. This is a judgment from the sources, not a measurement:
   multi-stage guide treats the final stage as the slim image that ships. A development
   environment there is an extra stage selected with `--target`.
 - Separate files such as `Dockerfile.dev` are a third-party convention, not Docker's.
-- The convention readers recognise for "this is the development environment" is a
+- The convention readers recognize for "this is the development environment" is a
   `.devcontainer/` directory. Its `devcontainer.json` often points at a Dockerfile, and
   the spec allows that Dockerfile to live anywhere, including the repository root.
 
@@ -140,7 +140,7 @@ Two defaults matter for this template:
   terminal run in the container; the UI runs on the host.
 - **Podman:** Docker or Podman must be on `PATH`. For Podman, set `"use_podman": true`
   in Zed's `settings.json`.
-- **Ports:** Zed honours `appPort`, not `forwardPorts`.
+- **Ports:** Zed honors `appPort`, not `forwardPorts`.
 - **Extensions:** `customizations.zed.extensions` names Zed extensions to load. Zed's
   January blog post said this was not yet possible, while the current docs document it.
 - **Rebuilds:** Zed does not rebuild when `devcontainer.json` changes. Remove the

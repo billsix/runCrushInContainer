@@ -155,7 +155,7 @@ rule of thumb:
 - **Two traps:** a proxy type (`std::vector<bool>::reference`, expression templates)
   deduces to the proxy, which may dangle once the temporary dies — spell the value type
   there; and `auto` on a call that returns a reference gives you a *copy*, which may be
-  exactly the surprising behaviour change a reader will not expect.
+  exactly the surprising behavior change a reader will not expect.
 - Why `auto` is *not* overrated: it guarantees initialization at the declaration site,
   it binds to the deduced type and so blocks the unintended implicit conversion an
   explicit (wrong) type would trigger, and it tracks a return-type change during
@@ -456,7 +456,7 @@ naming a phase — not reshaping control flow).
 - Identity by type, not by tag: a runtime `kind`/`m_type` field switched over everywhere
   is the legacy shape of virtual dispatch — when a switch on a type tag appears in new
   code, ask whether a virtual function or `std::variant` + `std::visit` is the design.
-  (Converting an existing tag-dispatch codebase is a behavioural refactor; see
+  (Converting an existing tag-dispatch codebase is a behavioral refactor; see
   `cpp-ownership-migration.md`'s method.)
 - Operator overloads only for operations whose meaning is obvious and consistent with
   the builtin (`C.160`–`C.168`): arithmetic on a vector type, `<=>` for ordering; never
@@ -473,9 +473,9 @@ naming a phase — not reshaping control flow).
   (C++20) keeps call sites terse inside the implementation without leaking.
 - **No C-style or functional casts** (`ES.48`, `ES.49`): `static_cast` for a conversion
   you mean, `dynamic_cast` only when the design needs runtime type recovery,
-  `reinterpret_cast` with a comment, `const_cast` almost never (it is undefined
-  behaviour on an object that was defined `const`). A cast is a statement that the type
-  system is wrong here; minimise them (`ES.48`).
+  `reinterpret_cast` with a comment, `const_cast` almost never (it is undefined behavior
+  on an object that was defined `const`). A cast is a statement that the type system is
+  wrong here; minimize them (`ES.48`).
 - **No narrowing** (`ES.46`): brace-init refuses it, `gsl::narrow_cast`/`static_cast`
   admits it deliberately. **Signed by default** for arithmetic (`ES.100`–`ES.107`):
   don't mix signed and unsigned, don't use unsigned to "avoid negatives", use
@@ -483,8 +483,8 @@ naming a phase — not reshaping control flow).
   (`std::ssize(v)` or `std::cmp_less` when you must compare to a signed count).
   Fixed-width (`std::int64_t`) when the range is a requirement; `int` otherwise. Integer
   division and `x * y` widening-after-overflow are the two `bugprone-` checks worth
-  internalising.
-- **Adding `-Wsign-conversion` to a legacy tree is behaviour-preserving by
+  internalizing.
+- **Adding `-Wsign-conversion` to a legacy tree is behavior-preserving by
   construction:** wrap the flagged operand in an explicit `static_cast<DEST>` *at the
   site* — the cast does exactly what the implicit conversion already did, so the runtime
   result is identical and the warning goes away. Cast at the boundary
@@ -579,7 +579,7 @@ errors, not input validation; an invariant violation is a bug, a bad input is an
   <billsix@gmail.com>, 2026-12-11).
 - **`noexcept` when a function will never throw** (EMC++ 14, `F.6`): move operations,
   swap, destructors (implicitly), leaf functions over trivially-copyable data. It is
-  part of the interface — callers and `std::vector` optimise on it — so don't add it to
+  part of the interface — callers and `std::vector` optimize on it — so don't add it to
   a function that calls arbitrary user code or allocates. A `noexcept` function that
   throws terminates.
 
@@ -614,7 +614,7 @@ backward compatibility is not a concern, use freely:
   `using namespace std;` in a header, macros for constants or functions (`ES.30`,
   `ES.31`), `goto`, `va_arg` (`F.55`), `std::list` as a default container (`SL.con.2`:
   `std::vector` unless measured), `shared_ptr` as a default pointer, `volatile` for
-  synchronisation (`CP.8`: `std::atomic`).
+  synchronization (`CP.8`: `std::atomic`).
 
 ### The feature ladder — what each standard added that this doc leans on
 
@@ -669,7 +669,7 @@ them:
   destructor — it dispatches to the base; **10** `operator=` returns `*this`; **11**
   handle self-assignment; **12** copy *all* parts (base subobject included) in a
   hand-written copy.
-- **13–17** resources are owned by objects (RAII); **14** think about copying behaviour
+- **13–17** resources are owned by objects (RAII); **14** think about copying behavior
   of a resource handle; **16** `new[]` pairs with `delete[]`; **17** store a `new`ed
   object in a smart pointer in a *standalone statement* (the C++11 fix is
   `make_unique`/`make_shared`).
@@ -718,7 +718,7 @@ use `m_member` and `cClassName` — stay consistent *within* a project. **Verbs 
 functions, nouns for values; boolean predicates read as questions** (`is_empty`,
 `has_parent`, `should_retry`). Descriptive over terse, with short names only in tight
 scopes. A loop/handle variable is named for the **element type**, not the container word
-(`sprite`, not `obj`; never a singularised container name). No Hungarian prefixes beyond
+(`sprite`, not `obj`; never a singularized container name). No Hungarian prefixes beyond
 what the project already uses; no letter-deleting abbreviations. **An externally-defined
 name always wins** — an override's signature, a callback, a C API symbol, a serialized
 field name — match it exactly and suppress the linter at the site with the reason (the
@@ -730,8 +730,8 @@ Comments explain *why* and the non-obvious *what* (an invariant, a unit, an owne
 promise, a citation), at the point they apply, never in a trailing notes block, and
 never the history ("was X, changed to Y" belongs in the commit). Public headers get
 structured doc-comments (`///` or `/** */` with `@param`/`@return`/`@throws`, the C++
-analogue of the Python Google-docstring rule); a one-line `///` on anything a reader
-will hover. Never leave a comment line holding a single word or a fragment — reflow the
+analog of the Python Google-docstring rule); a one-line `///` on anything a reader will
+hover. Never leave a comment line holding a single word or a fragment — reflow the
 paragraph. Commented-out code is deleted, not kept.
 
 ### Tests — doctests by default, beside the code
@@ -755,7 +755,7 @@ Prefer no shared mutable state (pass values, return values). Where state is shar
 `std::mutex` guarded by `std::lock_guard`/`std::scoped_lock` (never a bare `lock()`),
 `std::atomic` for a flag or counter, `std::jthread` so a thread is joined on every exit
 path. Document which thread may call a function when it matters (a mixer/audio callback,
-a GUI thread). Data races are undefined behaviour, not "a timing issue"; run the
+a GUI thread). Data races are undefined behavior, not "a timing issue"; run the
 project's gate under ThreadSanitizer when threads are in play.
 
 ## Cross-links

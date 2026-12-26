@@ -31,7 +31,7 @@ pin, v1.1.1. Done here means the Results section holds the Mac's numbers and
 
 ## Context
 
-- What the model is, its licence and usage policy, the memory estimate and the sandbox
+- What the model is, its license and usage policy, the memory estimate and the sandbox
   measurements: `tasks/reference/muse-glimmer-1-5.md`.
 - What was done and decided:
   `tasks/archive/2026/12/19/investigate-and-add-muse-glimmer-1-5.md`.

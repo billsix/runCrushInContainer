@@ -6,7 +6,7 @@ States what is true as of 2026-12-02; mirrored byte-identically in
 github.com/billsix/runCrushInContainer, where the Crush column applies.
 
 **Source:** Himanshu Bhoir, "The 15-File Setup That Turned Claude Code Into My
-Development Team", Towards AI (Medium), 2026-03-31,
+Development Team", Toward AI (Medium), 2026-03-31,
 https://pub.towardsai.net/the-15-file-setup-that-turned-claude-code-into-my-development-team-04bc38da49de
 (behind a Cloudflare bot check; the maintainer pasted the text into a session on
 2026-12-02). Produced by `tasks/learn-from-the-15-file-claude-folder-article.md`

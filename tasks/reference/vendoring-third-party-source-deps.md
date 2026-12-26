@@ -59,7 +59,7 @@ the helper. That is the only knob needed to reuse the same helper across both la
 - **`clone_ref <url> <ref> <dest>`** — full (non-shallow, so a SHA works) clone +
   checkout.
 - **`vendor_archive <depname> <url> <ref>`** — replace the dep's dir from `git archive`
-  of the ref: the "release" view honouring `.gitattributes export-ignore` (drops
+  of the ref: the "release" view honoring `.gitattributes export-ignore` (drops
   `.git`/CI, keeps `.gitignore`), matching how upstream release tarballs are cut. **The
   default for whole-tree deps** (imgui, glfw, curl) — byte-closer to a vendored snapshot
   than a working-tree copy.

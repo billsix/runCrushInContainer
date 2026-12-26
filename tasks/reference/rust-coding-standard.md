@@ -90,7 +90,7 @@ reviewer reads it at the binding, not by inferring it** (William Emerison Six
   information, placed where a reviewer scans. Turbofish stays only where there's no
   binding (`xs.sum::<u32>()` used inline).
 - **Pattern bindings that can't carry an inline type — leave inferred by default** (the
-  Rust analogue of Python's loop/unpack/`except as` targets): a `for x in …` loop
+  Rust analog of Python's loop/unpack/`except as` targets): a `for x in …` loop
   variable, an `if let Some(x) = …` / `while let` / `match`-arm binding. Stable Rust
   can't annotate these in place; **don't contort** them (no extra `let` just to add a
   type). Annotate the scrutinee, or add a typed `let` in the body, only where it
@@ -189,7 +189,7 @@ it reads:
   the `match`) and for a function passed to a framework as a callback: each names a
   phase, and its real caller is the dispatch or the framework.
 - **Do neither** when the helper would exist only to reshape control flow: a block
-  expression, `let … else` or a labelled block gives the early exit or the scoped locals
+  expression, `let … else` or a labeled block gives the early exit or the scoped locals
   without a function.
 
 **5. Shadow deliberately.** Rebinding a name to its next form

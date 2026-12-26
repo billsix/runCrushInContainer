@@ -9,6 +9,9 @@ verdict on which alternatives are worth remembering. The distilled, actionable f
 lives in `entrypoint/dotfiles/.claude/CLAUDE.md` ("Words and phrases you overuse"); this
 file is the full catalog behind it.
 
+**See also:** `tasks/reference/american-english-spelling.md`, the rule for which
+spelling of a word to write (this catalog is about which words).
+
 **Why (William Emerison Six <billsix@gmail.com>, 2026-07-29):** this is *not* about
 hiding that an LLM wrote the text — The maintainer isn't concealing that. The goal is
 that the output be **less annoying, more varied, and more interesting to read**. The

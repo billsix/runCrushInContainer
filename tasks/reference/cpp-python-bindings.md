@@ -34,7 +34,7 @@ fine for figure construction and wrong for anything concurrent — say so in the
 **Objects that *sample* the function pointer at construction must build eagerly.**
 ePiX's `scenery` samples its surface (and captures the current fill state) when added,
 so the Python wrapper builds the C++ object immediately inside the trampoline window and
-**holds no callable afterwards** — correct per-surface colours, no reference cycle for
+**holds no callable afterwards** — correct per-surface colors, no reference cycle for
 the GC to find.
 
 ## Dispatch 2-arg vs 3-arg callables by `inspect.signature`, never a trial call
@@ -58,10 +58,9 @@ never fall into the 3-argument overload.
 ## Hidden global state: one process per case, fork per frame
 
 Libraries of this vintage accumulate per-render global state with no public reset (ePiX:
-the colour palette). A naive in-process loop leaks state into later renders.
-Verification runs **one case per process**; animations **`fork()` per frame** (as the
-native `flix` tool does). Details and the harness shape:
-`porting-with-an-output-oracle.md`.
+the color palette). A naive in-process loop leaks state into later renders. Verification
+runs **one case per process**; animations **`fork()` per frame** (as the native `flix`
+tool does). Details and the harness shape: `porting-with-an-output-oracle.md`.
 
 ## Rename the API for Python; keep the C++ names as the oracle
 

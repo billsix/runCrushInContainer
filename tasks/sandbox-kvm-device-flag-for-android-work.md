@@ -23,9 +23,9 @@ github.com/billsix/runClaudeInContainer and github.com/billsix/runCrushInContain
 ## BLUF
 
 A project that builds an Android app wants to run the Android emulator inside its build
-container, nested in the sandbox. Without hardware virtualisation the emulator is too
+container, nested in the sandbox. Without hardware virtualization the emulator is too
 slow to use, and the sandbox is not given `/dev/kvm` today (checked 2026-11-30 in a
-`NESTED_PODMAN=1` session: the CPU has the virtualisation flags, the device node is
+`NESTED_PODMAN=1` session: the CPU has the virtualization flags, the device node is
 absent). Add a launch flag, off by default, that passes `/dev/kvm` into the sandbox and
 tells the session it is there. Done = with the flag, `ls -l /dev/kvm` works inside the
 sandbox and inside a nested container given `--device /dev/kvm`, and a KVM-accelerated

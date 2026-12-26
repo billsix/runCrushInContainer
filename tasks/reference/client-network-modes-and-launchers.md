@@ -68,8 +68,8 @@ Lifecycle (`runcrush_main` in `runCrush-common.sh`):
    GB toolchain takes a while the first time, seconds after).
 3. **`tmp=$(mktemp -d)`** — one private dir per invocation. It holds the SSH control
    socket and, in no-internet mode, the eight forwarded `.sock` files (it is passed as
-   `MUSE_SOCK_DIR="$tmp"`, an override the Makefile already honoured — no Makefile
-   change was needed).
+   `MUSE_SOCK_DIR="$tmp"`, an override the Makefile already honored — no Makefile change
+   was needed).
 4. **ssh, blocking** —
    `ssh -f -N -o ExitOnForwardFailure=yes -o ControlMaster=yes -o ControlPath="$tmp/ctl" -L … ×5 "$target"`.
    All eight ports are forwarded regardless of which the Mac serves (an `-L` to a port
@@ -105,11 +105,10 @@ Lifecycle (`runcrush_main` in `runCrush-common.sh`):
   fresh dir per run makes concurrent sessions and crash recovery trivially correct, and
   cleanup is one `rm -rf`. The fixed-dir default remains for hand-run
   `make shell LOCALHOST_ONLY=1`.
-- **The with-internet flavour cannot be made collision-proof the same way**: its
-  forwards are TCP ports on the host loopback, so a manual `ssh -L 8080…` already
-  running collides. `ExitOnForwardFailure` turns that into a loud failure naming the
-  port, which is the right behaviour; the launcher's hint says to close the other
-  tunnel.
+- **The with-internet flavor cannot be made collision-proof the same way**: its forwards
+  are TCP ports on the host loopback, so a manual `ssh -L 8080…` already running
+  collides. `ExitOnForwardFailure` turns that into a loud failure naming the port, which
+  is the right behavior; the launcher's hint says to close the other tunnel.
 - **`$2` required rather than optional** (maintainer decision 2026-09-22, "for now at
   least"): the extra-podman-flags string is easy to forget and silently getting an
   unmounted path is worse than a usage error. Making it optional later is a one-line

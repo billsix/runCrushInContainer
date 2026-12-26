@@ -90,12 +90,12 @@ go-ahead, per point 2 above.
   Software GL works through this (glfw reports `4.6 (Compatibility Profile) Mesa`), so
   real GL demos render. Then **verify pixels, not just exit codes**: a GUI app that
   doesn't crash may still be drawing nothing.
-  `import -display :99 -window root shot.png`, then check unique-colour count /
-  non-black fraction, and *look at the PNG*. A long-running demo has no exit code worth
-  reading — wrap it in `timeout N` and treat rc=124 as "ran the full duration", with a
-  screenshot as the actual evidence.
+  `import -display :99 -window root shot.png`, then check unique-color count / non-black
+  fraction, and *look at the PNG*. A long-running demo has no exit code worth reading —
+  wrap it in `timeout N` and treat rc=124 as "ran the full duration", with a screenshot
+  as the actual evidence.
 - **If a project's editable install is broken, `-e PYTHONPATH=/proj/src` gets you
-  running anyway** — don't let a packaging bug block behavioural verification. (mvp's
+  running anyway** — don't let a packaging bug block behavioral verification. (mvp's
   `loadpackages.sh` currently fails on a missing `setuptools` build dep; the demos still
   run fine with PYTHONPATH set.)
 - **`:Z` on EXTRA_PODMAN_FLAGS poisons repos for host-side `make shell`.** The sandbox

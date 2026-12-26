@@ -195,7 +195,7 @@ from the cache; see `tasks/reference/llama-server-memory-and-flags.md`.
 - github.com/billsix/runClaudeInContainer
   `tasks/reference/build-time-bind-mounts-for-install-scripts.md` (not copied here) —
   why `client/Dockerfile` bind-mounts each install and build script into its `RUN`
-  instead of `COPY`ing it: cache behaviour, the SELinux and Docker results, which files
+  instead of `COPY`ing it: cache behavior, the SELinux and Docker results, which files
   stay `COPY`. What happened in this repo:
   `tasks/archive/2026/11/27/install-scripts-bind-mount-at-build-instead-of-copy.md`.
 - `tasks/reference/container-file-layout.md` — the baked-vs-mounted map of the client
@@ -207,7 +207,7 @@ from the cache; see `tasks/reference/llama-server-memory-and-flags.md`.
   one-shot launchers' lifecycle and why each design choice, the gotchas (ctrl-C goes to
   the container, async children ignore SIGINT, `:Z`), and the verification status.
 - `tasks/reference/gemma-4-alongside-glimmer.md` — Google's open-weights models against
-  the OSI-licence bar (Gemma 4 is Apache-2.0), the family table, and the
+  the OSI-license bar (Gemma 4 is Apache-2.0), the family table, and the
   two-models/two-fixed-ports design.
 - `tasks/reference/llama-server-memory-and-flags.md` — sizing a model's KV cache from
   its GGUF header (`server/tools/gguf_header.py`), the 36 GB Mac's memory budget, and
@@ -218,7 +218,7 @@ from the cache; see `tasks/reference/llama-server-memory-and-flags.md`.
 - `tasks/reference/crush-prompt-history.md` — how Crush's prompt history works at
   `v1.0.0` and what `crush-shell-history.patch` changes.
 - `tasks/reference/muse-glimmer-1-5.md` — Muse Glimmer 1.5 (the `glimmer15` row): the
-  model, its Apache-2.0 licence and separate usage policy, what llama.cpp supports, the
+  model, its Apache-2.0 license and separate usage policy, what llama.cpp supports, the
   36 GB memory estimate and the sandbox CPU measurements, each beside its source.
 - `tasks/reference/glimmer-models-and-airgap-quant-selection.md` — survey of Muse
   Glimmer + the quant landscape, for deciding which GGUF to vendor to an airgap box.

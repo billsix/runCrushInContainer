@@ -23,7 +23,7 @@ first section for how the two reconcile). The in-project record is epix-mirror
 - **A formatter or unparser sits between you and the bytes → demand equivalence.** When
   the new side emits *canonical* form (an AST pretty-printer, `ruff format`, a
   serializer with its own wrapping), byte identity is unattainable without a one-time
-  re-baseline; compare structure + behaviour instead (`codegen-conventions.md`).
+  re-baseline; compare structure + behavior instead (`codegen-conventions.md`).
 - The question to ask before choosing: *if the two outputs differ by one byte, can that
   ever be benign?* If no, byte identity. If yes, you need an equivalence relation and a
   harness that implements it.
@@ -49,7 +49,7 @@ Two things to do to the text before comparing:
 ## One process per case when the library keeps global state
 
 Many C/C++ libraries accumulate **hidden global state with no public reset** (ePiX: the
-colour palette in `picture_data::m_palette` grows per render; drawing state persists).
+color palette in `picture_data::m_palette` grows per render; drawing state persists).
 Then:
 
 - **Run one case per process** in the verification harness. A second case in the same
