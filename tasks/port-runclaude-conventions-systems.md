@@ -309,10 +309,10 @@ reference docs, the 7 commands, the updated crushrc), and **`[MAC] make serve`**
 ### Phase 5 — Explicitly NOT ported (record, don't build)
 
 - **Auth/persistence (F35–F40):** Crush's endpoint is a local, keyless llama-server
-  behind SSH — no OAuth, no onboarding state, no `~/.claude.json` analogue. Drop all of
+  behind SSH — no OAuth, no onboarding state, no `~/.claude.json` analog. Drop all of
   it. Keep only the *pattern* "add `-e VAR` only when the host var is exported" if a
   token env var is ever needed.
-- **Cross-session memory:** Crush has no analogue (reference doc). Not wanted.
+- **Cross-session memory:** Crush has no analog (reference doc). Not wanted.
 - **User-defined named sub-agents:** Crush hardcodes `coder`+`task`; no
   `.claude/agents/*.md` port. Sub-agent *delegation* still works via the `agent` tool.
 

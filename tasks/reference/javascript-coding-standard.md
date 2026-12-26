@@ -42,7 +42,7 @@ way the `.js` ships as-is — no transpile, no build step.
   **`compilerOptions.checkJs: true`** in `deno.json`. Run **strict** (`"strict": true`,
   `"noImplicitAny": true`) so an un-annotated opaque binding surfaces as an
   implicit-`any` error — that is the enforcement that makes "annotate everything" real
-  (the JS analogue of Python's `check_local_annotations.py`). It emits nothing and exits
+  (the JS analog of Python's `check_local_annotations.py`). It emits nothing and exits
   non-zero on error, so it fits a gate. [Deno: check / TS config]
 - **`deno.json`** turns it on project-wide and also configures lint + fmt:
   `{"compilerOptions": {"checkJs": true, "strict": true, "noImplicitAny": true}, "lint": {"include": ["<src globs>"]}, "fmt": {"include": ["<src globs>"]}}`.
@@ -97,8 +97,8 @@ the npm fallback.)
   that MUST be annotated are the opaque sources — a DOM lookup, `JSON.parse`, a
   `fetch`/IPC result, an empty `[]`/`{}` that would otherwise be `any[]`/`{}`.
 - **Typedefs for shapes:** `@typedef {{from: number, to: number}} Move` (or
-  `@typedef {object} Move` + `@property` lines), referenced by name — the JS analogue of
-  a dataclass/struct; define once, reuse.
+  `@typedef {object} Move` + `@property` lines), referenced by name — the JS analog of a
+  dataclass/struct; define once, reuse.
 - **Parameterize generics / element types:** `Move[]` / `Array<Move>`,
   `Record<string, Recipe>`, never a bare `Array`/`object`/`Promise` (they degrade to
   `any`) — the "no bare generic" rule from Python.

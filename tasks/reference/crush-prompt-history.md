@@ -150,7 +150,7 @@ There is **no search UI today** — the only history keys are Up and Down (§2).
   models dialogs. A history-search dialog built on it is a new file plus a few lines of
   wiring — which matters, because a patch that adds a file rebases across upstream bumps
   far more easily than surgery inside `ui.go`'s key routing.
-- **A literal inline `(reverse-i-search)` prompt** — bash's actual behaviour — instead
+- **A literal inline `(reverse-i-search)` prompt** — bash's actual behavior — instead
   needs a new editor mode: its own key routing, a replaced prompt line, `Ctrl-R` again
   to walk to older matches, `Ctrl-G`/`Esc` to cancel restoring the draft, and Enter to
   accept into the editor.

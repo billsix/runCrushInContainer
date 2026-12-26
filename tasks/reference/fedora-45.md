@@ -128,7 +128,7 @@ What did change:
 
 - **Headless GL:** `xorg-x11-server-Xvfb` plus `mesa-dri-drivers` (llvmpipe, reported as
   "4.6 (Compatibility Profile) Mesa"). A GL window's pixels may not reach Xvfb (a root
-  capture comes back one colour), so read the back buffer with `glReadPixels` before the
+  capture comes back one color), so read the back buffer with `glReadPixels` before the
   swap (OpenGL `tasks/reference/python-port/headless-verification.md`).
 - **Headless Vulkan:** `mesa-vulkan-drivers` (lavapipe) under Xvfb;
   `vulkan-validation-layers` with `VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation`

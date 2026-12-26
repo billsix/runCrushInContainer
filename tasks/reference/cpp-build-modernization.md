@@ -64,7 +64,7 @@ Survey before touching anything (counts of `virtual` without `override`, `typede
   then checks signature drift — ePiX had ~95 unmarked), `nullptr`, `typedef`→`using`,
   `= default`/`= delete`. `clang-tidy -fix` through the Meson compile database does most
   of it (`run-clang-tidy -p build -header-filter=...`); its misfires on old code are
-  catalogued in `cpp-ownership-migration.md`.
+  catalogd in `cpp-ownership-migration.md`.
 - **Tier 2, per-site judgment:** range-`for` where a loop just walks a container, `auto`
   where the type is noise.
 - **Tier 3, API-affecting, its own decision:** `enum class` (below), ownership
@@ -102,7 +102,7 @@ A 2000s-era library that "compiles clean" usually does so only because warnings 
 The sweep that took ePiX from `warning_level=0` to **3** (`-Wall -Wextra -Wpedantic`,
 2026-10-06) is the template:
 
-- **Inventory first, in a scratch build dir, keep-going** (`ninja -k 0`), and summarise
+- **Inventory first, in a scratch build dir, keep-going** (`ninja -k 0`), and summarize
   by class × count × file before touching anything. ePiX: 207 warnings, 7 classes — and
   the counts lie about the work: 138 `-Wignored-qualifiers` were **10 sites** (a
   `const bool` return type in a header, re-reported from every translation unit that
@@ -116,7 +116,7 @@ The sweep that took ePiX from `warning_level=0` to **3** (`-Wall -Wextra -Wpedan
   function).
 - **The singletons are the payoff.** `-Winfinite-recursion` found `operator!=` defined
   as `return *this != arg;` — a stack overflow waiting for the first caller.
-  `-Wparentheses` on `a && b || c` is a *behaviour* question: parenthesise as the
+  `-Wparentheses` on `a && b || c` is a *behavior* question: parenthesize as the
   compiler already reads it (output unchanged) and put the intent question to the
   maintainer rather than guessing.
 - **Pick the level by the residue, not in advance.** The plan said 2; the residue at 3
@@ -143,12 +143,12 @@ The sweep that took ePiX from `warning_level=0` to **3** (`-Wall -Wextra -Wpedan
   `-Wsign-conversion` flags `int`→narrower-unsigned (e.g. `Uint8`) even for in-range
   *constants* that gcc accepts silently, so a gcc-only worklist undercounts; re-run the
   other compiler before declaring done. (A `-Wsign-conversion` sweep is
-  behaviour-preserving by construction — see `cpp-coding-standard.md`.)
+  behavior-preserving by construction — see `cpp-coding-standard.md`.)
 - **`run-clang-tidy -fix` corrupts shared headers.** It computes every TU's fix against
   the original source then stacks the identical header insertion once per includer —
   `float const const const … s` for a header in ~40 TUs. Apply fixes **serially, one
   `.cpp` at a time** (fix-then-next, so the header is already fixed when the next TU is
-  analysed), or `-export-fixes` + `clang-apply-replacements`. (smc
+  analyzed), or `-export-fixes` + `clang-apply-replacements`. (smc
   `misc-const-correctness` sweep, 2026-10-18.)
 - **Suppressing `-Woverloaded-virtual` needs the pragma in TWO places — gcc and clang
   attribute it differently.** gcc reports it at the hidden **base** method; clang at the

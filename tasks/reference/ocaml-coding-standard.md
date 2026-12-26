@@ -116,7 +116,7 @@ reader never infers one (the house rule of `python-coding-standard.md`,
 - **Every top-level `let` in the `.ml` annotates its parameters and result**, even when
   the `.mli` states the same type: `let template (expr : string) : string = …`. The
   reader of the `.ml` sees the type at the binding, and the compiler checks that both
-  agree. Labelled parameters: `~(size : int)`.
+  agree. Labeled parameters: `~(size : int)`.
 - **Every local `let … in` gets a type:** `let argv : string array = … in`,
   `let (lo, hi) : int * int = bounds in`. A destructuring `let` takes one annotation for
   the whole pattern.
@@ -278,7 +278,7 @@ github.com/billsix/billsEmacsConfigs `ocaml/` conforms (2026-12-16): a library
 (`src/texexptopng.ml` and `.mli`) holding the logic and two `let%expect_test`s, a thin
 `src/main.ml` with an empty `main.mli`, every binding annotated, errors raised as
 exceptions and caught once in `main`, and a gate of ocamlformat 0.30.0,
-`dune build @fmt`, `dune build` and `dune runtest`. Labelled arguments inside Cmdliner
+`dune build @fmt`, `dune build` and `dune runtest`. Labeled arguments inside Cmdliner
 terms are not stacked one per line: ocamlformat has no option for it.
 
 ## Cross-links

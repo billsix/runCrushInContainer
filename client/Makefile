@@ -61,7 +61,7 @@ CRUSH_AT_IMPORT ?= 1
 # Up recalls the prompt you just sent, history spans sessions instead of resetting with
 # each one, same-second entries stop shuffling, and ctrl+r opens a reverse search (only
 # while no attachment is pending; with attachments, ctrl+r stays the delete prefix).
-# Default ON here; `make image CRUSH_SHELL_HISTORY=0` builds stock behaviour.
+# Default ON here; `make image CRUSH_SHELL_HISTORY=0` builds stock behavior.
 # Re-verify the patch on every CRUSH_TAG bump (see the task docs).
 CRUSH_SHELL_HISTORY ?= 1
 # Refuse `git push` in every permission mode (client/patches/crush-refuse-git-push.patch):
@@ -373,7 +373,7 @@ ifeq ($(KVM),1)
     $(error KVM=1 needs NESTED_PODMAN=1: the guest runs in a container nested in the sandbox)
   endif
   ifeq ($(wildcard /dev/kvm),)
-    $(error KVM=1 but this host has no /dev/kvm: enable virtualisation in the firmware and load the kvm module)
+    $(error KVM=1 but this host has no /dev/kvm: enable virtualization in the firmware and load the kvm module)
   endif
   KVM_FLAGS := --device /dev/kvm --group-add keep-groups -e SANDBOX_KVM=1
 else

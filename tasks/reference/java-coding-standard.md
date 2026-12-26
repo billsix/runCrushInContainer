@@ -10,8 +10,8 @@ own additions doc. Portable rules only: this doc names no one project's files. (
 and the Java example in github.com/billsix/billsEmacsConfigs `java/`, plus the Google
 Java Style Guide, google-java-format, Error Prone, the OpenJDK local-variable type
 inference style guide and the JUnit docs; sources at the end. Where a rule is drawn from
-the Google guide, that guide is the citation. Tool behaviour marked "tested" was run
-with OpenJDK 25.0.5 and google-java-format 1.24.0 and 2.0.0 on 2026-12-16.)
+the Google guide, that guide is the citation. Tool behavior marked "tested" was run with
+OpenJDK 25.0.5 and google-java-format 1.24.0 and 2.0.0 on 2026-12-16.)
 
 > **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
@@ -238,7 +238,7 @@ Jupiter** (JUnit 6, which requires Java 17):
   `make test`.
 - A table of cases is one `@ParameterizedTest` with `@CsvSource` or `@MethodSource`, not
   copied tests.
-- Test names say the behaviour (`wrapsExpressionInStandaloneDocument`), and assertions
+- Test names say the behavior (`wrapsExpressionInStandaloneDocument`), and assertions
   use `assertEquals(expected, actual)` in that order.
 
 ## What the billsEmacsConfigs example does today

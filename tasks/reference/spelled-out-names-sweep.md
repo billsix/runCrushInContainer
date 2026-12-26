@@ -3,7 +3,7 @@
 **Reference document** — how to plan and run a sweep that replaces a codebase's
 abbreviated and acronym names (`gpr`, `inst`, `xmalloc`, `ExcCode::AdEL`) with
 spelled-out ones (`general_purpose_registers`, `instruction`, `allocate_or_exit`,
-`ExceptionCode::AddressErrorLoad`), without changing behaviour. Read it **before**
+`ExceptionCode::AddressErrorLoad`), without changing behavior. Read it **before**
 writing such a task, or when the `/spell-out-names` command runs. Portable rules only;
 the one worked example is cited by URL at the end. (Written 2026-11-14 — William
 Emerison Six <billsix@gmail.com> — from the sweep of a C simulator core and its Python,

@@ -43,7 +43,7 @@ mean, what was tested and which checks are worth building:
 | Record is Data or Struct, not a symbol hash | Program shape | WRITABLE | Hash literal with fixed symbol keys passed between methods. False reports: keyword options, JSON |
 | Suppression has a -- reason | (a) Enforced by the toolchain | WRITABLE | rubocop:disable without a reason. Few false reports |
 | One minitest file per source file | Tests | WRITABLE | Compare file names. False reports: helpers |
-| Test per behaviour, table instead of copies | Tests | WRITABLE | Tests equal apart from literals; the behaviour half needs meaning |
+| Test per behavior, table instead of copies | Tests | WRITABLE | Tests equal apart from literals; the behavior half needs meaning |
 | Options are symbols checked once at the edge | Total dispatch | JUDGMENT | Where the edge lies needs meaning |
 | Recursion only over bounded structures | Recursion schemes | JUDGMENT | Bounded needs meaning |
 | No local added just to carry a type | Type annotations | JUDGMENT | Needs the intent |

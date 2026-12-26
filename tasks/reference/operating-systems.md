@@ -3,7 +3,7 @@
 **What this is:** the index of the per-release reference docs. Each base OS release a
 project image (or this sandbox) is built `FROM` gets one doc holding what is true of
 that release and nowhere else: the versions it ships, packages that are missing, renamed
-or split, distro patches that change behaviour, and what broke moving to it. Read the
+or split, distro patches that change behavior, and what broke moving to it. Read the
 release's doc **before** naming a package in a `dnf install` list, bumping an image's
 `FROM` line, or blaming a project for something that differs between two images.
 Project-specific workarounds stay in each project's own docs; the OS doc cites them.
@@ -33,7 +33,7 @@ it) and the date it was checked:
    `dnf repoquery`, so a reader can compare releases without an image.
 2. **Moving to this release:** what was removed, renamed or broke on the bump, and the
    fix each project used.
-3. **Python, graphics, toolchains, containers, dnf, editors and TeX:** behaviour that
+3. **Python, graphics, toolchains, containers, dnf, editors and TeX:** behavior that
    comes from the distribution, not from a project.
 4. **Package names** that cannot be guessed from the upstream name, and software Fedora
    does not package at all.

@@ -433,7 +433,7 @@ function, so these are review rules.
   with `NULL` for failure, or `errno`-style with the result in an out-parameter. Mixing
   them per-function makes every call site guess. State the chosen one in the project's
   additions doc, the same way the C++ standard asks.
-- **The `goto cleanup` idiom is idiomatic C, not a smell** — a single labelled cleanup
+- **The `goto cleanup` idiom is idiomatic C, not a smell** — a single labeled cleanup
   block at the end that frees what was acquired, with early `goto` on each failure, is
   the standard way to get RAII-like unwinding without destructors. Acquire in order,
   free in reverse.

@@ -41,7 +41,7 @@ DeepSeek-Coder is deliberately absent — see the OSI policy.
 
 ## The OSI-only policy (a hard selection rule)
 
-Only **OSI-approved-licence weights** (Apache-2.0 / MIT) are ever added. This is
+Only **OSI-approved-license weights** (Apache-2.0 / MIT) are ever added. This is
 enforced at *selection* time, so the registry is OSI-by-construction — there is **no
 runtime license flag**; country is the only runtime axis. **The lesson that makes this
 non-trivial: a repo's license ≠ its weights' license.** DeepSeek- Coder's *repo* is MIT
@@ -59,7 +59,7 @@ Llama licenses differ: their use restrictions are written into the weights licen
 itself. Record: `tasks/archive/2026/12/02/add-inkling-2-mini-model.md`. Muse Glimmer 1.5
 was admitted by the same rule on 2026-12-19: its `LICENSE` is the unmodified Apache-2.0
 text and its restrictions are in a separate `USAGE_POLICY.md`
-(`tasks/reference/muse-glimmer-1-5.md`, "Licence and usage policy").
+(`tasks/reference/muse-glimmer-1-5.md`, "License and usage policy").
 
 ## The country gate — `MODEL_COUNTRIES`
 

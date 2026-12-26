@@ -52,7 +52,7 @@ mean, what was tested and which checks are worth building:
 | Tests sit in the package they test | Tests | WRITABLE | Compare package lines under src/main and src/test. False reports: integration tests |
 | Lambda parameters typed where the type is not visible | Type annotations | JUDGMENT | Visible depends on the reader |
 | Recoverable failure is checked, bug is unchecked | Error handling | JUDGMENT | Needs the meaning of the failure |
-| Test name states the behaviour | Tests | JUDGMENT | Needs meaning |
+| Test name states the behavior | Tests | JUDGMENT | Needs meaning |
 | Two uses do not automatically earn a name; use the language's fallback form | Locals and helpers | JUDGMENT | Whether the name helps is a reading question; the fallback shapes alone could be matched |
 | Do not extract a helper that only reshapes control flow | Locals and helpers | JUDGMENT | Needs the purpose of the helper |
 | A name fixed outside the code is matched exactly | Naming | JUDGMENT | The source of the name is not in the syntax tree |

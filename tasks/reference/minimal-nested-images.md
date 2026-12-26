@@ -118,7 +118,7 @@ Per-project detail and plan: that project's `tasks/minimal-nested-image.md`.
 | smalltalk | `USE_EMACS` 1 (plain `=`) | gst GUI-package build deps (product) | `USE_EMACS` flips | clang-tools-extra rides with emacs today |
 | spimulator | `USE_EMACS`, `BUILD_TREE_SITTER`, `BUILD_DOCS`, `RUN_SANITIZERS` all 1 | — | `USE_EMACS`, `BUILD_DOCS` flip; **tree-sitter + sanitizers stay** | gates exempt |
 | texExpToPng | `USE_EMACS` 1 (plain `=`) | TeX (product) | `USE_EMACS` flips | template for billsEmacsConfigs |
-| billsEmacsConfigs ×20 | `USE_EMACS` 1 (plain `=`) | TeX + each toolchain | `USE_EMACS` flips (judgement call: Emacs is their point) | one codemod |
+| billsEmacsConfigs ×20 | `USE_EMACS` 1 (plain `=`) | TeX + each toolchain | `USE_EMACS` flips (judgment call: Emacs is their point) | one codemod |
 | modelviewprojection | `BUILD_DOCS`, `USE_EMACS`, `USE_JUPYTER`, `USE_X_WINDOWS` 1; `USE_SPYDER` 0 | — | `USE_EMACS`, `USE_JUPYTER` flip; **`BUILD_DOCS` (book gate) and `USE_X_WINDOWS` (headless Mesa) stay** | `morePorts` checkout has no `PODMAN_RUN_FLAGS` — verify master |
 | runClaudeInContainer (sandbox image) | `USE_EMACS_CONFIG` 1 | `01-install-base.sh` ~460 pkgs | **N/A — excluded** (built on host, launched nested) | proposal dropped 2026-09-12 (`tasks/minimal-sandbox-image.md`) |
 | imps/n64 ×4 | — | Ubuntu 22.04/24.04 mirrors of upstream CI | **N/A** — fidelity to CI is the design |  |

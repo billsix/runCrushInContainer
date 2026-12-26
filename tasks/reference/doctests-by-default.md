@@ -175,7 +175,7 @@ migrate only the subset that has a single home, and leave the regression.
 
 C++ has no built-in doctest, but the **`doctest` framework** (github.com/doctest/doctest
 — single header, modeled on Catch2, fastest-compiling) is purpose-built for **tests
-beside the code**, the C++ analogue of this whole rule. Use it this way:
+beside the code**, the C++ analog of this whole rule. Use it this way:
 
 - **Vendor the one header** (`doctest/doctest.h`) by source, like any other C/C++ dep (a
   `make update-doctest DOCTEST_REF=<tag>` target + `tools/` script — see

@@ -27,7 +27,7 @@ and against the project's `CLAUDE.md` and these cross-project conventions:
 It **reports and changes nothing**. Fixes come afterwards, as tasks the maintainer makes
 from the record.
 
-Compared with the neighbouring practices:
+Compared with the neighboring practices:
 
 |  | Session-end sweep | `/audit-repo` (quick) | `/audit-repo deep` (this doc) |
 | -- | -- | -- | -- |
@@ -59,16 +59,16 @@ is marked N/A, not silently dropped.
     violations (history-narration, bare first-name stamps, non-root-relative paths, a
     dated record living in `reference/`).
 02. **Docs ↔ code.** Every claim a doc makes about a file, function, `make` target,
-    gate, flag or behaviour, checked against the tree. Pay most attention to claims
-    about **gates**: "X is checked by Y" is the claim most often false, and the most
-    expensive one to believe.
+    gate, flag or behavior, checked against the tree. Pay most attention to claims about
+    **gates**: "X is checked by Y" is the claim most often false, and the most expensive
+    one to believe.
 03. **Product content.** Whatever the repo exists to deliver to a reader or user: a
     book's pages and notebooks, a tutorial, user-facing docs, demo notebooks, the README
     as a reader sees it. Judge narrative order, correctness (math, claims about the
     code), cross-references, the project's notation and voice rules, author notes
     leaking into reader-facing text, and draft markings.
 04. **Code quality.** The hand-written source: correctness bugs (with a failing input),
-    docstrings that misstate behaviour, the project's and the shared coding standard,
+    docstrings that misstate behavior, the project's and the shared coding standard,
     dead code, duplication, layering. **Run the standard's mechanical checkers and
     report every site they list as a finding**, whether or not the project vendors or
     gates them: for C, `c_dispatch_check.py` and `c_designated_init_check.py`

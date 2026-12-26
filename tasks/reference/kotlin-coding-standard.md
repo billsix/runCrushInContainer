@@ -9,7 +9,7 @@ own additions doc. Portable rules only: this doc names no one project's files. (
 2026-12-16 — William Emerison Six <billsix@gmail.com> — deduced from the house guides
 and the Kotlin example in github.com/billsix/billsEmacsConfigs `kotlin/`, plus the
 Kotlin coding conventions, the Kotlin compiler and Gradle docs, the ktlint and detekt
-docs, and the Kotlin JUnit tutorial; sources at the end. Tool behaviour marked "tested"
+docs, and the Kotlin JUnit tutorial; sources at the end. Tool behavior marked "tested"
 was run with kotlinc 2.5.0 and ktlint 2.0.0 on 2026-12-16.)
 
 > **Shared across both sandboxes — two byte-identical copies (this banner included);

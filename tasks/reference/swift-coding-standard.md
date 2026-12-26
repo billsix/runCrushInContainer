@@ -169,7 +169,7 @@ declare at the point of use, nest and shadow"); the reasons are
    Rust's cases; declare it before its first call, after the locals it reads. It stays a
    method when a test calls it, when it is part of a protocol conformance (`run()` in an
    `ArgumentParser` command), or when it is a dispatch arm. Do neither when it would
-   only reshape control flow: `guard` and a labelled `do` block give early exits without
+   only reshape control flow: `guard` and a labeled `do` block give early exits without
    a function.
 5. **Shadow deliberately.** Swift lets an inner name hide an outer one:
    `if let file: String = file` rebinds the optional to its unwrapped value under the

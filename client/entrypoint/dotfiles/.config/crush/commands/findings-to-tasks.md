@@ -24,8 +24,8 @@ Steps:
    - Several findings that share a fix and its files become one task (e.g. "the three
      generator bugs in `gen_specialized.py`" if they get one regenerate-and-test pass).
      An unrelated finding gets its own task even when it is small.
-   - A theme too big for one doc (3+ sizeable sequential chunks) becomes an umbrella
-     with step-tasks, per "Step tasks" in `CLAUDE.md`. Don't over-scaffold.
+   - A theme too big for one doc (3+ sizable sequential chunks) becomes an umbrella with
+     step-tasks, per "Step tasks" in `CLAUDE.md`. Don't over-scaffold.
 3. **Check for overlap with existing work.**
    - Scan open `tasks/*.md`. If a finding already belongs to an open task, propose
      adding it there (name the task) instead of creating a duplicate.

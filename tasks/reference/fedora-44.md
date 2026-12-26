@@ -26,7 +26,7 @@ Recheck:
 under its unversioned name. An image that bumps to 45 replaces each as
 `tasks/reference/fedora-45.md` "Moving from Fedora 44" describes.
 
-## Behaviour that differs
+## Behavior that differs
 
 - **Python 3.14**, so the F45 cp315 wheel gaps do not apply. A dataclass with
   `frozen=True, slots=True` raises `TypeError: super(type, obj)` when a property writes

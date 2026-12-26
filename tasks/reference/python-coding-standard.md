@@ -249,7 +249,7 @@ isn't worth it — leave it inferred and say why. Read-only container params tak
 covariant supertype (`Mapping`/`Sequence`), not invariant `dict`/`list`. Polymorphic
 values take the abstract base, never a runtime-picked concrete. (Teaching notebooks
 especially: name + type the values.) A project that has run a repo-wide annotation sweep
-may catalogue its remaining deliberate exemptions and provide a checker — see your
+may catalog its remaining deliberate exemptions and provide a checker — see your
 project's additions doc.
 
 ### Parameterize generic types — never a bare generic in an annotation
@@ -507,7 +507,7 @@ with `match` on the members, and keep the `case _` (rule above): there it raises
 Why: a typo in a string option is a runtime error at best and a silent wrong branch at
 worst; an enum member is checked by the type checker and the editor completes it. Not
 options: labels, titles, file names, LaTeX, and values a library dictates (matplotlib
-colours) stay `str`. Converting a published API this way is a breaking change (changelog
+colors) stay `str`. Converting a published API this way is a breaking change (changelog
 \+ version bump). Worked example: github.com/billsix/geometricalgebra
 (`frame.InverseMethod`, `functions.MatrixBackend`, 2026-11-10).
 
@@ -814,7 +814,7 @@ stays green; the code breaks later at import or type-check.
   *design*.
 - **Each project's own additions doc** — worked examples, repo-specific invariants, and
   project-local cross-links (e.g. a conditional-refactoring Rules A–E example, a
-  no-annotation-exemptions catalogue): modelviewprojection
+  no-annotation-exemptions catalog): modelviewprojection
   `tasks/reference/python-coding-standard-mvp.md`, geometricalgebra
   `tasks/reference/python-coding-standard-gacalc.md`.
 - The maintainer's `~/.claude/CLAUDE.md` — the language-agnostic conventions ("Use your

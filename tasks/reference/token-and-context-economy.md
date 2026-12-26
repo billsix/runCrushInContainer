@@ -86,7 +86,7 @@ read**.
 - **A tree with many copies of one script? Search the template, then compare the copies
   by hash.** A `git grep` over github.com/billsix/impo printed the same lines from its
   45 identical `fetch.sh` files until the output was cut off (2026-11-29). Read one
-  copy, normalise the names and pins with `sed`, and pipe each through
+  copy, normalize the names and pins with `sed`, and pipe each through
   `md5sum | sort | uniq -c`. Likewise `ruff format --check` prints whole diffs for files
   nobody is changing: name the files you touched.
 - **Don't pull build output into context.** Redirect verbose

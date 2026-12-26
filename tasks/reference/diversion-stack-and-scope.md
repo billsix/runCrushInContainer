@@ -36,7 +36,7 @@ The discipline:
 - **Say the goal out loud at each level of nesting.** When a task spawns a prerequisite,
   state the chain in one line — "to do A I need B, which needs C" — because seeing the
   chain written down is what makes an absurd one visible. If the chain reaches three
-  levels, that is a stop-and-report point, not a licence to keep going.
+  levels, that is a stop-and-report point, not a license to keep going.
 - **Scale is a signal, not a detail.** If the fix has grown to touch dozens of files
   while the request was small, that disproportion is itself evidence the framing is
   wrong. Surface it — *"this started as X and has become a restructure of Y; is that

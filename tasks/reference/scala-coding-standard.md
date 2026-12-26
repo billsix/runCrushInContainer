@@ -9,8 +9,8 @@ own additions doc. Portable rules only: this doc names no one project's files. (
 2026-12-16 — William Emerison Six <billsix@gmail.com> — deduced from the house guides
 and the Scala example in github.com/billsix/billsEmacsConfigs `scala/`, plus the Scala
 Style Guide, the scalafmt and scalafix docs, the Scala 3 compiler options and the
-scala-cli docs; sources at the end. Tool behaviour marked "tested" was run with
-scala-cli 1.19.0, Scala 3.8.1 and scalafmt 3.11.5 on 2026-12-16.)
+scala-cli docs; sources at the end. Tool behavior marked "tested" was run with scala-cli
+1.19.0, Scala 3.8.1 and scalafmt 3.11.5 on 2026-12-16.)
 
 > **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
@@ -95,7 +95,7 @@ so tier (b) is mostly the house rules the language leaves to taste.
 ### Type annotations — annotate every binding (house style, over Scala's inference)
 
 **House rule, deliberately stronger than idiomatic Scala.** The Scala Style Guide says
-"use type inference where possible … favour explicitness in public APIs", and leaves
+"use type inference where possible … favor explicitness in public APIs", and leaves
 locals inferred. The maintainer overrides that, as in Rust: every binding carries its
 type so the reviewer reads it at the binding instead of inferring it (the rule in
 `rust-coding-standard.md` and `python-coding-standard.md`, "annotate every binding").
