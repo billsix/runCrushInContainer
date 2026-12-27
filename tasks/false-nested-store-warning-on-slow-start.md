@@ -1,6 +1,6 @@
 # The nested-store warning at shell start is false when the first `podman info` is slow
 
-**Status:** proposed — needs go-ahead
+**Status:** in progress
 
 **Priority:** 5
 
@@ -93,10 +93,10 @@ Likely causes of the slow first call, not separated (that needs a cold page cach
 5. Keep the wording the same as runClaudeInContainer's (its sibling task), apart from
    the reference-doc path in the message.
 
-## Open questions
+## Decisions
 
-1. Besides the separate message for "no answer", should the check also (a) raise the
-   timeout, (b) run one untimed warm-up `podman info` first, or (c) do neither?
-   Recommended: (c), and the same answer as the runClaudeInContainer task. Both (a) and
-   (b) make every shell start on a slow disk wait for podman, and the separate message
-   already removes the false statement.
+- **The timeout stays at 10 seconds and there is no warm-up call** (William Emerison Six
+  <billsix@gmail.com>, 2026-12-27). The question was whether, besides the separate
+  message for "no answer", the check should also raise the timeout or run one untimed
+  `podman info` first. Either makes every shell start on a slow disk wait for podman,
+  and the separate message already removes the false statement.
