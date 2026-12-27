@@ -224,6 +224,17 @@ after the vendor's. The `/etc/containers/storage.conf` copy stays for an older p
 mounted but missing from
 `podman info --format '{{json .Store.GraphOptions.additionalImageStores}}'`.
 
+**The check has three results.** `client/entrypoint/shell.sh` runs that command under
+`timeout 10`. Podman answers and lists the store: nothing is printed. Podman answers
+without it (`null`, or another list): the "not using it" warning, which means a config
+override. Podman gives no answer (exit status 124 when the timeout stopped it, another
+status when it failed): a message that the check was skipped, with the status. The first
+`podman info` in a new store can pass 10 seconds when `NESTED_PODMAN_STORE_BASE` is on a
+rotational disk; it took about 18 s in github.com/billsix/runClaudeInContainer on
+2026-12-27, with a host store of 979 images, and 0.1 s afterwards. The limit stays at 10
+seconds and there is no warm-up call, so a slow disk does not hold up every shell start.
+The native-overlay-diff check after it is split the same way.
+
 **The host store also serves as build cache (verified 2026-11-12).** A nested
 `make image` of a project the host already built reuses the host's layers:
 github.com/billsix/spimulator hit the cache on 42 of 43 steps. That holds only when

@@ -274,10 +274,12 @@ podman images --format '{{.Repository}}:{{.Tag}} R/O {{.ReadOnly}}'
 > build reuses the host's layers as cache only when its `FROM` resolves to the same base
 > image the host used. If `podman images` lists a base such as `fedora:45` twice, the
 > copy with R/O false was pulled inside and shadows the host's: `podman untag` it. If
-> the shell prints a `[nested podman]` warning at start, the store is mounted but podman
-> is not using it; rebuild the image (`make image`). The cause and fix are in
+> the shell prints a `[nested podman]` warning at start that podman is not using the
+> store, rebuild the image (`make image`). The cause and fix are in
 > `tasks/reference/nested-podman-design.md` ("Which storage config the nested podman
-> reads").
+> reads"). A message that `podman info` gave no answer means something else: podman was
+> slow (the first call in a new store on a slow disk can pass the 10-second limit), the
+> check was skipped, and nothing needs rebuilding.
 
 > **Nested builds commit layers at native speed.** The inner podman uses the kernel's
 > own overlay, so a layer commit costs what it does on the host (13 s against 62 s under

@@ -94,15 +94,24 @@ fi
 # rebuild from scratch, and in no-internet mode cannot get a base image at all. The usual cause is
 # a vendor storage drop-in overriding ours (~/.config/crush/reference/nested-podman-design.md,
 # "Which storage config the nested podman reads"). Interactive only, and bounded by a timeout so a
-# held store lock can't stall the shell.
+# held store lock cannot stall the shell; when podman gives no answer in that time, the message
+# says the check was skipped, with the exit status of podman info.
 if [ "$#" -eq 0 ] && [ -d /var/lib/shared-images/overlay-images ] && command -v podman >/dev/null; then
-    stores=$(timeout 10 podman info --format '{{json .Store.GraphOptions.additionalImageStores}}' 2>/dev/null || true)
-    case "$stores" in
-    *'"/var/lib/shared-images"'*) ;;
-    *)
+    info_status=0
+    stores=$(timeout 10 podman info --format '{{json .Store.GraphOptions.additionalImageStores}}' 2>/dev/null) || info_status=$?
+    case "$info_status:$stores" in
+    0:*'"/var/lib/shared-images"'*) ;;
+    0:*)
         printf '\n\033[33m[nested podman]\033[0m The host image store is mounted at /var/lib/shared-images,\n'
-        printf '  but podman is not using it (additional stores: %s).\n' "${stores:-unknown}"
+        printf '  but podman is not using it (additional stores: %s).\n' "${stores:-none}"
         printf '  Nested builds will not reuse host images. See ~/.config/crush/reference/nested-podman-design.md.\n\n'
+        ;;
+    *)
+        printf '\n\033[33m[nested podman]\033[0m `podman info` gave no answer (exit status %s; 124 means it was\n' "$info_status"
+        printf '  stopped after 10 s), so whether podman uses the host image store at\n'
+        printf '  /var/lib/shared-images was not checked. The first podman call in a new store can\n'
+        printf '  take that long on a slow disk. To check by hand:\n'
+        printf '    podman info --format "{{json .Store.GraphOptions.additionalImageStores}}"\n\n'
         ;;
     esac
 fi
@@ -116,12 +125,22 @@ fi
 if [ "${NESTED_PODMAN:-0}" = 1 ]; then
     mkdir -p /var/lib/containers/tmp
     if [ "$#" -eq 0 ] && command -v podman >/dev/null; then
-        native=$(timeout 10 podman info --format '{{index .Store.GraphStatus "Native Overlay Diff"}}' 2>/dev/null || true)
-        if [ "$native" != true ]; then
-            printf '\n\033[33m[nested podman]\033[0m podman reports no native overlay diff (%s), so every\n' "${native:-unknown}"
+        info_status=0
+        native=$(timeout 10 podman info --format '{{index .Store.GraphStatus "Native Overlay Diff"}}' 2>/dev/null) || info_status=$?
+        case "$info_status:$native" in
+        0:true) ;;
+        0:*)
+            printf '\n\033[33m[nested podman]\033[0m podman reports no native overlay diff (%s), so every\n' "${native:-no value}"
             printf '  nested layer commit walks the whole image. Rebuild the client image on the host\n'
             printf '  (`make -C client image`). See ~/.config/crush/reference/nested-podman-design.md.\n\n'
-        fi
+            ;;
+        *)
+            printf '\n\033[33m[nested podman]\033[0m `podman info` gave no answer (exit status %s; 124 means it was\n' "$info_status"
+            printf '  stopped after 10 s), so whether podman has a native overlay diff was not checked.\n'
+            printf '  To check by hand:\n'
+            printf "    podman info --format '{{index .Store.GraphStatus \"Native Overlay Diff\"}}'\n\n"
+            ;;
+        esac
     fi
 fi
 
