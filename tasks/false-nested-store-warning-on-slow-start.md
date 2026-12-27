@@ -1,44 +1,26 @@
-# The nested-store warning at shell start is false when the first `podman info` is slow
-
-**Status:** in progress
-
-**Priority:** 5
-
-**Difficulty:** 2
+# The nested-store warning at shell start was false when the first `podman info` was slow
 
 **Created:** 2026-12-27 (William Emerison Six <billsix@gmail.com>)
 
+**Completed:** 2026-12-27
+
 **Sibling:** github.com/billsix/runClaudeInContainer
-`tasks/false-nested-store-warning-on-slow-start.md` (the same check, the same fault; the
-incident was observed there)
+`tasks/archive/2026/12/27/false-nested-store-warning-on-slow-start.md` (the same check,
+the same change; the incident was observed there)
 
-## BLUF
+## Summary
 
-`client/entrypoint/shell.sh` warns "podman is not using it (additional stores: unknown)"
-when its `podman info` call does not answer within 10 seconds, although podman is using
-the host image store. Done means a slow or failed `podman info` prints a message that
-says so, the "not using it" warning appears only when podman answered and the store is
-absent from the answer, and `README.md` no longer tells the reader to rebuild the image
-for the slow case.
+`client/entrypoint/shell.sh` warned "podman is not using it (additional stores:
+unknown)" when its `podman info` call did not answer within 10 seconds, whether or not
+podman was using the host image store. The check now has three results: silent when
+podman lists the store, the "not using it" warning when podman answers without it, and a
+separate "gave no answer" message (with the exit status) when podman is stopped by the
+timeout or fails. The native-overlay-diff check after it was split the same way. The
+durable description is in `tasks/reference/nested-podman-design.md` ("Which storage
+config the nested podman reads", the paragraph "The check has three results").
 
-## Context (read first)
-
-- The check: `client/entrypoint/shell.sh`, the block that begins with the comment
-  "Nested podman: warn when the host image store is mounted". It runs
-  `timeout 10 podman info --format '{{json .Store.GraphOptions.additionalImageStores}}' 2>/dev/null || true`
-  and warns unless the output contains `"/var/lib/shared-images"`. Empty output is
-  printed as `unknown`.
-- The block after it (native overlay diff) runs a second `podman info` under the same
-  10-second timeout and has the same weakness: empty output prints "no native overlay
-  diff (unknown)".
-- What the warning was written for: `tasks/reference/nested-podman-design.md`, "Which
-  storage config the nested podman reads" (a vendor drop-in overriding the storage
-  config). That case prints `null` or another list, never `unknown`.
-- `README.md` (the `>`-note sentence that begins "If the shell prints a
-  `[nested podman]` warning at start") tells the reader to rebuild the image. That
-  advice is wrong for a timeout.
-- The fault has not been observed in this repository. It is inferred from the code,
-  which is the same as runClaudeInContainer's.
+The fault was never observed in this repository. It was inferred from the code, which
+was the same as runClaudeInContainer's.
 
 ## The incident (2026-12-27, in runClaudeInContainer)
 
@@ -64,7 +46,7 @@ Measured from inside that session:
   14:36:55 (the first podman call began). The `overlay-images`, `overlay-layers` and
   `overlay-containers` directories were created at 14:37:13, 18 seconds later. The
   10-second timeout fell inside that window, so the first call was killed with no
-  output.
+  output, and the old check printed empty output as `unknown`.
 - The second check printed nothing, so its `podman info` answered `true` in time.
 
 Likely causes of the slow first call, not separated (that needs a cold page cache):
@@ -78,25 +60,47 @@ Likely causes of the slow first call, not separated (that needs a cold page cach
 `client/Makefile` has the same `NESTED_PODMAN_STORE_BASE` variable (default
 `$(HOME)/.cache`), so the same launch choice is available here.
 
-## Plan
-
-1. In `client/entrypoint/shell.sh`, tell the three results apart: podman answered and
-   lists the store (silent); podman answered without it (the present warning, with the
-   list); podman gave no answer (a different message: "podman info did not answer within
-   N s; the store check was skipped", with the exit status, 124 for a timeout).
-2. Apply the same split to the native-overlay-diff check.
-3. Correct the `README.md` note, and add the timeout case to
-   `tasks/reference/nested-podman-design.md`.
-4. Verify: a client launch with the inner store on a rotational disk prints the new
-   message or nothing, never "not using it"; a launch with the storage drop-in removed
-   still prints the "not using it" warning.
-5. Keep the wording the same as runClaudeInContainer's (its sibling task), apart from
-   the reference-doc path in the message.
-
 ## Decisions
 
-- **The timeout stays at 10 seconds and there is no warm-up call** (William Emerison Six
-  <billsix@gmail.com>, 2026-12-27). The question was whether, besides the separate
+- **The timeout stayed at 10 seconds and no warm-up call was added** (William Emerison
+  Six <billsix@gmail.com>, 2026-12-27). The question was whether, besides the separate
   message for "no answer", the check should also raise the timeout or run one untimed
   `podman info` first. Either makes every shell start on a slow disk wait for podman,
   and the separate message already removes the false statement.
+- **A failed `podman info` (a status other than 0 or 124) gets the "no answer" message
+  too**, since it says as little about the store as a timeout does. The message prints
+  the status.
+- **When podman answers with an empty value**, the warnings print `none` (stores) and
+  `no value` (native overlay diff) in place of `unknown`, which now cannot mean a
+  timeout.
+- **The wording matches runClaudeInContainer's**, apart from the reference-document path
+  and the rebuild command in the two older warnings.
+
+## What changed
+
+- `client/entrypoint/shell.sh`: both checks capture the exit status of
+  `timeout 10 podman info` and dispatch on status and output in a `case` with a default
+  branch.
+- `README.md`: the nested-podman note tells the two messages apart, and says the "no
+  answer" one needs no rebuild.
+- `tasks/reference/nested-podman-design.md`: the paragraph "The check has three
+  results".
+
+`client/entrypoint/shell.sh` is bind-mounted over the image's copy by `make shell`, so
+the change is live at the next launch with no `make image`.
+
+## Verification
+
+`tasks/adhoc/false-nested-store-warning-on-slow-start/try_shell.sh client/entrypoint/shell.sh`
+(removed in the archive commit) ran the script's interactive path four times inside the
+runClaudeInContainer sandbox, with `/var/lib/shared-images` mounted:
+
+- the real podman: no `[nested podman]` message;
+- a stand-in podman that sleeps 30 s: both "gave no answer" messages, status 124;
+- a stand-in that answers `null` and `false`: both original warnings;
+- a stand-in that exits 125: both "gave no answer" messages, status 125.
+
+`shfmt -d -i 4` and `mdformat --check` were clean on the changed files.
+
+Not verified: a launch of the client container itself, with the inner store on a
+rotational disk. The expected result there is the "gave no answer" message or nothing.
