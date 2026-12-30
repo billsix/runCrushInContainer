@@ -298,6 +298,8 @@ STACK_MOUNT := $(shell mkdir -p $(STACK_DIR) && { [ -f $(STACK_FILE) ] || printf
 # because the launchers run this Makefile with `make -C`.
 REFERENCE_MOUNT := -v $(abspath $(CURDIR)/../tasks/reference):/root/.config/crush/reference:z
 
+CRUSHRC_MOUNT := -v $(abspath $(CURDIR)/entrypoint/crushrc):/root/.config/crush/crushrc:z
+
 # Nested podman (opt-in: `make shell NESTED_PODMAN=1`): run podman INSIDE the client so Crush can
 # build/run a project's own containers nested (make image/run/shell for container-per-project repos).
 # Inner storage uses native kernel overlay (entrypoint/dotfiles/.config/containers/storage.conf). Inner
@@ -460,6 +462,7 @@ SHELL_RUN_FLAGS = \
 		$(PERSONAL_MOUNT) \
 		$(STACK_MOUNT) \
 		$(REFERENCE_MOUNT) \
+		$(CRUSHRC_MOUNT) \
 		$(NESTED_PODMAN_FLAGS) \
 		$(KVM_FLAGS) \
 		$(EXTRA_PODMAN_FLAGS) \
