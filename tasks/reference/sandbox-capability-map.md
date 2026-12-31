@@ -69,7 +69,8 @@ assistant — `lean` + `lake`, installed via elan, not dnf; added 2026-09-26 —
   `4.6 (Compatibility Profile) Mesa` through this path. **Caveat (2026-08-02):
   freeglut/GLUT C++ demos won't render under Xvfb** — they fail with X `BadAtom` and
   capture black. GLFW-based demos render fine; for GLUT use the host display, not the
-  headless path.
+  headless path. A program can also read its own framebuffer, which needs no ImageMagick
+  and can leave Dear ImGui out: `opengl-screenshots-with-readpixels.md`.
 - **No host display or sound passthrough:** the client mounts no X11, Wayland or sound
   socket, so a GUI app can only be run headless (Xvfb, above).
 - Dev libraries for GL/Vulkan/SDL (glew, glfw, **freeglut/-devel** (added 2026-08-02,

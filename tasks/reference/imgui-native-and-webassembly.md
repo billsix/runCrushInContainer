@@ -164,6 +164,8 @@ outline all, compile Dear ImGui with `IMGUI_DEBUG_HIGHLIGHT_ALL_ID_CONFLICTS`.
 
 ## Checking it
 
+- **The native window:** have it photograph itself, with the Dear ImGui windows or
+  without (`opengl-screenshots-with-readpixels.md`).
 - **No requests to other machines:** a `check-no-network` script greps the page's own
   sources for URLs and `fetch`.
 - **In a headless browser** (Fedora's `chromium-headless`, flags

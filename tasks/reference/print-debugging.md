@@ -283,3 +283,5 @@ honest.**
 - Cross-project `CLAUDE.md` → "Instrumentation-driven debugging (make the tools tell you
   what to do)" — the terse rule; both halves (oracle-driven and hand-instrumentation)
   now live in this doc.
+- `opengl-screenshots-with-readpixels.md`: the same method for a program whose output is
+  pixels (the program photographs itself; a script turns the picture into numbers).
