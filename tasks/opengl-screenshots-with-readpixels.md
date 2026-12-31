@@ -1,111 +1,83 @@
 # OpenGL screenshots from inside the program: `glReadPixels`, with or without ImGui
 
-**Status:** open — not started; follows the runClaudeInContainer task of the same name
+**Done:** 2026-12-31, on branch `opengl-screenshots-with-readpixels`, which is made from
+`coding-standards-in-their-own-folder` (both edit the shared conventions file): merge
+that one first. Asked for by William Emerison Six <billsix@gmail.com>, 2026-12-31, as a
+feature of his graphics programs and as a diagnostic for a coding agent.
 
-**Priority:** 3
+**Repos:** this one is the mirror; github.com/billsix/runClaudeInContainer is canonical,
+and its task of the same name is the same record.
 
-**Difficulty:** 3
+## What exists now
 
-**Created:** 2026-12-31 (William Emerison Six <billsix@gmail.com>)
+- `tasks/reference/opengl-screenshots-with-readpixels.md`: the method, with what each
+  example showed and a list of what was not tried.
+- `tasks/reference/opengl-screenshots/`: `screenshot.py` (the read, the PNG, the
+  `SCREENSHOT_PATH` / `SCREENSHOT_FRAME` / `SCREENSHOT_IMGUI` request, draw-call
+  counts), `example_window.py`, `example_window.cpp`, `image_numbers.py`,
+  `draw_call_counts_example.py`, `traps.py`.
+- A trigger in the conventions each sandbox loads every session: read the document
+  before building, changing or debugging an OpenGL program, and before saying a graphics
+  change works.
+- `nested-run-and-gates.md` now says the black captures it recorded were captures from
+  outside the program; `sandbox-capability-map.md`, `imgui-native-and-webassembly.md`
+  and `print-debugging.md` point at the document.
 
-**Mirror of:** github.com/billsix/runClaudeInContainer
-`tasks/opengl-screenshots-with-readpixels.md`, which holds the full list of what the
-document must cover and the order of work. Read it first.
+## Milestones, one commit each in the canonical repository
 
-## BLUF
+1. A window that photographs itself both ways, and a picture larger than the window
+   (milestones 1, 2 and 5 of the plan).
+2. The traps reproduced, the C++ example, draw-call counts (3, 4 and 6).
+3. The document, the trigger and the corrections (7 and 8).
+4. The mirror (9), one commit in runCrushInContainer.
 
-The maintainer wants a written, tested method for an OpenGL program to take a screenshot
-of itself with `glReadPixels`, in two modes (Dear ImGui windows included, or left out),
-both as a feature and as a diagnostic for a coding agent (William Emerison Six
-<billsix@gmail.com>, 2026-12-31). The canonical work is done in runClaudeInContainer.
-Done here means this repository carries the same reference document and examples, the
-agent in this sandbox is told when to read them, and the parts that differ for this
-sandbox are tested here.
+## Checks (2026-12-31)
 
-## Context
+Python examples under a private Xvfb in github.com/billsix/geometricalgebra's image
+(`imgui_bundle` 1.93.101, glfw 2.11.1, PyOpenGL 4.0.0; llvmpipe, Mesa 26.3.2), since the
+sandbox has no `imgui_bundle`; the C++ one built and run in the sandbox against the Dear
+ImGui 1.91.5 that github.com/billsix/towersofhanoi vendors.
 
-- This repository's `tasks/reference/` mirrors runClaudeInContainer's shared documents
-  one for one (`CLAUDE.md`, "What's ported / in use").
-  `tasks/reference/imgui-native-and-webassembly.md` is byte-identical in the two today;
-  `nested-run-and-gates.md` and `sandbox-capability-map.md` exist in both and differ.
-- The conventions the agent reads every session are
-  `client/entrypoint/dotfiles/.config/crush/CLAUDE.md`; the read-on-demand list is
-  there.
-- The client image is built on an EL9 base (`client/Dockerfile`), not Fedora 45. Its
-  package list is `client/entrypoint/01-install-base.sh`.
+- The picture without Dear ImGui: 36,864 non-background pixels, all in the triangle's
+  box. The picture with it differs in exactly 26,400 pixels, the 220x120 window's
+  rectangle, and in none of the triangle's. The C++ pair gave the same 26,400.
+- The offscreen picture at twice the size: 1280x960, 147,456 pixels (four times).
+- Every run exited 0 and left no `imgui.ini`.
+- `traps.py`'s output is quoted in the document, case by case.
+- Draw-call counts: the call with no program added 0, the stray clear removed 36,864.
+- Doctests of `screenshot.py` and `image_numbers.py` pass; ruff is clean; the C++ file
+  builds with `-Wall -Wextra -Wconversion -Wsign-conversion` and no warning.
+- Each sandbox's format script exits 0; the document, the examples,
+  `imgui-native-and-webassembly.md` and `print-debugging.md` are byte-identical between
+  the two.
 
-## What differs here
+## What the checks found that the plan did not expect
 
-1. **The agent often cannot look at an image.** The models this sandbox serves locally
-   are text models unless a vision model is registered. The "numbers instead" part of
-   the method (non-background pixel counts for the whole image and for named rectangles,
-   the bounding box of what was drawn, dominant colors, ImageMagick `compare` against a
-   reference) is the main diagnostic here, not the fallback. Check which registered
-   models accept images (`tasks/reference/crush-capabilities.md`) and say in the
-   document what to do in each case.
-2. **Packages on EL9.** Confirm the client image has Xvfb, Mesa's software renderer,
-   ImageMagick, GLFW and, for the Python example, an installable `imgui_bundle` and
-   Pillow, by looking in `client/entrypoint/01-install-base.sh` and then by running the
-   examples in a built client. Record what is missing or named differently, and add it
-   to the base list if the maintainer agrees.
-3. **The GL version** Mesa's llvmpipe offers on EL9 may be lower than on Fedora 45; the
-   examples ask for a core profile 3.3 context and must say what happens when it is not
-   available.
-4. **Paths.** The conventions folder is `~/.config/crush/`, not `~/.claude/`.
+- **PyOpenGL's `glReadPixels` sets the pack alignment to 1 itself.** The sheared-picture
+  trap needs the raw C call to reproduce.
+- **A capture from outside was not black.** `import` on the Xvfb display showed both
+  examples' windows. The older note was true of some programs; the corrected sentence
+  says which kind of capture it meant.
+- **Frame 0 and frame 6 differed in only 91 pixels** when the window has a fixed size.
 
-### What the geometricalgebra grapher work showed (2026-12-31)
+## Not done, and why
 
-A working example of most of this exists in github.com/billsix/geometricalgebra, built
-while adding an integral-approximation layer to its 2D grapher (branch
-`double-integral-grapher`, commits `f434bbed` to `f77c1205`; its
-`tasks/reference/gl-toolkit.md` records the findings). Read
-`tools/integral_approximation_render_probe.py` there before writing the examples; the
-reference document should generalize it, not start over.
+- **`stb_image_write.h`:** `dnf install` timed out against the package mirrors all
+  night, so the C++ example writes a PPM. Described in the document, not run.
+- **Multi-viewport and docking, WebGL, fixed-function programs, a HiDPI display, a
+  hardware driver, injected input, a committed reference picture with a tolerance:**
+  named in the document as not tried.
+- **In runCrushInContainer:** the examples were not run in a Crush client image, and
+  which registered models accept an image was not looked up; the document treats the
+  numbers script as a first choice either way. Its image is Fedora 45 by default
+  (`client/Dockerfile`), with Xvfb, Mesa, ImageMagick and `python3-glfw` in the base
+  list; `imgui_bundle` is not in it.
+- **No shared, vendored tool.** `screenshot.py` is copied by a project that wants it; it
+  carries no `SHARED, VENDORED TOOL` banner until a second project uses it.
+- **`imgui_bundle` in the sandboxes' base lists:** not added. The examples need it; the
+  maintainer decides whether the sandboxes carry it.
 
-- **With and without Dear ImGui is one line's position.** The probe replaces the
-  program's end-of-frame function: reading before `imgui.render()` and the backend's
-  draw gives the scene alone; reading after them and before `glfw.swap_buffers` gives
-  the scene with every window and the menu bar. The two pictures of one frame differed
-  only where ImGui drew, which is itself a check that the read is in the right place.
-- **Check a change by where its pixels are, not by looking.** The probe's `diff`
-  subcommand prints the count of differing pixels and the box that holds them. A picture
-  with the new layer against one without it differed in columns 959..1095 and rows
-  417..540 of 1920x1080, which at 67.5 pixels per unit is exactly the interval `[0, 2]`
-  and the tallest rectangle. An agent with no vision can make that check, and it catches
-  drawing in the wrong place, which a pixel count does not.
-- **`imgui.ini` makes a picture depend on the run before it.** Dear ImGui saves window
-  positions in the working directory and reads them at the next start, overriding a
-  first-use position; the first with-ImGui picture showed the window where an earlier
-  run had left it. A capture runs in an empty working directory, or turns the file off
-  (`io.set_ini_filename("")` in imgui_bundle). The document needs this in "With the
-  ImGui windows".
-- **Wait for a settled frame.** The probe reads frame 6: ImGui windows take their first
-  size on their second frame.
-- **A program built as layers or passes is easier to photograph.** With the layer turned
-  off the same program gives the reference picture, so no reference image is committed.
-- **State stands in for input.** No check clicked the window; the probe set the state a
-  click sets (`select=2`) and photographed the result. Say in the document what that
-  does not cover (the hit test itself), and whether injected input (`xdotool` under
-  Xvfb, or ImGui's `io.add_mouse_button_event`) is worth an example.
-- **Headless runs must not reach the desktop.** With a Wayland socket mounted the window
-  opens on the user's screen; the runs unset `WAYLAND_DISPLAY`, pointed
-  `XDG_RUNTIME_DIR` at an empty directory and used a private Xvfb display.
-- **A ready helper to lift:** the probe's `read_framebuffer(window)` (pack alignment 1,
-  `GL_RGB`, rows flipped to top-first) is 20 lines and has no dependency on that
-  project.
+## Follow-on, proposed
 
-## Plan
-
-1. Wait for the runClaudeInContainer task's steps 1 to 8 (the document and examples).
-2. Copy `tasks/reference/opengl-screenshots-with-readpixels.md` and the examples folder
-   here unchanged. If a shared, vendored tool came out of that task, copy it
-   byte-identically and add it to the list in `CLAUDE.md`.
-3. Add the read-on-demand trigger to
-   `client/entrypoint/dotfiles/.config/crush/CLAUDE.md`, and the same corrections to
-   this repository's `nested-run-and-gates.md` and `sandbox-capability-map.md`.
-4. Run the examples in a client container under Xvfb; record the results for items 2 and
-   3 above in the document's section for this sandbox (the one part allowed to differ,
-   and listed as an intended difference for runClaudeInContainer's
-   `tasks/check-documents-shared-with-runcrush.md`).
-5. Run the numbers script on each example's output and put its real output in the
-   document.
+github.com/billsix/geometricalgebra `tasks/screenshot-option-in-the-graphers.md`: the
+`SCREENSHOT_PATH` option in its graphers, replacing the patching its probes do.
