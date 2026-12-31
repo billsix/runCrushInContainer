@@ -153,9 +153,11 @@ of runClaudeInContainer's `tools/` copy. So is `tools/check_lsp_inlay_hints.{sh,
 (checks, in a project's container, that a vendored config shows LSP inlay hints). So is
 `tools/check_lexical_binding_cookie.sh` (checks that every tracked `.emacs.d/*.el`
 outside `elpa/` has the line-1 `lexical-binding` cookie Emacs 31 wants;
-`tasks/reference/coding-standards/emacs-lisp-coding-standard.md`).
-`survey_names_and_scope.py` (leads for the naming and scope rules in Rust, C++, C,
-Haskell, bash and JavaScript) is a shared tool run in place, mirrored the same way.
+`tasks/reference/coding-standards/emacs-lisp-coding-standard.md`). So is
+`tools/check_reference_paths.py` (lists every reference document a tracked file names
+that does not exist; a report to compare before and after moving a document, not a
+gate). `survey_names_and_scope.py` (leads for the naming and scope rules in Rust, C++,
+C, Haskell, bash and JavaScript) is a shared tool run in place, mirrored the same way.
 `source_coverage.py` (which entries of a project's `tasks/sources/<key>.toml` outline of
 an external book its pages tag and its tasks cite;
 `tasks/reference/external-source-outlines.md`) is another. `ci_local.py` (runs the
