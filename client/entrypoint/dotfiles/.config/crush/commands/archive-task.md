@@ -58,13 +58,17 @@ Steps:
     archiving convention in `~/.config/crush/CLAUDE.md`; done at archive whether or not
     a squash follows, so a scaffolded doc never reaches the archive). Normalize the
     whole doc into **one consistent past-tense voice** and fold the forward-looking
-    scaffolding (a plan-shaped BLUF, "Context (read first)", Plan, Open questions) into
-    a short *what this did / what was built / decisions / verification* shape; set
-    `**Status:** complete` with a `**Completed:** <today, YYYY-MM-DD>` stamp; keep the
-    work log; and replace volatile `file:line` anchors with symbol references (they
-    rot). A purely mechanical task with no scaffolding to normalize just gets its
-    `Status`/`Completed` set. **Stage the rewrite with the work** (it ships in the work
-    commit, commit 2 of the task's three), then check whether that work commit exists.
+    scaffolding (a plan-shaped BLUF, "Context (read first)", Plan, Open questions; the
+    `## Milestones` list stays, in the past tense with each commit, and each SHA is
+    checked to resolve) into a short *what this did / what was built / decisions /
+    verification* shape; set `**Status:** complete` with a
+    `**Completed:** <today, YYYY-MM-DD>` stamp; keep the work log; and replace volatile
+    `file:line` anchors with symbol references (they rot). A purely mechanical task with
+    no scaffolding to normalize just gets its `Status`/`Completed` set. **Stage the
+    rewrite with the work** (it ships in the work commit, commit 2 of the task's three;
+    in a task with milestones it is the last milestone, a commit of its own with the
+    voice pass over the reference documents the task changed), then check whether that
+    work commit exists.
 10. **Move the file — only once the work commit exists.** The archive move is its own
     commit (commit 3), after the work commit, never bundled into it. If `git log` does
     not yet show the work commit (the maintainer makes it by default), **stop here**:

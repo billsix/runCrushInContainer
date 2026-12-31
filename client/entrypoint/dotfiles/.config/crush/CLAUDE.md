@@ -150,9 +150,9 @@ would notice — alongside the code and stage them together, so staged = complet
 docs included (unit-scoped only; the full always-read re-read stays the session-end
 sweep's job). Don't commit unless I ask in that moment, and never push (next section).
 Don't keep asking "want me to commit?" — stage, report, move on. To learn what happened
-earlier, **read the git history** rather than asking. (When I explicitly authorize
-committing for a long unattended task: quick-save commits as you go, then squash to
-one-commit-per-task at the end.)
+earlier, **read the git history** rather than asking. **The one standing exception: the
+milestones of a task I have given the go-ahead for, which you commit yourself** ("A task
+is done as milestones", below).
 
 **Before squashing, harvest the commit history into the task doc.** When I say I'm going
 to squash, first walk **every commit in the unpushed range** (`<upstream>..HEAD`; find
@@ -189,6 +189,60 @@ artifacts** (the diff, the passing gate output, the sibling-task boundaries), no
 recollection that you finished it — a sibling task can look done from memory while its
 real scope is untouched.
 
+## A task is done as milestones: working states, each with its own commit
+
+**Do the next milestone, run its check, commit, then read the task document again**
+(William Emerison Six <billsix@gmail.com>, 2026-12-31; the history should show how the
+program was built, one working state at a time). A task whose plan has three or more
+steps that each change what runs lists them under `## Milestones` when it is created.
+**A milestone is a state of the tree in which everything that ran before still runs and
+one named thing can be seen that could not be seen before.** Its check is written in the
+list before the work: a command, and the number or exit status to expect, never "look at
+the picture" (for a picture, count the pixels that changed:
+`~/.config/crush/reference/opengl-screenshots-with-readpixels.md`). The first milestone
+of work on new tools is the smallest program that runs with them.
+
+- **My go-ahead for a task is the permission to commit its milestones**, in that session
+  and later ones: `git commit --no-gpg-sign`, on a branch named for the task. Merging
+  and pushing stay mine; other work is still staged and left.
+- **At each milestone:** run its check in the project's container and the format gate
+  (the test gate too when it takes under about five minutes, otherwise at the last
+  milestone), then one commit:
+
+```
+<area>: <the state, as a sentence about the program>
+
+Milestone N of tasks/<slug>.md.
+
+What works now: …
+How to see it: <command>, and what it prints.
+Not checked: … (only when something was not)
+Next: <milestone N+1 in a few words>.
+```
+
+- **Never start milestone N+1 on a tree where N's check fails, and never call one
+  reached without running its check.** After two failed repairs, discard the attempt
+  back to the last milestone commit (its files, by path), split the milestone in two in
+  the task document, and commit that as `tasks:` with what was learned.
+- **Every milestone commit is kept**; there is no squash to one commit per task unless I
+  ask. The list changes only in a commit that says why (`tasks:`), and work I add at
+  review becomes more milestones of the same task. A repair to an earlier milestone is
+  `fix:` and names it.
+- **After a compaction or in a new session, the list says where you are:** entries with
+  a `Commit:` are done, the first without one is next. Fill a `Commit:` in with the next
+  commit that touches the task document. The done-record keeps the list.
+- **The last milestone of every task is the voice rewrite, in its own commit:** the task
+  document rewritten into its done-record, and every reference document the task changed
+  read through and brought into that document's one voice and tense (most speak as me to
+  you: "I", "you"). It changes no rule and no code, and the archive move is the only
+  commit after it.
+- **Report a milestone in one line** (reached, the commit, the next one). A task with
+  fewer than three such steps has a plan and one work commit.
+
+Full reasoning and two real histories: github.com/billsix/runClaudeInContainer,
+`tasks/reference/git-workflow-conventions.md` ("Milestone commits") and
+`tasks/reference/task-doc-conventions.md` ("Milestones").
+
 ## Pushing is mine: no push credential ever enters a container
 
 **I push, from the host, with my own key; a coding agent never pushes on my behalf, and
@@ -209,11 +263,11 @@ github.com/billsix/runClaudeInContainer `tasks/reference/git-workflow-convention
 
 ## The authorized-batch workflow (unsigned commits → branch → per-task loop → merge)
 
-When I hand you a task — or a **list of tasks** — and authorize committing (typically
+When I hand you a task — or a **list of tasks** — and tell you to do it (typically
 because I'm away and you must decide yourself), run this whole sequence unattended,
-logging the decisions as you go. It wraps the staging, quick-save/squash,
-task-lifecycle, and session-sweep rules into one choreography (William Emerison Six
-<billsix@gmail.com>, 2026-10-29):
+logging the decisions as you go. It wraps the staging, milestone-commit, task-lifecycle,
+and session-sweep rules into one choreography (William Emerison Six <billsix@gmail.com>,
+2026-10-29):
 
 1. **Every commit you make is unsigned, by a flag on that command:
    `git commit --no-gpg-sign`.** Never change the configuration: no
@@ -240,11 +294,11 @@ task-lifecycle, and session-sweep rules into one choreography (William Emerison 
    as the batch's first step and commit them together, one commit per repository, not
    one per task just before its work** (William Emerison Six <billsix@gmail.com>,
    2026-12-08); a task added partway through still gets its own task-add commit) →
-   **implement** (commit per meaningful step; a multi-step task is several commits) →
-   **done-record rewrite** (rewrite the task doc into a lean done-record — harvest the
-   commit history and normalize it + any touched reference docs into one past-tense
-   voice; the completion rewrite, done whether or not a squash follows; update the other
-   open tasks the work changed; commit) → **archive** (`git mv` into
+   **implement** (a commit at each milestone, each a working state) → **done-record
+   rewrite** (rewrite the task doc into a lean done-record — harvest the commit history
+   and normalize it + any touched reference docs into one past-tense voice; the
+   completion rewrite, done whether or not a squash follows; update the other open tasks
+   the work changed; commit) → **archive** (`git mv` into
    `tasks/archive/<YYYY>/<MM>/<DD>/`, `git rm` one-shot scripts; its own commit, after
    the work).
 4. **Repeat** step 3 for every task I asked for.
@@ -263,11 +317,10 @@ nested layer commits, note the build in the task doc, and check
 commit, and a leftover build holds the storage lock). Build one image at a time:
 parallel builds corrupt the shared dnf cache mount (`nested-run-and-gates.md`).
 
-A clear, specific message per commit (they are the play-by-play I read). The squash
-itself (collapsing the quick-saves to one-commit-per-task) stays a step I ask for
-explicitly; the done-record *rewrite* of the docs happens every batch, at archive time,
-regardless of whether a squash follows. The stage-only default still governs — this runs
-only for a batch I've explicitly told you to commit.
+A clear, specific message per commit (they are the play-by-play I read). Milestone
+commits are kept, and a squash happens only when I ask for one; the done-record
+*rewrite* of the docs happens every batch, at archive time. The stage-only default still
+governs work I did not start as a task.
 
 **Run the repo's format gate before every commit you make** (William Emerison Six
 <billsix@gmail.com>, 2026-12-01): `make format`, or the steps its CI format job runs, on
@@ -324,7 +377,8 @@ two short sections** — **`## BLUF`** (Bottom Line Up Front — 1–4 sentences
 task IS and what "done" means, the point first; from US-Army writing, AR 25-50; full
 write-up `~/.config/crush/reference/bluf-bottom-line-up-front.md`) and **`## Context`**
 (cold-start orientation: what to read first, current state, decisions-with-rationale) —
-then Goal / Plan / Notes / Open questions. Priority & Difficulty are 1–10 (1 = highest
+then Goal / Plan / Milestones (when the plan has three or more steps that each change
+what runs) / Notes / Open questions. Priority & Difficulty are 1–10 (1 = highest
 priority / easiest); pick next work by lowest-priority-number then
 lowest-difficulty-number. **Blocked tasks** — gated on something outside our control (an
 upstream release, a hands-on check only I can do) — set `**Status:** blocked` plus

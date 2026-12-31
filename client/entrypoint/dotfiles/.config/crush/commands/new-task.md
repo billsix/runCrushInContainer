@@ -46,6 +46,18 @@ Steps:
 
    - [ ] <first step>
 
+   ## Milestones
+
+   <Only when the plan has three or more steps that each change what runs; delete
+   the section otherwise. Each ends in a commit and passes the format gate.>
+
+   1. **<The state, as a sentence about the program.>** Check: `<command>`, and the
+      number or exit status to expect. Commit:
+   2. **One voice (always the last milestone, in its own commit).** This document as a
+      done-record, and every reference document the task changed read through in its
+      own voice and tense. Check: the format gate.
+
+
    ## Notes / decisions
 
    ## Open questions
@@ -65,7 +77,10 @@ Steps:
    **propose a Priority and Difficulty** (1–10 each, per the scale in the "Task
    documents" section of `CLAUDE.md` — 1=highest priority / easiest, geometric
    ~1.5×/step) with a one-line rationale for each, and let me adjust before finalizing.
-   Leave Plan/Notes/Open questions for me or for our work to populate.
+   Leave Plan/Notes/Open questions for me or for our work to populate. **Draft the
+   `## Milestones` list with the plan** when the task has three or more steps that each
+   change what runs: each entry a state that can be seen, with its check (a command and
+   the number or exit status to expect) written now.
 
 7. If the task can't start until an **external condition** changes (an upstream release,
    a hands-on check only I can do), set `**Status:** blocked` instead, give it a high
