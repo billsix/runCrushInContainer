@@ -8,9 +8,10 @@ Documented in the shared conventions layer that Python and Rust projects use doc
 default and that `make test` must run them. The convention and the migration lessons
 live in **`tasks/reference/doctests-by-default.md`** (language-agnostic core +
 `## Python` / `## Rust` sections), with pointer bullets in
-`tasks/reference/python-coding-standard.md`, `tasks/reference/rust-coding-standard.md`,
-the shared `CLAUDE.md` read-on-demand list and the personal overlay's Makefile contract;
-mirrored byte-identical from runClaudeInContainer (the `SHARED, VENDORED` pattern).
+`tasks/reference/coding-standards/python-coding-standard.md`,
+`tasks/reference/coding-standards/rust-coding-standard.md`, the shared `CLAUDE.md`
+read-on-demand list and the personal overlay's Makefile contract; mirrored
+byte-identical from runClaudeInContainer (the `SHARED, VENDORED` pattern).
 
 Decided (William Emerison Six <billsix@gmail.com>, 2026-10-27) to finalize after the
 first project migration (gacalc) instead of waiting for all five; later per-project

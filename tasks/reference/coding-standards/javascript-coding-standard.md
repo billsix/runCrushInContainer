@@ -14,13 +14,13 @@ guidance; sources at the end.)
 
 > **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
-> `tasks/reference/javascript-coding-standard.md`
+> `tasks/reference/coding-standards/javascript-coding-standard.md`
 > (github.com/billsix/runClaudeInContainer), mounted at
-> `~/.claude/reference/javascript-coding-standard.md`. The copy in runCrushInContainer
-> (github.com/billsix/runCrushInContainer):
-> `tasks/reference/javascript-coding-standard.md`, mounted in a Crush session at
-> `~/.config/crush/reference/javascript-coding-standard.md`. Edit the canonical, re-copy
-> it over the other.
+> `~/.claude/reference/coding-standards/javascript-coding-standard.md`. The copy in
+> runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/coding-standards/javascript-coding-standard.md`, mounted in a Crush
+> session at `~/.config/crush/reference/coding-standards/javascript-coding-standard.md`.
+> Edit the canonical, re-copy it over the other.
 
 **The central idea:** JavaScript gets the same **"annotate every binding"** discipline
 as Python — but via **JSDoc type comments**, checked by a TypeScript-grade checker in

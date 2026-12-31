@@ -9,14 +9,15 @@ split back out 2026-10-12 — William Emerison Six <billsix@gmail.com>.)
 
 > **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
-> `tasks/reference/python-coding-standard.md` (github.com/billsix/runClaudeInContainer),
-> mounted in a Claude Code session at `~/.claude/reference/python-coding-standard.md`.
-> The copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
-> `tasks/reference/python-coding-standard.md`, mounted in a Crush session at
-> `~/.config/crush/reference/python-coding-standard.md`, which is how a project
-> developed *with Crush* gets this standard. The two sandboxes are parallel
-> implementations of the same idea — Claude Code (proprietary) and Crush (open source).
-> Edit the canonical, then re-copy it over the other.
+> `tasks/reference/coding-standards/python-coding-standard.md`
+> (github.com/billsix/runClaudeInContainer), mounted in a Claude Code session at
+> `~/.claude/reference/coding-standards/python-coding-standard.md`. The copy in
+> runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/coding-standards/python-coding-standard.md`, mounted in a Crush
+> session at `~/.config/crush/reference/coding-standards/python-coding-standard.md`,
+> which is how a project developed *with Crush* gets this standard. The two sandboxes
+> are parallel implementations of the same idea — Claude Code (proprietary) and Crush
+> (open source). Edit the canonical, then re-copy it over the other.
 
 Written for both humans and AI agents: each rule is a statement + a one-line reason.
 **Worked examples and any repo-specific detail live in each project's own additions

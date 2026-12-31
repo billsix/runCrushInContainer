@@ -14,12 +14,13 @@ behavior stated below was checked against Zig 0.16.0, Fedora's `zig`.)
 
 > **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
-> `tasks/reference/zig-coding-standard.md` (github.com/billsix/runClaudeInContainer),
-> mounted in a Claude Code session at `~/.claude/reference/zig-coding-standard.md`. The
-> copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
-> `tasks/reference/zig-coding-standard.md`, mounted in a Crush session at
-> `~/.config/crush/reference/zig-coding-standard.md`. Edit the canonical, then re-copy
-> it over the other.
+> `tasks/reference/coding-standards/zig-coding-standard.md`
+> (github.com/billsix/runClaudeInContainer), mounted in a Claude Code session at
+> `~/.claude/reference/coding-standards/zig-coding-standard.md`. The copy in
+> runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/coding-standards/zig-coding-standard.md`, mounted in a Crush session
+> at `~/.config/crush/reference/coding-standards/zig-coding-standard.md`. Edit the
+> canonical, then re-copy it over the other.
 
 Written for both humans and AI agents: each rule is a statement and a one-line reason.
 **The standard is split in two** — (a) what **`zig fmt` and the compiler enforce**

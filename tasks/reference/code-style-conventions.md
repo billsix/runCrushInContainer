@@ -3,7 +3,8 @@
 **Reference document** — the full rationale and worked examples behind several
 language-agnostic code-style rules kept terse in the cross-project `CLAUDE.md`. Read on
 demand when the matching trigger fires. For the Python-specific standard (ruff tiers +
-naming/idiom judgment calls) see `~/.claude/reference/python-coding-standard.md`.
+naming/idiom judgment calls) see
+`~/.claude/reference/coding-standards/python-coding-standard.md`.
 
 ## Worked example — "use your discretion" enforcing an 80-column limit
 

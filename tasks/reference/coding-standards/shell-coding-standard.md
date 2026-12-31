@@ -15,12 +15,13 @@ Style Guide and the ShellCheck, shfmt, bats-core and zsh manuals; sources at the
 
 > **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
-> `tasks/reference/shell-coding-standard.md` (github.com/billsix/runClaudeInContainer),
-> mounted in a Claude Code session at `~/.claude/reference/shell-coding-standard.md`.
-> The copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
-> `tasks/reference/shell-coding-standard.md`, mounted in a Crush session at
-> `~/.config/crush/reference/shell-coding-standard.md`. Edit the canonical, then re-copy
-> it over the other.
+> `tasks/reference/coding-standards/shell-coding-standard.md`
+> (github.com/billsix/runClaudeInContainer), mounted in a Claude Code session at
+> `~/.claude/reference/coding-standards/shell-coding-standard.md`. The copy in
+> runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/coding-standards/shell-coding-standard.md`, mounted in a Crush
+> session at `~/.config/crush/reference/coding-standards/shell-coding-standard.md`. Edit
+> the canonical, then re-copy it over the other.
 
 Written for both humans and AI agents: each rule is a statement and a one-line reason.
 **The standard is split in two:** (a) what **shfmt and ShellCheck enforce** (if both are

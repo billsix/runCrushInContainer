@@ -1,7 +1,7 @@
 # Python: which rules of its standard a program can check
 
-The rules of `tasks/reference/python-coding-standard.md` on 2026-12-23. What the classes
-mean, what was tested and which checks are worth building:
+The rules of `tasks/reference/coding-standards/python-coding-standard.md` on 2026-12-23.
+What the classes mean, what was tested and which checks are worth building:
 `tasks/reference/coding-standard-checks/README.md`.
 
 | Rule | Section of the standard | Class | How |

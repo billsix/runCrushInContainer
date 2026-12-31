@@ -14,12 +14,13 @@ scala-cli docs; sources at the end. Tool behavior marked "tested" was run with s
 
 > **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
-> `tasks/reference/scala-coding-standard.md` (github.com/billsix/runClaudeInContainer),
-> mounted in a Claude Code session at `~/.claude/reference/scala-coding-standard.md`.
-> The copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
-> `tasks/reference/scala-coding-standard.md`, mounted in a Crush session at
-> `~/.config/crush/reference/scala-coding-standard.md`. Edit the canonical, then re-copy
-> it over the other.
+> `tasks/reference/coding-standards/scala-coding-standard.md`
+> (github.com/billsix/runClaudeInContainer), mounted in a Claude Code session at
+> `~/.claude/reference/coding-standards/scala-coding-standard.md`. The copy in
+> runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/coding-standards/scala-coding-standard.md`, mounted in a Crush
+> session at `~/.config/crush/reference/coding-standards/scala-coding-standard.md`. Edit
+> the canonical, then re-copy it over the other.
 
 Written for both humans and AI agents: each rule is a statement and a one-line reason.
 **The standard is split in two** — (a) what **scalafmt, the Scala 3 compiler and

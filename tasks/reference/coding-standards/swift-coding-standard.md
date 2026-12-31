@@ -14,12 +14,13 @@ from the Google guide, that guide is the citation.)
 
 > **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
-> `tasks/reference/swift-coding-standard.md` (github.com/billsix/runClaudeInContainer),
-> mounted in a Claude Code session at `~/.claude/reference/swift-coding-standard.md`.
-> The copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
-> `tasks/reference/swift-coding-standard.md`, mounted in a Crush session at
-> `~/.config/crush/reference/swift-coding-standard.md`. Edit the canonical, then re-copy
-> it over the other.
+> `tasks/reference/coding-standards/swift-coding-standard.md`
+> (github.com/billsix/runClaudeInContainer), mounted in a Claude Code session at
+> `~/.claude/reference/coding-standards/swift-coding-standard.md`. The copy in
+> runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/coding-standards/swift-coding-standard.md`, mounted in a Crush
+> session at `~/.config/crush/reference/coding-standards/swift-coding-standard.md`. Edit
+> the canonical, then re-copy it over the other.
 
 Written for both humans and AI agents: each rule is a statement and a one-line reason.
 **The standard is split in two** — (a) what **the toolchain enforces mechanically** (the

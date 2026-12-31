@@ -39,7 +39,7 @@ baked `CLAUDE.md`; its mechanics in `tasks/reference/code-style-conventions.md`
 ("Third-party code is never formatted": a `DisableFormat: true` `.clang-format` per
 vendored directory, `.clang-format-ignore` for a vendored file among first-party ones,
 mounting the repo's `.clang-format` over one baked into an image); the fleet file and
-the numeric-table fence in `tasks/reference/cpp-coding-standard.md` and
+the numeric-table fence in `tasks/reference/coding-standards/cpp-coding-standard.md` and
 `c-coding-standard.md` (mirrored in runCrushInContainer, both copies); and in
 github.com/billsix/dotfiles, the overlay's list of which repos are the maintainer's and
 the template's `format.sh` and `.clang-format` entries.

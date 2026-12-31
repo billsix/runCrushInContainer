@@ -15,12 +15,13 @@ explicitly.)
 
 > **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
-> `tasks/reference/cpp-coding-standard.md` (github.com/billsix/runClaudeInContainer),
-> mounted in a Claude Code session at `~/.claude/reference/cpp-coding-standard.md`. The
-> copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
-> `tasks/reference/cpp-coding-standard.md`, mounted in a Crush session at
-> `~/.config/crush/reference/cpp-coding-standard.md`. Edit the canonical, then re-copy
-> it over the other.
+> `tasks/reference/coding-standards/cpp-coding-standard.md`
+> (github.com/billsix/runClaudeInContainer), mounted in a Claude Code session at
+> `~/.claude/reference/coding-standards/cpp-coding-standard.md`. The copy in
+> runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/coding-standards/cpp-coding-standard.md`, mounted in a Crush session
+> at `~/.config/crush/reference/coding-standards/cpp-coding-standard.md`. Edit the
+> canonical, then re-copy it over the other.
 
 Written for both humans and AI agents: each rule is a statement + a one-line reason.
 **The standard is split in two** — (a) what **the toolchain already enforces

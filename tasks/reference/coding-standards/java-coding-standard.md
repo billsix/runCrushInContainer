@@ -15,12 +15,13 @@ OpenJDK 25.0.5 and google-java-format 1.24.0 and 2.0.0 on 2026-12-16.)
 
 > **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
-> `tasks/reference/java-coding-standard.md` (github.com/billsix/runClaudeInContainer),
-> mounted in a Claude Code session at `~/.claude/reference/java-coding-standard.md`. The
-> copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
-> `tasks/reference/java-coding-standard.md`, mounted in a Crush session at
-> `~/.config/crush/reference/java-coding-standard.md`. Edit the canonical, then re-copy
-> it over the other.
+> `tasks/reference/coding-standards/java-coding-standard.md`
+> (github.com/billsix/runClaudeInContainer), mounted in a Claude Code session at
+> `~/.claude/reference/coding-standards/java-coding-standard.md`. The copy in
+> runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/coding-standards/java-coding-standard.md`, mounted in a Crush session
+> at `~/.config/crush/reference/coding-standards/java-coding-standard.md`. Edit the
+> canonical, then re-copy it over the other.
 
 Written for both humans and AI agents: each rule is a statement and a one-line reason.
 **The standard is split in two** — (a) what **google-java-format, `javac` and Error
