@@ -1,8 +1,7 @@
 # Tasks are done as a series of working states, each with its own commit
 
-**Status:** complete
-
-**Completed:** 2026-12-31
+**Status:** in progress — reopened 2026-12-31 for milestones 3 and 4, which the
+maintainer added at review
 
 **Created:** 2026-12-31 (William Emerison Six <billsix@gmail.com>)
 
@@ -49,6 +48,22 @@ passed `bash entrypoint/format.sh` run from `client/` (exit 0).
    more); with the rest of the preseeded context that is 55% of a 65,536-token window
    against 54%, and 28% of a 131,072-token one against 27%. Commit: `8e407ae`.
 2. **Documents.** This record, and the blocked task below. Check: the format gate.
+
+### Added at review (William Emerison Six <billsix@gmail.com>, 2026-12-31)
+
+The maintainer asked that the rule name its own last step: "add to that task that that
+is the last step, in its own commit, of the workflow. By the time all of the milestones
+are done, I expect that work to be done, for the consistent voice."
+
+3. **The Crush conventions say that the last milestone of every task is the voice
+   rewrite, in its own commit.** Check:
+   `git grep -c 'last milestone of every task' -- client/entrypoint/dotfiles/.config/crush/CLAUDE.md`
+   prints 1, and `python3 tools/measure_context.py` gives the cost. Commit:
+4. **One voice: this task's own last milestone.** This record in the past tense, and the
+   conventions section read through in the file's own first-person voice, in a commit
+   that changes nothing else. Check: in the text this task added under `client/`,
+   `git diff master -- client | grep '^+' | grep -ci 'the maintainer\|the agent'` prints
+   0; the format gate.
 
 ## Not done
 
