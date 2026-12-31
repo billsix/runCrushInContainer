@@ -231,6 +231,11 @@ Next: <milestone N+1 in a few words>.
 - **After a compaction or in a new session, the list says where you are:** entries with
   a `Commit:` are done, the first without one is next. Fill a `Commit:` in with the next
   commit that touches the task document. The done-record keeps the list.
+- **The last milestone of every task is the voice rewrite, in its own commit:** the task
+  document rewritten into its done-record, and every reference document the task changed
+  read through and brought into that document's one voice and tense (most speak as me to
+  you: "I", "you"). It changes no rule and no code, and the archive move is the only
+  commit after it.
 - **Report a milestone in one line** (reached, the commit, the next one). A task with
   fewer than three such steps has a plan and one work commit.
 

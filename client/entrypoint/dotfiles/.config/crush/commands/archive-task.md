@@ -65,8 +65,10 @@ Steps:
     `**Completed:** <today, YYYY-MM-DD>` stamp; keep the work log; and replace volatile
     `file:line` anchors with symbol references (they rot). A purely mechanical task with
     no scaffolding to normalize just gets its `Status`/`Completed` set. **Stage the
-    rewrite with the work** (it ships in the work commit, commit 2 of the task's three),
-    then check whether that work commit exists.
+    rewrite with the work** (it ships in the work commit, commit 2 of the task's three;
+    in a task with milestones it is the last milestone, a commit of its own with the
+    voice pass over the reference documents the task changed), then check whether that
+    work commit exists.
 10. **Move the file — only once the work commit exists.** The archive move is its own
     commit (commit 3), after the work commit, never bundled into it. If `git log` does
     not yet show the work commit (the maintainer makes it by default), **stop here**:

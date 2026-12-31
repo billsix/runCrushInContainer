@@ -53,6 +53,9 @@ Steps:
 
    1. **<The state, as a sentence about the program.>** Check: `<command>`, and the
       number or exit status to expect. Commit:
+   2. **One voice (always the last milestone, in its own commit).** This document as a
+      done-record, and every reference document the task changed read through in its
+      own voice and tense. Check: the format gate.
 
 
    ## Notes / decisions
