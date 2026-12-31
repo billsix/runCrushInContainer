@@ -14,12 +14,13 @@ was run with kotlinc 2.5.0 and ktlint 2.0.0 on 2026-12-16.)
 
 > **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
-> `tasks/reference/kotlin-coding-standard.md` (github.com/billsix/runClaudeInContainer),
-> mounted in a Claude Code session at `~/.claude/reference/kotlin-coding-standard.md`.
-> The copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
-> `tasks/reference/kotlin-coding-standard.md`, mounted in a Crush session at
-> `~/.config/crush/reference/kotlin-coding-standard.md`. Edit the canonical, then
-> re-copy it over the other.
+> `tasks/reference/coding-standards/kotlin-coding-standard.md`
+> (github.com/billsix/runClaudeInContainer), mounted in a Claude Code session at
+> `~/.claude/reference/coding-standards/kotlin-coding-standard.md`. The copy in
+> runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/coding-standards/kotlin-coding-standard.md`, mounted in a Crush
+> session at `~/.config/crush/reference/coding-standards/kotlin-coding-standard.md`.
+> Edit the canonical, then re-copy it over the other.
 
 Written for both humans and AI agents: each rule is a statement and a one-line reason.
 **The standard is split in two** — (a) what **ktlint, the Kotlin compiler and detekt

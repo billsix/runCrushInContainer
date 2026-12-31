@@ -43,10 +43,10 @@ choice (subagents per task).
 Claude Code loads a `.claude/rules/*.md` file only when the agent reads or edits a file
 matching its `paths:` frontmatter globs; a rule file without `paths:` loads every
 session like `CLAUDE.md`. The sandbox's equivalent is a sentence per topic doc in the
-conventions ("read `~/.claude/reference/python-coding-standard.md` **before** writing
-Python"), which depends on the agent noticing the trigger. The 2026-11-11 incident in
-the conventions ("two spimulator `tasks/adhoc/` scans written without opening the Python
-standard") is the failure a glob prevents.
+conventions ("read `~/.claude/reference/coding-standards/python-coding-standard.md`
+**before** writing Python"), which depends on the agent noticing the trigger. The
+2026-11-11 incident in the conventions ("two spimulator `tasks/adhoc/` scans written
+without opening the Python standard") is the failure a glob prevents.
 
 The shape that fits: user-level rule files in `~/.claude/rules/` (delivered by the
 container, like `commands/`), one per language, each a few lines that point at the full
@@ -57,7 +57,7 @@ standard rather than copy it, so the always-loaded cost stays small:
 paths:
   - "**/*.py"
 ---
-Before writing or reviewing Python here, read ~/.claude/reference/python-coding-standard.md.
+Before writing or reviewing Python here, read ~/.claude/reference/coding-standards/python-coding-standard.md.
 ```
 
 Line-length and formatting rules can ride the same files

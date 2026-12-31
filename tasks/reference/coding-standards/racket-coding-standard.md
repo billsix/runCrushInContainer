@@ -13,12 +13,13 @@ and reference, and the `fmt` and `review` package docs; sources at the end.)
 
 > **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
-> `tasks/reference/racket-coding-standard.md` (github.com/billsix/runClaudeInContainer),
-> mounted in a Claude Code session at `~/.claude/reference/racket-coding-standard.md`.
-> The copy in runCrushInContainer (github.com/billsix/runCrushInContainer):
-> `tasks/reference/racket-coding-standard.md`, mounted in a Crush session at
-> `~/.config/crush/reference/racket-coding-standard.md`. Edit the canonical, then
-> re-copy it over the other.
+> `tasks/reference/coding-standards/racket-coding-standard.md`
+> (github.com/billsix/runClaudeInContainer), mounted in a Claude Code session at
+> `~/.claude/reference/coding-standards/racket-coding-standard.md`. The copy in
+> runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/coding-standards/racket-coding-standard.md`, mounted in a Crush
+> session at `~/.config/crush/reference/coding-standards/racket-coding-standard.md`.
+> Edit the canonical, then re-copy it over the other.
 
 Written for both humans and AI agents: each rule is a statement and a one-line reason.
 **The standard is split in two:** (a) what **the toolchain enforces mechanically**

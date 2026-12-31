@@ -17,5 +17,5 @@ and this repo has no Python project with a vendored Emacs. One convention came o
 the sweep: basedpyright reports a notebook cell's same-type re-annotation as
 `reportRedeclaration`, which goes off in the notebook execution environment like
 `reportUnusedExpression`. That was mirrored into
-`tasks/reference/python-coding-standard.md` and its baked copy under
+`tasks/reference/coding-standards/python-coding-standard.md` and its baked copy under
 `client/entrypoint/dotfiles/.config/crush/reference/`.

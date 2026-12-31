@@ -10,7 +10,7 @@ The maintainer, William Emerison Six <billsix@gmail.com>, decided on 2026-12-01 
 Python images use pip, not uv: pip is the standard, and image build time is not a
 priority. The client now says so:
 
-- `tasks/reference/python-coding-standard.md` and
+- `tasks/reference/coding-standards/python-coding-standard.md` and
   `client/entrypoint/dotfiles/.config/crush/reference/python-coding-standard.md` were
   re-copied byte-identical from the canonical. Images install every package into `/venv`
   with `pip install --force-reinstall -c constraints.txt` (not `--ignore-installed`,

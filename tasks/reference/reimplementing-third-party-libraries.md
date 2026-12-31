@@ -117,7 +117,8 @@ license text, referenced by the header's "Full license text" path.
 - **Vanilla / platform-native as far as possible** — the whole value in the
   dependency-hell case is that the result has *no* runtime dependency. In JS that means
   vanilla DOM + the house JSDoc-typed style
-  (`~/.claude/reference/javascript-coding-standard.md`), not a framework.
+  (`~/.claude/reference/coding-standards/javascript-coding-standard.md`), not a
+  framework.
 
 ## Fetching the source to learn from is transient — it is NOT a dependency
 
@@ -165,9 +166,9 @@ rendering layer the project owns, and a clear, honest license story.
 
 - `~/.claude/reference/vendoring-third-party-source-deps.md` — the import-as-is sibling
   (re-vendor unchanged source via `update_dep_common.sh`).
-- `~/.claude/reference/javascript-coding-standard.md` — the vanilla-JSDoc style a
-  reimplemented JS widget (e.g. a menubar) is written in; and the Deno-first,
-  no-`node_modules` gate.
+- `~/.claude/reference/coding-standards/javascript-coding-standard.md` — the
+  vanilla-JSDoc style a reimplemented JS widget (e.g. a menubar) is written in; and the
+  Deno-first, no-`node_modules` gate.
 - The "Self-contained images + live source" convention (personal overlay) — why a *real*
   dependency is fetched + compiled into the image at build; a reimplemented library has
   no such dependency to fetch.

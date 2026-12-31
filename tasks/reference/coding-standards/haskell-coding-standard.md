@@ -12,13 +12,13 @@ github.com/billsix/spimulator, `port/haskell/`, the worked example cited below.)
 
 > **Shared across both sandboxes — two byte-identical copies (this banner included);
 > keep them in sync.** Canonical: runClaudeInContainer
-> `tasks/reference/haskell-coding-standard.md`
+> `tasks/reference/coding-standards/haskell-coding-standard.md`
 > (github.com/billsix/runClaudeInContainer), mounted in a Claude Code session at
-> `~/.claude/reference/haskell-coding-standard.md`. The copy in runCrushInContainer
-> (github.com/billsix/runCrushInContainer):
-> `tasks/reference/haskell-coding-standard.md`, mounted in a Crush session at
-> `~/.config/crush/reference/haskell-coding-standard.md`. Edit the canonical, then
-> re-copy it over the other.
+> `~/.claude/reference/coding-standards/haskell-coding-standard.md`. The copy in
+> runCrushInContainer (github.com/billsix/runCrushInContainer):
+> `tasks/reference/coding-standards/haskell-coding-standard.md`, mounted in a Crush
+> session at `~/.config/crush/reference/coding-standards/haskell-coding-standard.md`.
+> Edit the canonical, then re-copy it over the other.
 
 Written for both humans and AI agents: each rule is a statement and a one-line reason.
 **The standard is split in two:**
@@ -382,8 +382,9 @@ single-use binding or a one-caller top-level function, so rules 1 to 4 are revie
 
 ## Cross-links
 
-- `~/.claude/reference/python-coding-standard.md`: the annotate-every-binding rule this
-  one mirrors, and its exemption for targets that cannot be annotated.
+- `~/.claude/reference/coding-standards/python-coding-standard.md`: the
+  annotate-every-binding rule this one mirrors, and its exemption for targets that
+  cannot be annotated.
 - `~/.claude/reference/recursive-design.md`: recursion schemes.
 - `~/.claude/reference/doctests-by-default.md`: when a test is an example in a comment
   and when it stays a plain test; its `## Haskell` section has the wiring.

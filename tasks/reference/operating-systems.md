@@ -56,5 +56,5 @@ still on that release; when none is, delete it (git keeps it) and drop its row h
   capability.
 - `tasks/decide-system-packages-per-project.md`: which Python packages a project takes
   from Fedora, which from PyPI.
-- `tasks/reference/python-coding-standard.md`, "Pin direct dependencies": how a project
-  pins what it takes from PyPI.
+- `tasks/reference/coding-standards/python-coding-standard.md`, "Pin direct
+  dependencies": how a project pins what it takes from PyPI.

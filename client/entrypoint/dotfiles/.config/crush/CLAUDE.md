@@ -457,12 +457,12 @@ directory from the repo (2026-09-06, mvp: archiving the last one-shot codemods
 
 **An ad-hoc script is held to its language's coding standard — read that standard BEFORE
 writing it.** "Throwaway" says where the script lives, not how it is written: a Python
-one follows `~/.config/crush/reference/python-coding-standard.md` in full (annotate
-every binding, parameterized generics, Google docstrings, `match` + `case _`), and a
-C/C++/Rust/JS one follows its doc in `~/.config/crush/reference/`. Run the project's
-checkers (`ruff`, `ty`, `check_local_annotations.py`) on it too. (Incident 2026-11-11,
-in the Claude sandbox: two `tasks/adhoc/` scans written without opening the Python
-standard, so most bindings were unannotated.)
+one follows `~/.config/crush/reference/coding-standards/python-coding-standard.md` in
+full (annotate every binding, parameterized generics, Google docstrings, `match` +
+`case _`), and a C/C++/Rust/JS one follows its doc in `~/.config/crush/reference/`. Run
+the project's checkers (`ruff`, `ty`, `check_local_annotations.py`) on it too. (Incident
+2026-11-11, in the Claude sandbox: two `tasks/adhoc/` scans written without opening the
+Python standard, so most bindings were unannotated.)
 
 **The code a script WRITES is held to the standard too.** After a codemod, a port or a
 generator writes code, check the result against that language's standard: run its
@@ -580,9 +580,9 @@ Six <billsix@gmail.com>, 2026-12-26).
   builtin is an error: `A001`/`A002`/`A005`) plus the judgment calls ruff can't check
   (naming, expression/mutation rules, annotate-every-binding, idioms). Read it
   **before** writing Python, including a throwaway `tasks/adhoc/` script or a `tools/`
-  tool: `~/.config/crush/reference/python-coding-standard.md`. A project keeps only its
-  own repo-specific Python invariants inline in its `CLAUDE.md`; everything general
-  lives in that shared doc.
+  tool: `~/.config/crush/reference/coding-standards/python-coding-standard.md`. A
+  project keeps only its own repo-specific Python invariants inline in its `CLAUDE.md`;
+  everything general lives in that shared doc.
 - **Python deps in a container image: the venv copy wins, and lock everything.** In a
   container image, `pip install --force-reinstall` **every** Python package into
   `/venv`, even ones Fedora also ships as `python3-*`, and pin the whole resolved set
@@ -596,7 +596,8 @@ Six <billsix@gmail.com>, 2026-12-26).
   `--ignore-installed`: it leaves an older venv copy's metadata behind. pip, not uv: pip
   is the standard, and image build time is not a priority (William Emerison Six
   <billsix@gmail.com>, 2026-12-01). Why + incidents:
-  `~/.config/crush/reference/python-coding-standard.md` ("Pin direct dependencies").
+  `~/.config/crush/reference/coding-standards/python-coding-standard.md` ("Pin direct
+  dependencies").
 - **Recursive / functional design** (language-agnostic) — map, filter, and fold are the
   names of the three recursions you keep hand-writing; reach for the most specific
   scheme that fits (map for a 1:1 transform, filter for selection, fold/`reduce` last),
@@ -619,20 +620,20 @@ Six <billsix@gmail.com>, 2026-12-26).
   the outer binding (verify the helper never needs the outer value); a nested function
   reads only names bound *before* it, and data computed later goes in as a parameter (in
   Python, bound with `functools.partial`). Python wording + example:
-  `~/.config/crush/reference/python-coding-standard.md` ("Inline a value used once…").
-  **How to nest is per language** (each standard's "Locals and helpers" section): Rust a
-  nested `fn`, or a closure when it captures a local; JavaScript a nested function;
-  Haskell a `where` helper (no shadowing: `-Wall -Werror` rejects it); C++ a named
-  function directly above its caller, not a lambda; C a `static` function directly above
-  its caller; bash never (functions are global;
+  `~/.config/crush/reference/coding-standards/python-coding-standard.md` ("Inline a
+  value used once…"). **How to nest is per language** (each standard's "Locals and
+  helpers" section): Rust a nested `fn`, or a closure when it captures a local;
+  JavaScript a nested function; Haskell a `where` helper (no shadowing: `-Wall -Werror`
+  rejects it); C++ a named function directly above its caller, not a lambda; C a
+  `static` function directly above its caller; bash never (functions are global;
   `~/.config/crush/reference/shell-and-gate-scripts.md`, "Names and scope in bash").
 - **C++: follow the shared coding standard** — what clang-format / clang-tidy / the
   warning level enforce, plus the judgment calls they can't check (`auto` with intent
   and qualifiers, initialize- and-`const`, RAII/`unique_ptr` with non-owning raw
   pointers, the four parameter shapes, `enum class`/casts/signed integers, one error
   strategy per project, modern-C++ spellings). Read on demand:
-  `~/.config/crush/reference/cpp-coding-standard.md`. Same split as Python:
-  repo-specific invariants stay inline in the project's `CLAUDE.md`.
+  `~/.config/crush/reference/coding-standards/cpp-coding-standard.md`. Same split as
+  Python: repo-specific invariants stay inline in the project's `CLAUDE.md`.
 - **C: follow the shared coding standard** — what clang-format / clang-tidy / the
   warning level and sanitizers enforce, plus the judgment calls they can't check
   (fixed-width types and `size_t`, manual one-owner memory and the free-once discipline,
@@ -640,10 +641,11 @@ Six <billsix@gmail.com>, 2026-12-26).
   undefined behavior and strict aliasing, prefer the language to the macro, the C23
   `nullptr`/`[[...]]`/`_Generic` niceties, and an `#ifdef` that selects an
   implementation inside each function's body). Read on demand:
-  `~/.config/crush/reference/c-coding-standard.md`. Same split: repo-specific invariants
-  stay inline. When modernizing an *existing* C tree (not writing new), also read
-  `~/.config/crush/reference/c-modernization-sweep.md` — the preservation hazards (where
-  those idioms must NOT be applied) plus the sweep's verification + mechanics.
+  `~/.config/crush/reference/coding-standards/c-coding-standard.md`. Same split:
+  repo-specific invariants stay inline. When modernizing an *existing* C tree (not
+  writing new), also read `~/.config/crush/reference/c-modernization-sweep.md` — the
+  preservation hazards (where those idioms must NOT be applied) plus the sweep's
+  verification + mechanics.
 - **Rust: follow the shared coding standard** — rustfmt/clippy/the compiler's borrow
   checker, type system and default lints enforce an unusually wide mechanical tier
   (casing, exhaustiveness and memory safety are compile-time facts), leaving the
@@ -652,10 +654,10 @@ Six <billsix@gmail.com>, 2026-12-26).
   generics-over-`dyn` and borrowed-parameter forms, borrow-over-clone, the
   `Option`/`Result`/`panic!` split, `unsafe` isolation with `// SAFETY:`, the
   `thiserror`(lib)/`anyhow`(app) error strategy. Read on demand:
-  `~/.config/crush/reference/rust-coding-standard.md`. Primarily from Google's Rust
-  style guide — and it records where the **house style deliberately OVERRIDES** that
-  guide (e.g. "annotate every binding", stronger than Google's inference default), so a
-  reviewer sees the deviations, not just the baseline.
+  `~/.config/crush/reference/coding-standards/rust-coding-standard.md`. Primarily from
+  Google's Rust style guide — and it records where the **house style deliberately
+  OVERRIDES** that guide (e.g. "annotate every binding", stronger than Google's
+  inference default), so a reviewer sees the deviations, not just the baseline.
 - **Haskell: follow the shared coding standard** — `-Wall -Werror` (+ `hlint`/`ormolu`)
   as the tool tier, then the judgment calls: a type on every do-bind and `let`/`where`
   binding (lambda, case, argument-pattern and guard variables exempt), `forall` for
@@ -664,27 +666,28 @@ Six <billsix@gmail.com>, 2026-12-26).
   `{..}` in a pattern), explicit/qualified imports, strictness, and runnable examples
   (`>>>` in Haddock comments, run by `doctest` as a gate). Read it **before** writing
   Haskell, including a throwaway `tasks/adhoc/` program or a `tools/` tool:
-  `~/.config/crush/reference/haskell-coding-standard.md`.
+  `~/.config/crush/reference/coding-standards/haskell-coding-standard.md`.
 - **Emacs Lisp: follow the shared coding standard** — line 1 of every `.el` file the
   user writes (each `.emacs.d` config file included, never `elpa/`) is
   `;; -*- lexical-binding: t; -*-` (Emacs 31 warns at load without it), plus what to
   check when converting a file to lexical binding. Read it **before** writing, reviewing
-  or converting Emacs Lisp: `~/.config/crush/reference/emacs-lisp-coding-standard.md`.
-- **`~/.config/crush/reference/javascript-coding-standard.md`** — read **before**
-  writing/reviewing vanilla JavaScript: JSDoc type annotations on **every binding** (the
-  Python-style rule via JSDoc), the `checkJs` strict type-gate, and the
+  or converting Emacs Lisp:
+  `~/.config/crush/reference/coding-standards/emacs-lisp-coding-standard.md`.
+- **`~/.config/crush/reference/coding-standards/javascript-coding-standard.md`** — read
+  **before** writing/reviewing vanilla JavaScript: JSDoc type annotations on **every
+  binding** (the Python-style rule via JSDoc), the `checkJs` strict type-gate, and the
   `make type-check` target. **Deno is the default gate** (`deno check --check-js` +
   `deno lint`/`deno fmt` — one binary, no `node_modules`, npm lifecycle scripts off);
   npm + `tsc` + `eslint-plugin-jsdoc` (`npm ci --ignore-scripts`) is the documented
   fallback for already-npm repos.
 - **Thirteen more languages each have a guide in the same shape:**
-  `~/.config/crush/reference/<language>-coding-standard.md` for `csharp`, `go`, `java`,
-  `kotlin`, `nushell`, `ocaml`, `racket`, `ruby`, `scala`, `shell` (bash, with ksh and
-  zsh as deltas), `swift`, `typescript` and `zig`. Each carries the house rules into
-  that language (an explicit type on every binding the language allows, total dispatch,
-  inline tests where the language has them), names its format, lint and type gate, and
-  says where the language bends a rule. Read the language's guide **before** writing or
-  reviewing it.
+  `~/.config/crush/reference/coding-standards/<language>-coding-standard.md` for
+  `csharp`, `go`, `java`, `kotlin`, `nushell`, `ocaml`, `racket`, `ruby`, `scala`,
+  `shell` (bash, with ksh and zsh as deltas), `swift`, `typescript` and `zig`. Each
+  carries the house rules into that language (an explicit type on every binding the
+  language allows, total dispatch, inline tests where the language has them), names its
+  format, lint and type gate, and says where the language bends a rule. Read the
+  language's guide **before** writing or reviewing it.
 - **`~/.config/crush/reference/reimplementing-third-party-libraries.md`** — read
   **before** writing your own in-tree version of a third-party library (tailored,
   trimmed, under the upstream license with upstream links) instead of depending on it —

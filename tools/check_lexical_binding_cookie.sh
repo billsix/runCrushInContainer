@@ -5,7 +5,7 @@
 # a temporary file and loaded with `emacs -Q --batch`. The warning depends only on line
 # 1, and none of the config's code runs (install-melpa-packages.el would install
 # packages from the network). The rule it checks is "Rule 1" of
-# tasks/reference/emacs-lisp-coding-standard.md.
+# tasks/reference/coding-standards/emacs-lisp-coding-standard.md.
 #
 # Usage: bash tools/check_lexical_binding_cookie.sh REPO_ROOT...
 #   prints a MISSING line per failing file and a count; exits 1 if any file fails.

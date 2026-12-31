@@ -8,15 +8,17 @@ that each emacs file should have whatever it is that we are doing here").
 **Done:** 2026-12-04, on branch `emacs-lexical-binding-cookies`.
 
 This repository had no Emacs Lisp reference doc. The standard was written once, in
-github.com/billsix/runClaudeInContainer (`tasks/reference/emacs-lisp-coding-standard.md`
-and `tools/check_lexical_binding_cookie.sh`; its task is
+github.com/billsix/runClaudeInContainer
+(`tasks/reference/coding-standards/emacs-lisp-coding-standard.md` and
+`tools/check_lexical_binding_cookie.sh`; its task is
 `tasks/archive/2026/12/04/emacs-lisp-reference-doc.md` there). Its Rule 1: line 1 of
 every first-party `.el` file is `;; -*- lexical-binding: t; -*-`, because Emacs 31 warns
 at load without it. This task mirrored that work here:
 
-- `tasks/reference/emacs-lisp-coding-standard.md`, and the baked
+- `tasks/reference/coding-standards/emacs-lisp-coding-standard.md`, and the baked
   `client/entrypoint/dotfiles/.config/crush/reference/emacs-lisp-coding-standard.md`
-  (delivered at `~/.config/crush/reference/emacs-lisp-coding-standard.md`).
+  (delivered at
+  `~/.config/crush/reference/coding-standards/emacs-lisp-coding-standard.md`).
 - `tools/check_lexical_binding_cookie.sh` (mode 755), next to the other mirrored Emacs
   checks.
 - `tasks/reference/emacs-container-contract.md`, re-copied because the canonical gained

@@ -296,9 +296,9 @@ Python:
 
 ## Cross-links
 
-- **`~/.claude/reference/python-coding-standard.md`** — the terse Python *spelling* rule
-  ("Reduce with `sum`/`math.prod`, not a hand-rolled accumulator loop"; comprehensions
-  over map/filter+loop) points here for the design body.
+- **`~/.claude/reference/coding-standards/python-coding-standard.md`** — the terse
+  Python *spelling* rule ("Reduce with `sum`/`math.prod`, not a hand-rolled accumulator
+  loop"; comprehensions over map/filter+loop) points here for the design body.
 - The maintainer's `~/.claude/CLAUDE.md` code-shape family — "Prefer total dispatch over
   an open-ended conditional chain", "What earns pulling code into its own function" — of
   which this doc is the recursion-shaping member.

@@ -55,7 +55,7 @@ What did change:
   `tasks/archive/2026/11/05/upgrade-to-fedora-45.md`).
 - **Emacs 31.1** warns at load about any `.el` file without a `lexical-binding` cookie
   on line 1; the fleet added the cookies
-  (`tasks/reference/emacs-lisp-coding-standard.md`;
+  (`tasks/reference/coding-standards/emacs-lisp-coding-standard.md`;
   `tools/check_lexical_binding_cookie.sh`). Fedora's own `site-start.d` files from
   cmake, erlang, mercurial, rpmdevtools and systemtap lack the cookie and are left
   alone.
@@ -82,10 +82,11 @@ What did change:
   for a package Fedora already provides, and Fedora's `/usr/bin/pytest`, `sphinx-build`,
   `jupyter` run as `#!/usr/bin/python3`. A project that needs the script from the venv
   installs that package with `pip install --force-reinstall`; `--ignore-installed`
-  leaves two dist-info directories behind (`tasks/reference/python-coding-standard.md`,
-  "Pin direct dependencies"). A Sphinx build that executes notebooks needs the venv's
-  Sphinx, since myst-nb starts the kernel from Sphinx's own interpreter
-  (geometricalgebra `Dockerfile`, docs layer).
+  leaves two dist-info directories behind
+  (`tasks/reference/coding-standards/python-coding-standard.md`, "Pin direct
+  dependencies"). A Sphinx build that executes notebooks needs the venv's Sphinx, since
+  myst-nb starts the kernel from Sphinx's own interpreter (geometricalgebra
+  `Dockerfile`, docs layer).
 - **A venv copy can break a distro package that depends on it:** a venv `mpmath` broke
   Fedora's `sympy` (2026-11-12; `tasks/decide-system-packages-per-project.md`). Take a
   package and its dependants from the same place.

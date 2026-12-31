@@ -15,9 +15,10 @@ job failed on GitHub.
   tracked and oddly named files were rewrapped, ignored and excluded ones were not, and
   a file mdformat cannot read still fails the gate.
 - **`tools/check_lexical_binding_cookie.sh`** and the format commands in
-  `tasks/reference/java-coding-standard.md` and
-  `tasks/reference/nushell-coding-standard.md` had the same gap and got the same change.
-  Both repositories were searched for others by text (`ls-files`); there were none.
+  `tasks/reference/coding-standards/java-coding-standard.md` and
+  `tasks/reference/coding-standards/nushell-coding-standard.md` had the same gap and got
+  the same change. Both repositories were searched for others by text (`ls-files`);
+  there were none.
 - **The rule** "Run the repo's format gate before every commit you make" now says that a
   gate which lists its files with `git ls-files` does not see a new file before
   `git add`.
