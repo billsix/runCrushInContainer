@@ -1,0 +1,301 @@
+CLAUDE.md:143:`c-coding-standard.md` "Dispatch"), `c_designated_init_check.py` (the C
+CLAUDE.md:156:`tasks/reference/emacs-lisp-coding-standard.md`). `survey_names_and_scope.py` (leads for
+client/entrypoint/dotfiles/.config/crush/CLAUDE.md:460:one follows `~/.config/crush/reference/python-coding-standard.md` in full (annotate
+client/entrypoint/dotfiles/.config/crush/CLAUDE.md:583:  tool: `~/.config/crush/reference/python-coding-standard.md`. A project keeps only its
+client/entrypoint/dotfiles/.config/crush/CLAUDE.md:599:  `~/.config/crush/reference/python-coding-standard.md` ("Pin direct dependencies").
+client/entrypoint/dotfiles/.config/crush/CLAUDE.md:622:  `~/.config/crush/reference/python-coding-standard.md` ("Inline a value used once…").
+client/entrypoint/dotfiles/.config/crush/CLAUDE.md:634:  `~/.config/crush/reference/cpp-coding-standard.md`. Same split as Python:
+client/entrypoint/dotfiles/.config/crush/CLAUDE.md:643:  `~/.config/crush/reference/c-coding-standard.md`. Same split: repo-specific invariants
+client/entrypoint/dotfiles/.config/crush/CLAUDE.md:655:  `~/.config/crush/reference/rust-coding-standard.md`. Primarily from Google's Rust
+client/entrypoint/dotfiles/.config/crush/CLAUDE.md:667:  `~/.config/crush/reference/haskell-coding-standard.md`.
+client/entrypoint/dotfiles/.config/crush/CLAUDE.md:672:  or converting Emacs Lisp: `~/.config/crush/reference/emacs-lisp-coding-standard.md`.
+client/entrypoint/dotfiles/.config/crush/CLAUDE.md:673:- **`~/.config/crush/reference/javascript-coding-standard.md`** — read **before**
+client/entrypoint/dotfiles/.config/crush/CLAUDE.md:681:  `~/.config/crush/reference/<language>-coding-standard.md` for `csharp`, `go`, `java`,
+client/entrypoint/dotfiles/.config/crush/commands/audit-repo.md:23:  `c_dispatch_check.py` and `c_designated_init_check.py`, see `c-coding-standard.md`;
+client/entrypoint/dotfiles/.config/crush/commands/audit-repo.md:24:  for Python, `check_local_annotations.py`, see `python-coding-standard.md`), each a
+tasks/archive/2026/10/27/document-doctests-by-default.md:11:`tasks/reference/python-coding-standard.md`, `tasks/reference/rust-coding-standard.md`,
+tasks/archive/2026/11/10/python-options-as-enums-standard.md:7:`tasks/reference/python-coding-standard.md` (right after "Prefer `match` + `case _`"): a
+tasks/archive/2026/11/10/python-options-as-enums-standard.md:17:both copies here (`tasks/reference/python-coding-standard.md` and the baked
+tasks/archive/2026/11/10/python-options-as-enums-standard.md:18:`client/entrypoint/dotfiles/.config/crush/reference/python-coding-standard.md`),
+tasks/archive/2026/11/11/shared-dispatch-checker.md:14:`c-coding-standard.md` here were re-synced, since its Dispatch section now names the
+tasks/archive/2026/11/15/mirrors-and-baked-docs.md:26:  `rust-coding-standard.md`, `sandbox-capability-map.md` and `review_status.py`. Left as
+tasks/archive/2026/12/01/replace-uv-with-pip-in-python-image-advice.md:13:- `tasks/reference/python-coding-standard.md` and
+tasks/archive/2026/12/01/replace-uv-with-pip-in-python-image-advice.md:14:  `client/entrypoint/dotfiles/.config/crush/reference/python-coding-standard.md` were
+tasks/archive/2026/12/03/clang-format-one-argument-per-line-default.md:42:the numeric-table fence in `tasks/reference/cpp-coding-standard.md` and
+tasks/archive/2026/12/03/clang-format-one-argument-per-line-default.md:43:`c-coding-standard.md` (mirrored in runCrushInContainer, both copies); and in
+tasks/archive/2026/12/03/python-lsp-basedpyright-fleet-sweep.md:20:`tasks/reference/python-coding-standard.md` and its baked copy under
+tasks/archive/2026/12/04/emacs-lisp-reference-doc.md:11:github.com/billsix/runClaudeInContainer (`tasks/reference/emacs-lisp-coding-standard.md`
+tasks/archive/2026/12/04/emacs-lisp-reference-doc.md:17:- `tasks/reference/emacs-lisp-coding-standard.md`, and the baked
+tasks/archive/2026/12/04/emacs-lisp-reference-doc.md:18:  `client/entrypoint/dotfiles/.config/crush/reference/emacs-lisp-coding-standard.md`
+tasks/archive/2026/12/04/emacs-lisp-reference-doc.md:19:  (delivered at `~/.config/crush/reference/emacs-lisp-coding-standard.md`).
+tasks/archive/2026/12/04/python-trailing-commas.md:10:(github.com/billsix/runClaudeInContainer `tasks/reference/python-coding-standard.md`, "A
+tasks/archive/2026/12/08/haskell-standard-records-by-field-name.md:11:  `haskell-coding-standard.md` was copied byte-identically over this repo's two copies:
+tasks/archive/2026/12/11/c-ifdef-inside-each-function.md:13:- `c-coding-standard.md` and `cpp-coding-standard.md` copied from runClaude, byte for
+tasks/archive/2026/12/11/python-error-on-shadowed-names.md:14:- `python-coding-standard.md` copied from runClaude, byte for byte, into
+tasks/archive/2026/12/24/format-gate-covers-new-files.md:18:  `tasks/reference/java-coding-standard.md` and
+tasks/archive/2026/12/24/format-gate-covers-new-files.md:19:  `tasks/reference/nushell-coding-standard.md` had the same gap and got the same change.
+tasks/coding-standards-in-their-own-folder.md:19:The 20 `<language>-coding-standard.md` documents move out of `tasks/reference/` into a
+tasks/coding-standards-in-their-own-folder.md:28:- All 20 standards exist here with the same names, and `python-coding-standard.md` was
+tasks/decide-system-packages-per-project.md:41:- `tasks/reference/python-coding-standard.md`, a byte-identical copy of the canonical
+tasks/decide-system-packages-per-project.md:49:1. When the canonical task rewrites `tasks/reference/python-coding-standard.md`, re-copy
+tasks/harvest-epix-mirror-batch-lessons-into-coding-standards.md:49:| `cpp-coding-standard.md` | identical | identical | 1 to 8 |
+tasks/harvest-epix-mirror-batch-lessons-into-coding-standards.md:50:| `c-coding-standard.md` | identical | identical | 9 |
+tasks/harvest-epix-mirror-batch-lessons-into-coding-standards.md:54:| `python-coding-standard.md` | identical | identical | 23 to 25 |
+tasks/harvest-epix-mirror-batch-lessons-into-coding-standards.md:101:- `c-coding-standard.md` does change (the four unsigned shapes), so it is copied.
+tasks/harvest-epix-mirror-batch-lessons-into-coding-standards.md:105:  upstream) are both in `cpp-coding-standard.md`; nothing extra to do here.
+tasks/reference/add_trailing_commas.py:11:#   python-coding-standard.md.
+tasks/reference/c-coding-standard.md:4:`cpp-coding-standard.md` and `python-coding-standard.md`. Read on demand (NOT
+tasks/reference/c-coding-standard.md:19:> `tasks/reference/c-coding-standard.md` (github.com/billsix/runClaudeInContainer),
+tasks/reference/c-coding-standard.md:20:> mounted in a Claude Code session at `~/.claude/reference/c-coding-standard.md`. The
+tasks/reference/c-coding-standard.md:22:> `tasks/reference/c-coding-standard.md`, mounted in a Crush session at
+tasks/reference/c-coding-standard.md:23:> `~/.config/crush/reference/c-coding-standard.md`. Edit the canonical, then re-copy it
+tasks/reference/c-coding-standard.md:236:The C wording of the five naming and scope rules in `python-coding-standard.md` ("Inline
+tasks/reference/c-coding-standard.md:241:which is mainly rule 4. `cpp-coding-standard.md` ("Locals and helpers") is the C++
+tasks/reference/c-coding-standard.md:703:- `cpp-coding-standard.md` — the C++ sibling; the two docs share one shape on purpose,
+tasks/reference/c-coding-standard.md:706:- `python-coding-standard.md` — the Python sibling.
+tasks/reference/c-modernization-sweep.md:3:**Reference document** — the companion to `c-coding-standard.md` for the *other*
+tasks/reference/c-modernization-sweep.md:33:Each is a line where an idiom from `c-coding-standard.md` must NOT be applied:
+tasks/reference/c-modernization-sweep.md:89:  does (`c-coding-standard.md` says where each lives). A pass that only reads code by
+tasks/reference/c-modernization-sweep.md:137:- `c-coding-standard.md` — the target idioms this doc tells you when *not* to apply.
+tasks/reference/c_designated_init_check.py:9:# Checks the "Use designated initializers" rule of c-coding-standard.md.
+tasks/reference/c_designated_init_check.py:13:The rule (c-coding-standard.md, "Structs, constants, and the preprocessor"): initialize a struct
+tasks/reference/c_dispatch_check.py:9:# Checks the "Dispatch" rules of c-coding-standard.md.
+tasks/reference/c_dispatch_check.py:13:The rules (c-coding-standard.md, "Dispatch"): a decision on one value with 3+ outcomes, or with
+tasks/reference/check_local_annotations.py:10:# Enforces the "annotate every binding" rule from python-coding-standard.md
+tasks/reference/claude-folder-setup-comparison.md:46:conventions ("read `~/.claude/reference/python-coding-standard.md` **before** writing
+tasks/reference/claude-folder-setup-comparison.md:60:Before writing or reviewing Python here, read ~/.claude/reference/python-coding-standard.md.
+tasks/reference/code-style-conventions.md:6:naming/idiom judgment calls) see `~/.claude/reference/python-coding-standard.md`.
+tasks/reference/code-style-conventions.md:252:example are in `python-coding-standard.md` ("Inline a value used once, and name it in a
+tasks/reference/code-style-conventions.md:254:bindings that language must keep, in `rust-coding-standard.md`,
+tasks/reference/code-style-conventions.md:255:`cpp-coding-standard.md`, `c-coding-standard.md`, `haskell-coding-standard.md` and
+tasks/reference/code-style-conventions.md:256:`javascript-coding-standard.md` ("Locals and helpers") and, for bash, in
+tasks/reference/coding-standard-checks/c.md:3:The rules of `tasks/reference/c-coding-standard.md` on 2026-12-23. What the classes
+tasks/reference/coding-standard-checks/cpp.md:3:The rules of `tasks/reference/cpp-coding-standard.md` on 2026-12-23. What the classes
+tasks/reference/coding-standard-checks/csharp.md:3:The rules of `tasks/reference/csharp-coding-standard.md` on 2026-12-23. What the classes
+tasks/reference/coding-standard-checks/emacs-lisp.md:3:The rules of `tasks/reference/emacs-lisp-coding-standard.md` on 2026-12-23. What the
+tasks/reference/coding-standard-checks/go.md:3:The rules of `tasks/reference/go-coding-standard.md` on 2026-12-23. What the classes
+tasks/reference/coding-standard-checks/haskell.md:3:The rules of `tasks/reference/haskell-coding-standard.md` on 2026-12-23. What the
+tasks/reference/coding-standard-checks/java.md:3:The rules of `tasks/reference/java-coding-standard.md` on 2026-12-23. What the classes
+tasks/reference/coding-standard-checks/javascript.md:3:The rules of `tasks/reference/javascript-coding-standard.md` on 2026-12-23. What the
+tasks/reference/coding-standard-checks/kotlin.md:3:The rules of `tasks/reference/kotlin-coding-standard.md` on 2026-12-23. What the classes
+tasks/reference/coding-standard-checks/nushell.md:3:The rules of `tasks/reference/nushell-coding-standard.md` on 2026-12-23. What the
+tasks/reference/coding-standard-checks/ocaml.md:3:The rules of `tasks/reference/ocaml-coding-standard.md` on 2026-12-23. What the classes
+tasks/reference/coding-standard-checks/python.md:3:The rules of `tasks/reference/python-coding-standard.md` on 2026-12-23. What the classes
+tasks/reference/coding-standard-checks/racket.md:3:The rules of `tasks/reference/racket-coding-standard.md` on 2026-12-23. What the classes
+tasks/reference/coding-standard-checks/ruby.md:3:The rules of `tasks/reference/ruby-coding-standard.md` on 2026-12-23. What the classes
+tasks/reference/coding-standard-checks/rust.md:3:The rules of `tasks/reference/rust-coding-standard.md` on 2026-12-23. What the classes
+tasks/reference/coding-standard-checks/scala.md:3:The rules of `tasks/reference/scala-coding-standard.md` on 2026-12-23. What the classes
+tasks/reference/coding-standard-checks/shell.md:3:The rules of `tasks/reference/shell-coding-standard.md` on 2026-12-23. What the classes
+tasks/reference/coding-standard-checks/swift.md:3:The rules of `tasks/reference/swift-coding-standard.md` on 2026-12-23. What the classes
+tasks/reference/coding-standard-checks/typescript.md:3:The rules of `tasks/reference/typescript-coding-standard.md` on 2026-12-23. What the
+tasks/reference/coding-standard-checks/zig.md:3:The rules of `tasks/reference/zig-coding-standard.md` on 2026-12-23. What the classes
+tasks/reference/cpp-build-modernization.md:146:  behavior-preserving by construction — see `cpp-coding-standard.md`.)
+tasks/reference/cpp-build-modernization.md:161:  derived (the call turns ambiguous) — see `cpp-coding-standard.md`. (smc: ~17 reasoned
+tasks/reference/cpp-coding-standard.md:4:`python-coding-standard.md`. Read on demand (NOT auto-loaded). Update in place. A
+tasks/reference/cpp-coding-standard.md:18:> `tasks/reference/cpp-coding-standard.md` (github.com/billsix/runClaudeInContainer),
+tasks/reference/cpp-coding-standard.md:19:> mounted in a Claude Code session at `~/.claude/reference/cpp-coding-standard.md`. The
+tasks/reference/cpp-coding-standard.md:21:> `tasks/reference/cpp-coding-standard.md`, mounted in a Crush session at
+tasks/reference/cpp-coding-standard.md:22:> `~/.config/crush/reference/cpp-coding-standard.md`. Edit the canonical, then re-copy
+tasks/reference/cpp-coding-standard.md:193:standard, `c-coding-standard.md`.)
+tasks/reference/cpp-coding-standard.md:197:The C++ wording of the five naming and scope rules in `python-coding-standard.md`
+tasks/reference/cpp-coding-standard.md:577:  exceptions are the C standard's (`c-coding-standard.md`, "Structs, constants, and the
+tasks/reference/cpp-coding-standard.md:775:- `python-coding-standard.md` — the Python sibling; the two docs share one shape on
+tasks/reference/cpp-ownership-migration.md:8:`cpp-coding-standard.md` to the same codebase; it is the source of "The second pass"
+tasks/reference/cpp-ownership-migration.md:89:correct. A **second pass** against `cpp-coding-standard.md` then finds the
+tasks/reference/csharp-coding-standard.md:4:`rust-coding-standard.md`, `python-coding-standard.md`, `cpp-coding-standard.md` and
+tasks/reference/csharp-coding-standard.md:5:`javascript-coding-standard.md`. Read on demand (NOT auto-loaded), **before writing or
+tasks/reference/csharp-coding-standard.md:16:> `tasks/reference/csharp-coding-standard.md` (github.com/billsix/runClaudeInContainer),
+tasks/reference/csharp-coding-standard.md:17:> mounted in a Claude Code session at `~/.claude/reference/csharp-coding-standard.md`.
+tasks/reference/csharp-coding-standard.md:19:> `tasks/reference/csharp-coding-standard.md`, mounted in a Crush session at
+tasks/reference/csharp-coding-standard.md:20:> `~/.config/crush/reference/csharp-coding-standard.md`. Edit the canonical, then
+tasks/reference/csharp-coding-standard.md:158:`python-coding-standard.md`'s.
+tasks/reference/csharp-coding-standard.md:265:- `rust-coding-standard.md` — the model: house style over the language's inference
+tasks/reference/csharp-coding-standard.md:268:- `javascript-coding-standard.md`, `typescript-coding-standard.md`,
+tasks/reference/csharp-coding-standard.md:269:  `swift-coding-standard.md`, `python-coding-standard.md`, `haskell-coding-standard.md`
+tasks/reference/doctests-by-default.md:121:  standard-practice rule in `python-coding-standard.md`); only exclude a module from
+tasks/reference/doctests-by-default.md:172:  `haskell-coding-standard.md`, "Runnable examples".
+tasks/reference/emacs-container-contract.md:34:`emacs-lisp-coding-standard.md` ("Rule 1");
+tasks/reference/emacs-lisp-coding-standard.md:4:`python-coding-standard.md`, `c-coding-standard.md` and the other language standards.
+tasks/reference/emacs-lisp-coding-standard.md:15:> `tasks/reference/emacs-lisp-coding-standard.md`
+tasks/reference/emacs-lisp-coding-standard.md:17:> `~/.claude/reference/emacs-lisp-coding-standard.md`. The copy in runCrushInContainer
+tasks/reference/emacs-lisp-coding-standard.md:19:> `tasks/reference/emacs-lisp-coding-standard.md`, mounted in a Crush session at
+tasks/reference/emacs-lisp-coding-standard.md:20:> `~/.config/crush/reference/emacs-lisp-coding-standard.md`. Edit the canonical, then
+tasks/reference/fedora-45.md:58:  (`tasks/reference/emacs-lisp-coding-standard.md`;
+tasks/reference/fedora-45.md:85:  leaves two dist-info directories behind (`tasks/reference/python-coding-standard.md`,
+tasks/reference/go-coding-standard.md:4:`rust-coding-standard.md`, `python-coding-standard.md`, `haskell-coding-standard.md` and
+tasks/reference/go-coding-standard.md:5:`javascript-coding-standard.md`. Read on demand (NOT auto-loaded), **before writing or
+tasks/reference/go-coding-standard.md:18:> `tasks/reference/go-coding-standard.md` (github.com/billsix/runClaudeInContainer),
+tasks/reference/go-coding-standard.md:19:> mounted in a Claude Code session at `~/.claude/reference/go-coding-standard.md`. The
+tasks/reference/go-coding-standard.md:21:> `tasks/reference/go-coding-standard.md`, mounted in a Crush session at
+tasks/reference/go-coding-standard.md:22:> `~/.config/crush/reference/go-coding-standard.md`. Edit the canonical, then re-copy it
+tasks/reference/go-coding-standard.md:66:  # House style annotates every binding (go-coding-standard.md, "Type annotations"),
+tasks/reference/go-coding-standard.md:137:at the point of use, nest and shadow"); the reasons are in `python-coding-standard.md`.
+tasks/reference/go-coding-standard.md:289:- `rust-coding-standard.md` — the closest sibling: the same "annotate every binding over
+tasks/reference/go-coding-standard.md:291:- `python-coding-standard.md`, `haskell-coding-standard.md`,
+tasks/reference/go-coding-standard.md:292:  `javascript-coding-standard.md`, `c-coding-standard.md`, `cpp-coding-standard.md` —
+tasks/reference/haskell-coding-standard.md:4:`python-coding-standard.md`, `rust-coding-standard.md`, `c-coding-standard.md` and
+tasks/reference/haskell-coding-standard.md:5:`cpp-coding-standard.md`. Read on demand (NOT auto-loaded), **before writing or
+tasks/reference/haskell-coding-standard.md:15:> `tasks/reference/haskell-coding-standard.md`
+tasks/reference/haskell-coding-standard.md:17:> `~/.claude/reference/haskell-coding-standard.md`. The copy in runCrushInContainer
+tasks/reference/haskell-coding-standard.md:19:> `tasks/reference/haskell-coding-standard.md`, mounted in a Crush session at
+tasks/reference/haskell-coding-standard.md:20:> `~/.config/crush/reference/haskell-coding-standard.md`. Edit the canonical, then
+tasks/reference/haskell-coding-standard.md:298:The Haskell wording of the five naming and scope rules in `python-coding-standard.md`
+tasks/reference/haskell-coding-standard.md:385:- `~/.claude/reference/python-coding-standard.md`: the annotate-every-binding rule this
+tasks/reference/java-coding-standard.md:4:`rust-coding-standard.md`, `cpp-coding-standard.md`, `python-coding-standard.md`,
+tasks/reference/java-coding-standard.md:5:`scala-coding-standard.md` and `kotlin-coding-standard.md`. Read on demand (NOT
+tasks/reference/java-coding-standard.md:18:> `tasks/reference/java-coding-standard.md` (github.com/billsix/runClaudeInContainer),
+tasks/reference/java-coding-standard.md:19:> mounted in a Claude Code session at `~/.claude/reference/java-coding-standard.md`. The
+tasks/reference/java-coding-standard.md:21:> `tasks/reference/java-coding-standard.md`, mounted in a Crush session at
+tasks/reference/java-coding-standard.md:22:> `~/.config/crush/reference/java-coding-standard.md`. Edit the canonical, then re-copy
+tasks/reference/java-coding-standard.md:83:the binding instead of inferring it (the rule in `rust-coding-standard.md` and
+tasks/reference/java-coding-standard.md:84:`python-coding-standard.md`, "annotate every binding"). Java can write a type on almost
+tasks/reference/java-coding-standard.md:132:     a `static` helper, `c-coding-standard.md`); an instance method only when it needs
+tasks/reference/java-coding-standard.md:262:- `rust-coding-standard.md` — the model for "annotate every binding" over the language's
+tasks/reference/java-coding-standard.md:264:- `scala-coding-standard.md`, `kotlin-coding-standard.md` — the other JVM guides.
+tasks/reference/java-coding-standard.md:265:- `c-coding-standard.md`, `cpp-coding-standard.md` — where a language without nested
+tasks/reference/java-coding-standard.md:268:- `python-coding-standard.md` — the original "annotate every binding" and locals rules.
+tasks/reference/javascript-coding-standard.md:4:JS, no framework), the sibling of `python-coding-standard.md`,
+tasks/reference/javascript-coding-standard.md:5:`rust-coding-standard.md`, `c-coding-standard.md`, `cpp-coding-standard.md`. Read on
+tasks/reference/javascript-coding-standard.md:17:> `tasks/reference/javascript-coding-standard.md`
+tasks/reference/javascript-coding-standard.md:19:> `~/.claude/reference/javascript-coding-standard.md`. The copy in runCrushInContainer
+tasks/reference/javascript-coding-standard.md:21:> `tasks/reference/javascript-coding-standard.md`, mounted in a Crush session at
+tasks/reference/javascript-coding-standard.md:22:> `~/.config/crush/reference/javascript-coding-standard.md`. Edit the canonical, re-copy
+tasks/reference/javascript-coding-standard.md:85:Mirrors `python-coding-standard.md` "annotate every binding": **annotate the type of
+tasks/reference/javascript-coding-standard.md:111:  (global CLAUDE.md, and `rust-coding-standard.md` "annotate every binding"): sweep the
+tasks/reference/javascript-coding-standard.md:117:The JavaScript wording of the five naming and scope rules in `python-coding-standard.md`
+tasks/reference/javascript-coding-standard.md:254:- `python-coding-standard.md` "annotate every binding" (the rule this mirrors) and
+tasks/reference/javascript-coding-standard.md:255:  `rust-coding-standard.md` "Type annotations — annotate every binding"; the
+tasks/reference/kotlin-coding-standard.md:4:of `rust-coding-standard.md`, `python-coding-standard.md`, `haskell-coding-standard.md`,
+tasks/reference/kotlin-coding-standard.md:5:`scala-coding-standard.md` and `java-coding-standard.md`. Read on demand (NOT
+tasks/reference/kotlin-coding-standard.md:17:> `tasks/reference/kotlin-coding-standard.md` (github.com/billsix/runClaudeInContainer),
+tasks/reference/kotlin-coding-standard.md:18:> mounted in a Claude Code session at `~/.claude/reference/kotlin-coding-standard.md`.
+tasks/reference/kotlin-coding-standard.md:20:> `tasks/reference/kotlin-coding-standard.md`, mounted in a Crush session at
+tasks/reference/kotlin-coding-standard.md:21:> `~/.config/crush/reference/kotlin-coding-standard.md`. Edit the canonical, then
+tasks/reference/kotlin-coding-standard.md:94:`rust-coding-standard.md` and `python-coding-standard.md`, "annotate every binding").
+tasks/reference/kotlin-coding-standard.md:271:- `rust-coding-standard.md` — the model for "annotate every binding" over the language's
+tasks/reference/kotlin-coding-standard.md:273:- `scala-coding-standard.md`, `java-coding-standard.md` — the other JVM guides.
+tasks/reference/kotlin-coding-standard.md:274:- `python-coding-standard.md`, `haskell-coding-standard.md`,
+tasks/reference/kotlin-coding-standard.md:275:  `javascript-coding-standard.md` — sibling standards, same (a)/(b) split.
+tasks/reference/lean-proof-methodology.md:6:of `python-coding-standard.md` and `cpp-ownership-migration.md` in this repo — the
+tasks/reference/nest_one_caller.py:11:#   python-coding-standard.md ("What earns an extraction").
+tasks/reference/nushell-coding-standard.md:4:`python-coding-standard.md`, `rust-coding-standard.md`, `haskell-coding-standard.md` and
+tasks/reference/nushell-coding-standard.md:5:`javascript-coding-standard.md`. Read on demand (NOT auto-loaded), **before writing or
+tasks/reference/nushell-coding-standard.md:18:> `tasks/reference/nushell-coding-standard.md`
+tasks/reference/nushell-coding-standard.md:20:> `~/.claude/reference/nushell-coding-standard.md`. The copy in runCrushInContainer
+tasks/reference/nushell-coding-standard.md:22:> `tasks/reference/nushell-coding-standard.md`, mounted in a Crush session at
+tasks/reference/nushell-coding-standard.md:23:> `~/.config/crush/reference/nushell-coding-standard.md`. Edit the canonical, then
+tasks/reference/nushell-coding-standard.md:32:zsh are `shell-coding-standard.md`'s job.
+tasks/reference/nushell-coding-standard.md:99:declare at the point of use, nest and shadow"); reasons in `python-coding-standard.md`.
+tasks/reference/nushell-coding-standard.md:272:- `shell-coding-standard.md` — bash, ksh and zsh; Nushell is kept separate because it is
+tasks/reference/nushell-coding-standard.md:275:- `python-coding-standard.md`, `rust-coding-standard.md`, `haskell-coding-standard.md` —
+tasks/reference/ocaml-coding-standard.md:4:`rust-coding-standard.md`, `haskell-coding-standard.md` and `python-coding-standard.md`.
+tasks/reference/ocaml-coding-standard.md:17:> `tasks/reference/ocaml-coding-standard.md` (github.com/billsix/runClaudeInContainer),
+tasks/reference/ocaml-coding-standard.md:18:> mounted in a Claude Code session at `~/.claude/reference/ocaml-coding-standard.md`.
+tasks/reference/ocaml-coding-standard.md:20:> `tasks/reference/ocaml-coding-standard.md`, mounted in a Crush session at
+tasks/reference/ocaml-coding-standard.md:21:> `~/.config/crush/reference/ocaml-coding-standard.md`. Edit the canonical, then re-copy
+tasks/reference/ocaml-coding-standard.md:106:reader never infers one (the house rule of `python-coding-standard.md`,
+tasks/reference/ocaml-coding-standard.md:107:`rust-coding-standard.md` and `haskell-coding-standard.md`). Concretely:
+tasks/reference/ocaml-coding-standard.md:148:`python-coding-standard.md`'s.
+tasks/reference/ocaml-coding-standard.md:286:- `rust-coding-standard.md` — the model: annotate every binding over the language's
+tasks/reference/ocaml-coding-standard.md:288:- `haskell-coding-standard.md` — the other ML-family guide: exempt bindings, outer type
+tasks/reference/ocaml-coding-standard.md:290:- `python-coding-standard.md`, `racket-coding-standard.md`, `ruby-coding-standard.md`,
+tasks/reference/ocaml-coding-standard.md:291:  `shell-coding-standard.md` — sibling standards.
+tasks/reference/operating-systems.md:59:- `tasks/reference/python-coding-standard.md`, "Pin direct dependencies": how a project
+tasks/reference/python-coding-standard.md:12:> `tasks/reference/python-coding-standard.md` (github.com/billsix/runClaudeInContainer),
+tasks/reference/python-coding-standard.md:13:> mounted in a Claude Code session at `~/.claude/reference/python-coding-standard.md`.
+tasks/reference/python-coding-standard.md:15:> `tasks/reference/python-coding-standard.md`, mounted in a Crush session at
+tasks/reference/python-coding-standard.md:16:> `~/.config/crush/reference/python-coding-standard.md`, which is how a project
+tasks/reference/racket-coding-standard.md:4:`emacs-lisp-coding-standard.md`, `haskell-coding-standard.md`, `rust-coding-standard.md`
+tasks/reference/racket-coding-standard.md:5:and `python-coding-standard.md`. Read on demand (NOT auto-loaded), **before writing or
+tasks/reference/racket-coding-standard.md:16:> `tasks/reference/racket-coding-standard.md` (github.com/billsix/runClaudeInContainer),
+tasks/reference/racket-coding-standard.md:17:> mounted in a Claude Code session at `~/.claude/reference/racket-coding-standard.md`.
+tasks/reference/racket-coding-standard.md:19:> `tasks/reference/racket-coding-standard.md`, mounted in a Crush session at
+tasks/reference/racket-coding-standard.md:20:> `~/.config/crush/reference/racket-coding-standard.md`. Edit the canonical, then
+tasks/reference/racket-coding-standard.md:68:or `#lang typed/racket`). The house rule (`python-coding-standard.md`,
+tasks/reference/racket-coding-standard.md:69:`rust-coding-standard.md`) is that every binding states its type and a tool checks it.
+tasks/reference/racket-coding-standard.md:242:- `emacs-lisp-coding-standard.md` — the other Lisp; config files rather than programs.
+tasks/reference/racket-coding-standard.md:243:- `haskell-coding-standard.md`, `rust-coding-standard.md`, `ocaml-coding-standard.md` —
+tasks/reference/racket-coding-standard.md:245:- `python-coding-standard.md`, `ruby-coding-standard.md`, `shell-coding-standard.md` —
+tasks/reference/recursive-design.md:254:  specific rule the shared `python-coding-standard.md` keeps terse — see Cross-links.)
+tasks/reference/recursive-design.md:299:- **`~/.claude/reference/python-coding-standard.md`** — the terse Python *spelling* rule
+tasks/reference/reimplementing-third-party-libraries.md:120:  (`~/.claude/reference/javascript-coding-standard.md`), not a framework.
+tasks/reference/reimplementing-third-party-libraries.md:168:- `~/.claude/reference/javascript-coding-standard.md` — the vanilla-JSDoc style a
+tasks/reference/repo-review-conventions.md:75:    (`c-coding-standard.md`), for Python `check_local_annotations.py`. A rule of the
+tasks/reference/ruby-coding-standard.md:4:`python-coding-standard.md`, `rust-coding-standard.md` and
+tasks/reference/ruby-coding-standard.md:5:`javascript-coding-standard.md`. Read on demand (NOT auto-loaded), **before writing or
+tasks/reference/ruby-coding-standard.md:16:> `tasks/reference/ruby-coding-standard.md` (github.com/billsix/runClaudeInContainer),
+tasks/reference/ruby-coding-standard.md:17:> mounted in a Claude Code session at `~/.claude/reference/ruby-coding-standard.md`. The
+tasks/reference/ruby-coding-standard.md:19:> `tasks/reference/ruby-coding-standard.md`, mounted in a Crush session at
+tasks/reference/ruby-coding-standard.md:20:> `~/.config/crush/reference/ruby-coding-standard.md`. Edit the canonical, then re-copy
+tasks/reference/ruby-coding-standard.md:253:  with a comma after the last. That is the house rule from `python-coding-standard.md`,
+tasks/reference/ruby-coding-standard.md:267:- `python-coding-standard.md` — the trailing-comma rule and the `__main__` guard this
+tasks/reference/ruby-coding-standard.md:269:- `rust-coding-standard.md`, `javascript-coding-standard.md` — annotate every binding
+tasks/reference/ruby-coding-standard.md:271:- `ocaml-coding-standard.md`, `racket-coding-standard.md`, `shell-coding-standard.md` —
+tasks/reference/rust-coding-standard.md:4:`c-coding-standard.md`, `cpp-coding-standard.md`, and `python-coding-standard.md`. Read
+tasks/reference/rust-coding-standard.md:16:> `tasks/reference/rust-coding-standard.md` (github.com/billsix/runClaudeInContainer),
+tasks/reference/rust-coding-standard.md:17:> mounted in a Claude Code session at `~/.claude/reference/rust-coding-standard.md`. The
+tasks/reference/rust-coding-standard.md:19:> `tasks/reference/rust-coding-standard.md`, mounted in a Crush session at
+tasks/reference/rust-coding-standard.md:20:> `~/.config/crush/reference/rust-coding-standard.md`. Edit the canonical, then re-copy
+tasks/reference/rust-coding-standard.md:73:`python-coding-standard.md` "annotate every binding"). Rust infers local types and the
+tasks/reference/rust-coding-standard.md:121:The Rust wording of the five naming and scope rules in `python-coding-standard.md`
+tasks/reference/rust-coding-standard.md:350:- `cpp-coding-standard.md`, `c-coding-standard.md`, `python-coding-standard.md` — the
+tasks/reference/rust-gui-tui-and-ecosystem.md:3:**Reference document** — the practical companion to `rust-coding-standard.md`: hard-won
+tasks/reference/rust-gui-tui-and-ecosystem.md:185:- `rust-coding-standard.md` — the (a)/(b) standard this doc is the practical companion
+tasks/reference/scala-coding-standard.md:4:`rust-coding-standard.md`, `python-coding-standard.md`, `haskell-coding-standard.md`,
+tasks/reference/scala-coding-standard.md:5:`kotlin-coding-standard.md` and `java-coding-standard.md`. Read on demand (NOT
+tasks/reference/scala-coding-standard.md:17:> `tasks/reference/scala-coding-standard.md` (github.com/billsix/runClaudeInContainer),
+tasks/reference/scala-coding-standard.md:18:> mounted in a Claude Code session at `~/.claude/reference/scala-coding-standard.md`.
+tasks/reference/scala-coding-standard.md:20:> `tasks/reference/scala-coding-standard.md`, mounted in a Crush session at
+tasks/reference/scala-coding-standard.md:21:> `~/.config/crush/reference/scala-coding-standard.md`. Edit the canonical, then re-copy
+tasks/reference/scala-coding-standard.md:101:`rust-coding-standard.md` and `python-coding-standard.md`, "annotate every binding").
+tasks/reference/scala-coding-standard.md:258:- `rust-coding-standard.md` — the model for "annotate every binding" over the language's
+tasks/reference/scala-coding-standard.md:260:- `kotlin-coding-standard.md`, `java-coding-standard.md` — the other JVM guides.
+tasks/reference/scala-coding-standard.md:261:- `python-coding-standard.md`, `haskell-coding-standard.md`,
+tasks/reference/scala-coding-standard.md:262:  `javascript-coding-standard.md` — sibling standards, same (a)/(b) split.
+tasks/reference/shell-and-gate-scripts.md:57:  ShellCheck's `check-extra-masked-returns` (SC2312, which `shell-coding-standard.md`
+tasks/reference/shell-and-gate-scripts.md:196:The bash wording of the five naming and scope rules in `python-coding-standard.md`
+tasks/reference/shell-coding-standard.md:5:`python-coding-standard.md`, `rust-coding-standard.md` and the other language standards.
+tasks/reference/shell-coding-standard.md:18:> `tasks/reference/shell-coding-standard.md` (github.com/billsix/runClaudeInContainer),
+tasks/reference/shell-coding-standard.md:19:> mounted in a Claude Code session at `~/.claude/reference/shell-coding-standard.md`.
+tasks/reference/shell-coding-standard.md:21:> `tasks/reference/shell-coding-standard.md`, mounted in a Crush session at
+tasks/reference/shell-coding-standard.md:22:> `~/.config/crush/reference/shell-coding-standard.md`. Edit the canonical, then re-copy
+tasks/reference/shell-coding-standard.md:118:(`python-coding-standard.md`, `rust-coding-standard.md`). So **every variable is
+tasks/reference/shell-coding-standard.md:268:- `python-coding-standard.md`, `rust-coding-standard.md` — annotate every binding; the
+tasks/reference/shell-coding-standard.md:270:- `ocaml-coding-standard.md`, `racket-coding-standard.md`, `ruby-coding-standard.md` —
+tasks/reference/sphinx-book-conventions.md:5:to the **docstring STYLE** rule, which lives in `python-coding-standard.md` ("Docstrings
+tasks/reference/sphinx-book-conventions.md:154:- `python-coding-standard.md` › "Docstrings — Google / napoleon style" — the docstring
+tasks/reference/swift-coding-standard.md:4:`rust-coding-standard.md`, `python-coding-standard.md`, `haskell-coding-standard.md` and
+tasks/reference/swift-coding-standard.md:5:`csharp-coding-standard.md`. Read on demand (NOT auto-loaded), **before writing or
+tasks/reference/swift-coding-standard.md:17:> `tasks/reference/swift-coding-standard.md` (github.com/billsix/runClaudeInContainer),
+tasks/reference/swift-coding-standard.md:18:> mounted in a Claude Code session at `~/.claude/reference/swift-coding-standard.md`.
+tasks/reference/swift-coding-standard.md:20:> `tasks/reference/swift-coding-standard.md`, mounted in a Crush session at
+tasks/reference/swift-coding-standard.md:21:> `~/.config/crush/reference/swift-coding-standard.md`. Edit the canonical, then re-copy
+tasks/reference/swift-coding-standard.md:156:`python-coding-standard.md`'s.
+tasks/reference/swift-coding-standard.md:267:- `rust-coding-standard.md` — the model: house annotation rule over inference, the
+tasks/reference/swift-coding-standard.md:269:- `csharp-coding-standard.md`, `typescript-coding-standard.md`,
+tasks/reference/swift-coding-standard.md:270:  `javascript-coding-standard.md`, `python-coding-standard.md`,
+tasks/reference/swift-coding-standard.md:271:  `haskell-coding-standard.md` — siblings.
+tasks/reference/tauri-desktop-apps.md:6:wires into the container template. The companion to `rust-coding-standard.md` and
+tasks/reference/tauri-desktop-apps.md:184:- `rust-coding-standard.md` — the Rust (a)/(b) standard the backend follows.
+tasks/reference/typescript-coding-standard.md:4:`javascript-coding-standard.md` (whose Deno gate it reuses), `rust-coding-standard.md`
+tasks/reference/typescript-coding-standard.md:5:and `python-coding-standard.md`. Read on demand (NOT auto-loaded), **before writing or
+tasks/reference/typescript-coding-standard.md:17:> `tasks/reference/typescript-coding-standard.md`
+tasks/reference/typescript-coding-standard.md:19:> `~/.claude/reference/typescript-coding-standard.md`. The copy in runCrushInContainer
+tasks/reference/typescript-coding-standard.md:21:> `tasks/reference/typescript-coding-standard.md`, mounted in a Crush session at
+tasks/reference/typescript-coding-standard.md:22:> `~/.config/crush/reference/typescript-coding-standard.md`. Edit the canonical, then
+tasks/reference/typescript-coding-standard.md:286:- `javascript-coding-standard.md` — the Deno gate, the `make type-check` target, the npm
+tasks/reference/typescript-coding-standard.md:288:- `rust-coding-standard.md` — the model for the annotation rule over inference.
+tasks/reference/typescript-coding-standard.md:289:- `csharp-coding-standard.md`, `swift-coding-standard.md`, `python-coding-standard.md`,
+tasks/reference/typescript-coding-standard.md:290:  `haskell-coding-standard.md` — siblings.
+tasks/reference/zig-coding-standard.md:4:`rust-coding-standard.md`, `c-coding-standard.md`, `python-coding-standard.md` and
+tasks/reference/zig-coding-standard.md:5:`haskell-coding-standard.md`. Read on demand (NOT auto-loaded), **before writing or
+tasks/reference/zig-coding-standard.md:17:> `tasks/reference/zig-coding-standard.md` (github.com/billsix/runClaudeInContainer),
+tasks/reference/zig-coding-standard.md:18:> mounted in a Claude Code session at `~/.claude/reference/zig-coding-standard.md`. The
+tasks/reference/zig-coding-standard.md:20:> `tasks/reference/zig-coding-standard.md`, mounted in a Crush session at
+tasks/reference/zig-coding-standard.md:21:> `~/.config/crush/reference/zig-coding-standard.md`. Edit the canonical, then re-copy
+tasks/reference/zig-coding-standard.md:109:declare at the point of use, nest and shadow"); reasons in `python-coding-standard.md`.
+tasks/reference/zig-coding-standard.md:276:- `rust-coding-standard.md` — the closest sibling: the same "annotate every binding over
+tasks/reference/zig-coding-standard.md:278:- `c-coding-standard.md` — manual ownership and one-owner memory, which Zig's
+tasks/reference/zig-coding-standard.md:280:- `haskell-coding-standard.md` — the other language whose compiler forbids shadowing,
+tasks/reference/zig-coding-standard.md:282:- `python-coding-standard.md`, `go-coding-standard.md` — sibling standards.
+tools/check_lexical_binding_cookie.sh:8:# tasks/reference/emacs-lisp-coding-standard.md.

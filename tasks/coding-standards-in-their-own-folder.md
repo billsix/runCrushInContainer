@@ -1,8 +1,8 @@
 # Move the language coding standards into their own folder
 
-**Status:** open — both questions answered 2026-12-31 (the runClaudeInContainer task's
-Decisions: the files keep their names; paths in `tasks/archive/` are rewritten, those in
-`tasks/review/` are not); follows that task; not started
+**Status:** in progress (2026-12-31), on branch `coding-standards-in-their-own-folder`,
+by the runClaudeInContainer task's Decisions: the files keep their names; paths in
+`tasks/archive/` are rewritten, those in `tasks/review/` are not
 
 **Priority:** 5
 
