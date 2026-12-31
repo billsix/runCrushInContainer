@@ -55,7 +55,7 @@ command and any reference document this repository shares say the same thing.
    does not pass.
 3. **The check must be one a text model can read.** A command with an exit status or a
    number, not "look at the screenshot" (see this repository's
-   `tasks/opengl-screenshots-with-readpixels.md`).
+   `tasks/archive/2026/12/31/opengl-screenshots-with-readpixels.md`).
 4. **Signing and pushing** are already refused by the client container; nothing changes
    there.
 

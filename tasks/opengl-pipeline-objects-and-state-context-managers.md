@@ -53,8 +53,8 @@ OpenGL program"), and both sandboxes carry the same text.
   in a pipeline object; which calls are wrapped; default against previous value; the
   vertex array on macOS; how it is enforced). The document should record what was built
   and checked, not a guess made before it.
-- **Related here:** `tasks/opengl-screenshots-with-readpixels.md` (the other OpenGL
-  document asked for on the same day) and
+- **Related here:** `tasks/archive/2026/12/31/opengl-screenshots-with-readpixels.md`
+  (the other OpenGL document asked for on the same day) and
   `tasks/reference/imgui-native-and-webassembly.md` (the existing Dear ImGui and OpenGL
   document).
 

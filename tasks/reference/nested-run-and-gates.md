@@ -93,7 +93,8 @@ go-ahead, per point 2 above.
   `import -display :99 -window root shot.png`, then check unique-color count / non-black
   fraction, and *look at the PNG*. A long-running demo has no exit code worth reading —
   wrap it in `timeout N` and treat rc=124 as "ran the full duration", with a screenshot
-  as the actual evidence.
+  as the actual evidence. Better, have the program photograph itself:
+  `opengl-screenshots-with-readpixels.md`.
 - **If a project's editable install is broken, `-e PYTHONPATH=/proj/src` gets you
   running anyway** — don't let a packaging bug block behavioral verification. (mvp's
   `loadpackages.sh` currently fails on a missing `setuptools` build dep; the demos still
@@ -226,10 +227,12 @@ ten-minute stall. Rules, now also in the imps harness
 - Audit before moving on and before ending the session —
   `ps -eo pid,rss,etime,comm | grep -i <binary>` — kill leftovers, and state the audit
   result in the report.
-- Gotchas that cost time: under Xvfb + llvmpipe a GL window's contents are not
-  capturable (screenshots are black, `xdotool` cannot aim), and libultraship ports
-  swallow stdout — instrument to stderr; drive ImGui popups with an env-gated auto-click
-  hook on a throwaway branch.
+- Gotchas that cost time: under Xvfb + llvmpipe a capture **from outside** (`import` on
+  the display) came back black for some programs' GL windows, and `xdotool` could not
+  aim. A read from inside the program does not depend on that
+  (`opengl-screenshots-with-readpixels.md`; on 2026-12-31 `import` did show two small
+  GLFW and SDL2 programs' windows). libultraship ports swallow stdout — instrument to
+  stderr; drive ImGui popups with an env-gated auto-click hook on a throwaway branch.
 
 ## A gate target that depends on `image` rebuilds the image when run nested (2026-10-04)
 

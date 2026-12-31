@@ -712,6 +712,12 @@ Six <billsix@gmail.com>, 2026-12-26).
 - **A Dear ImGui program, adding widgets to one, or anything compiled to WebAssembly
   with Emscripten** — read `~/.config/crush/reference/imgui-native-and-webassembly.md`
   first. The same label twice in one scope is one widget ID, and clicks are lost.
+- **An OpenGL program, before building, changing or debugging one, and before saying a
+  graphics change works** — read
+  `~/.config/crush/reference/opengl-screenshots-with-readpixels.md` first: the program
+  photographs itself with `glReadPixels` (with the Dear ImGui windows or without, asked
+  for with `SCREENSHOT_PATH`), and `image_numbers.py` beside it turns the picture into
+  numbers for a model that cannot look at an image.
 - **An externally-defined name wins over house style** — a framework override, protocol
   member, callback signature, wire-format field, env var, or CLI flag someone else
   specifies must match exactly. A linter flagging it is wrong; suppress narrowly with a
