@@ -1,7 +1,8 @@
 # Tasks are done as a series of working states, each with its own commit
 
-**Status:** open — the four questions are answered (2026-12-31, the runClaudeInContainer
-task's Decisions); waits on that task's write-up; not started
+**Status:** in progress — the runClaudeInContainer write-up is done (its branch
+`milestone-commits-as-the-way-tasks-are-done`), and the maintainer gave the go-ahead for
+both on 2026-12-31 (William Emerison Six <billsix@gmail.com>)
 
 **Priority:** 2
 
@@ -100,3 +101,20 @@ fails".
    and where it left the convention, and adjust the wording.
 6. Run this repository's format gate and `tools/measure_context.py`; record the context
    cost before and after.
+
+## Milestones
+
+Each ends in an unsigned commit on branch `milestone-commits-as-the-way-tasks-are-done`
+and passes `bash entrypoint/format.sh` run from `client/` (exit 0).
+
+1. **The Crush conventions state the rule inline, and a new task is scaffolded with
+   milestones.** Inline, not as brought-over reference documents: the rule is needed in
+   every session, and the two runClaudeInContainer documents together are several times
+   its size. Check:
+   `git grep -c 'quick-save\|one-commit-per-task\|authorize committing' -- client/entrypoint/dotfiles/.config/crush/CLAUDE.md`
+   prints nothing, `git grep -c 'Milestone N of tasks/'` on the same file prints 1, and
+   `python3 tools/measure_context.py` gives the cost against 18,701 tokens before.
+   Commit:
+2. **Documents.** This task's done-record, and a blocked task for the trial in a Crush
+   session (the Plan's step 5), which needs a model and the maintainer's machine. Check:
+   the format gate.
