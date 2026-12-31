@@ -718,6 +718,12 @@ Six <billsix@gmail.com>, 2026-12-26).
   photographs itself with `glReadPixels` (with the Dear ImGui windows or without, asked
   for with `SCREENSHOT_PATH`), and `image_numbers.py` beside it turns the picture into
   numbers for a model that cannot look at an image.
+- **An OpenGL or other 3D graphics program that uses shaders, before writing or
+  reviewing one** — read `~/.config/crush/reference/opengl-program-structure.md` first:
+  one pipeline object per shader program (its handle and its own uniform and attribute
+  locations), and every call that changes what is current (`glUseProgram`, `glBind*`,
+  `glEnable`) made for a block that puts it back (a context manager in Python, a scope
+  guard in C++), never `glBindVertexArray(0)` in a core-profile program.
 - **An externally-defined name wins over house style** — a framework override, protocol
   member, callback signature, wire-format field, env var, or CLI flag someone else
   specifies must match exactly. A linter flagging it is wrong; suppress narrowly with a

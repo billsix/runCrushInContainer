@@ -21,6 +21,9 @@ day; the numbers quoted are theirs.)
 before saying that a graphics change works. A program that ran without an error may have
 drawn nothing; a picture, or a count of its pixels, says whether it did.
 
+How the program itself is structured (pipeline objects, state set in blocks) is
+`opengl-program-structure.md`, beside this file.
+
 ## The examples
 
 Whole small files in `opengl-screenshots/`, next to this document, to copy into a
