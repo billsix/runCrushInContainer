@@ -77,9 +77,9 @@ pixels changed), so that it can go in the commit message.
 
 The investigation is done, from 14 milestone commits in
 github.com/billsix/geometricalgebra (branch `double-integral-grapher`). Its proposal,
-and the three questions it leaves for the maintainer (how a commit message names its
-task; when `make ci-local` runs; whether the write-up waits for him to read the
-proposal), are in github.com/billsix/runClaudeInContainer,
+and the three questions it left for the maintainer, all answered 2026-12-31 (how a
+commit message names its task; when `make ci-local` runs; whether the write-up waits for
+him to read the proposal), are in github.com/billsix/runClaudeInContainer,
 `tasks/milestone-commits-as-the-way-tasks-are-done.md`, sections "Proposal" and "Open
 questions (from the proposal)". Section 5 there says what goes inline in this
 repository's conventions: the one-sentence definition, the six-line message form, "run
